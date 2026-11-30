@@ -48,7 +48,10 @@ final class PlatauHealthcheckTest extends KernelTestCase
         $this->assertSame('GET', $response->getRequestMethod());
         $this->assertSame('https://api.example.test/dau/healthcheck', $response->getRequestUrl());
         $display = $this->console->getDisplay(true);
-        $this->assertStringContainsString("Plat'AU : OK\nDB Prevarisc : OK\nValidation DB Prevarisc : OK\nRAS.", $display);
+        $this->assertStringContainsString('client-recette', $display);
+        $this->assertStringContainsString('ACTEUR-TEST', $display);
+        $this->assertStringContainsString("[1/3] Plat'AU : OK\n[2/3] Connexion à la base Prevarisc : OK\n[3/3] Schéma de la base Prevarisc : OK", $display);
+        $this->assertStringContainsString('Les trois contrôles ont réussi.', $display);
         $this->assertStringNotContainsString('secret-fictif', $display);
         $this->assertStringNotContainsString('jeton-recette', $display);
     }
@@ -74,8 +77,8 @@ final class PlatauHealthcheckTest extends KernelTestCase
     /** @return iterable<string, array{string, string}> */
     public static function erreursLocales(): iterable
     {
-        yield 'base inaccessible' => ['fetchOne', 'Base de données Prevarisc déconnectée.'];
-        yield 'schéma incompatible' => ['executeQuery', 'Base de données Prevarisc incompatible.'];
+        yield 'base inaccessible' => ['fetchOne', '[2/3] Base de données Prevarisc déconnectée.'];
+        yield 'schéma incompatible' => ['executeQuery', '[3/3] Base de données Prevarisc incompatible.'];
     }
 
     #[DataProvider('erreursLocales')]
@@ -90,7 +93,7 @@ final class PlatauHealthcheckTest extends KernelTestCase
         $display = $this->console->getDisplay(true);
         $this->assertStringContainsString("Plat'AU : OK\n", $display);
         $this->assertStringContainsString($diagnostic, $display);
-        $this->assertStringNotContainsString('Validation DB Prevarisc : OK', $display);
+        $this->assertStringNotContainsString('Les trois contrôles ont réussi.', $display);
     }
 
     /** @param array<string, bool> $etat */

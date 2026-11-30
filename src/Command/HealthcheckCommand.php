@@ -12,7 +12,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Formatter\OutputFormatter;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[AsCommand(name: 'platau:healthcheck', description: 'Vérifie la configuration de la passerelle Plat’AU.', aliases: ['healthcheck'])]
@@ -22,39 +23,43 @@ final readonly class HealthcheckCommand
         private HealthcheckApi $api,
         private Connection $db,
         private SyncplicityUpload $syncplicity,
+        #[Autowire(param: 'kernel.environment')] private string $environment,
         #[Autowire(env: 'PISTE_CLIENT_ID')] private string $clientId,
         #[Autowire(env: 'PLATAU_ID_ACTEUR_APPELANT')] private string $actorId,
     ) {
     }
 
-    public function __invoke(OutputInterface $output): int
+    public function __invoke(SymfonyStyle $io): int
     {
-        $output->writeln([
-            'Prevarisc - '.InstalledVersions::getRootPackage()['pretty_version'],
-            "Version de Plat'AU : 13",
-            'Identifiant du client : '.$this->clientId,
-            "ID Acteur Plat'AU : ".$this->actorId,
-            'Syncplicity : '.($this->syncplicity->configured() ? 'Activé' : 'Non activé'),
-        ], OutputInterface::OUTPUT_RAW);
+        $io->title("Diagnostic de la passerelle Plat'AU");
+        $io->definitionList(
+            ['Prevarisc' => InstalledVersions::getRootPackage()['pretty_version']],
+            ['Environnement Symfony' => OutputFormatter::escape($this->environment)],
+            ["API Plat'AU" => 'v13'],
+            ['Client PISTE' => OutputFormatter::escape($this->clientId)],
+            ["Acteur Plat'AU" => OutputFormatter::escape($this->actorId)],
+            ['Syncplicity' => $this->syncplicity->configured() ? 'Configuré' : 'Non configuré'],
+        );
 
+        $io->section('Contrôles de disponibilité');
         try {
             $this->api->verifier();
         } catch (PlatauException $platauException) {
-            $output->writeln($platauException->getMessage(), OutputInterface::OUTPUT_RAW);
+            $io->error('[1/3] '.OutputFormatter::escape($platauException->getMessage()));
 
             return Command::FAILURE;
         }
 
-        $output->writeln("Plat'AU : OK");
+        $io->writeln("[1/3] Plat'AU : <info>OK</info>");
         try {
             $this->db->fetchOne('SELECT 1');
         } catch (Exception) {
-            $output->writeln('Base de données Prevarisc déconnectée.');
+            $io->error('[2/3] Base de données Prevarisc déconnectée.');
 
             return Command::FAILURE;
         }
 
-        $output->writeln('DB Prevarisc : OK');
+        $io->writeln('[2/3] Connexion à la base Prevarisc : <info>OK</info>');
         try {
             // Vérifier les colonnes historiques sans lire les données des dossiers.
             foreach ([
@@ -66,12 +71,13 @@ final readonly class HealthcheckCommand
                 $this->db->executeQuery($query)->free();
             }
         } catch (Exception) {
-            $output->writeln('Base de données Prevarisc incompatible. Avez-vous pensé à la mise à jour ?');
+            $io->error('[3/3] Base de données Prevarisc incompatible. Vérifiez que les migrations ont été appliquées.');
 
             return Command::FAILURE;
         }
 
-        $output->writeln(['Validation DB Prevarisc : OK', "RAS. Tout est disponible et prêt à l'emploi !"]);
+        $io->writeln('[3/3] Schéma de la base Prevarisc : <info>OK</info>');
+        $io->success('Les trois contrôles ont réussi.');
 
         return Command::SUCCESS;
     }
