@@ -190,6 +190,12 @@ La durée de conservation du résultat est paramétrable (`PREVARISC_PLATAU_HEAL
 - Si le proxy sortant de Prevarisc est activé, il est utilisé pour contacter PISTE et Plat'AU.
 - Le jeton PISTE est conservé séparément jusqu'à proche expiration, afin de ne pas le renouveler à chaque vérification.
 
+### 5.5 Diagnostic en ligne de commande
+
+L'exploitant peut lancer `platau:healthcheck` (alias historique `healthcheck`) pour vérifier la configuration des **commandes intégrées** de l'environnement Symfony sélectionné. Ce contrôle est indépendant de l'indicateur web : il interroge Plat'AU sans utiliser le résultat mis en cache et ne modifie pas l'indicateur.
+
+La commande affiche les identifiants du client et de l'acteur, sans secret ni jeton, et indique si Syncplicity est configuré, sans tester de dépôt. Elle vérifie successivement que Plat'AU déclare son état général et sa base disponibles, que la base Prevarisc répond et que les tables et colonnes contrôlées par la passerelle sont accessibles. Elle s'arrête au premier échec avec un diagnostic et un code `1`. Le code `0` signifie que les trois contrôles ont réussi. Aucun dossier, notification ou fichier n'est traité.
+
 ---
 
 ## 6. Règles de gestion
