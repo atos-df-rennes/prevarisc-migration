@@ -17,7 +17,7 @@ use App\Repository\EtablissementPieceJointeRepository;
 use App\Repository\PieceJointeRepository;
 use App\Service\DataStore\DataStore;
 use App\Service\Dossier as DossierService;
-use App\Service\PlatauTempsRestant;
+use App\Service\Platau\PlatauTempsRestant;
 use App\Service\TexteApplicable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
