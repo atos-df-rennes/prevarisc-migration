@@ -27,3 +27,5 @@ La tranche consultations est désormais intégrée à `develop`. La tranche suiv
 **Repères :** [procédure opérateur et matrice des tranches](recette-passerelle-platau.md) · [règles métier MOD-13](../specs/MOD-13-PLATAU.md) · [scénarios de réception](../../tests/Command/PlatauLectureNotificationsTest.php). Dans le dépôt d'infrastructure : `docs/platau/integration_application/{review.md,plan.md}` et contrat API sous `docs/platau/v13/`. La branche `feature/integration-passerelle` reste une référence à reprendre sélectivement, pas une branche à fusionner en bloc.
 
 **Après l’intégration des exports PEC et avis :** suivre la [recette des retours de versement](recette-passerelle-platau.md#vérifier-le-retour-de-versement-des-pièces) dans la même commande de lecture des notifications. La bascule du cron reste hors périmètre.
+
+**Après les retours de versement :** vérifier la [commande de diagnostic `platau:healthcheck`](recette-passerelle-platau.md#vérifier-la-commande-healthcheck) avant toute décision de bascule.

@@ -10,6 +10,7 @@ L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaq
 | 4 — Envoi de PEC | Dossier éligible ou non, calcul du délai, avec ou sans documents, dépôt partiel, acceptation, refus, erreur de transport | Comparer les dates, les références des fichiers déposés, le corps de la PEC et les statuts en base. Aucun envoi réel pour comparer les moteurs. |
 | 5 — Envoi d'avis | Avec et sans pièces, ticket de dépôt, échec de dépôt, refus d'avis et renvoi | Vérifier l'ordre des appels, les transitions de statut et l'absence de jeton Plat'AU dans les appels au stockage tiers. |
 | 6 — Retour de versement des documents | Succès, échec, code 9, document inconnu, rejeu | Vérifier les statuts de la pièce et de sa consultation. La lecture ne dépose ni ne transmet rien. |
+| 7 — `healthcheck` | État distant disponible ou dégradé, refus PISTE, base inaccessible ou schéma incomplet | Les trois confirmations apparaissent dans l'ordre en cas de succès ; un échec interrompt le diagnostic. |
 
 Pour chaque tranche, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les commandes de diagnostic, d'enrôlement et les alias dépréciés feront l'objet de scénarios de parité avant leur propre livraison.
 
@@ -88,3 +89,9 @@ Sur la base de recette, partir d'une pièce exportée avec une PEC ou un avis, e
 1. Simuler un document (`idTypeObjetMetier: 31`) dont `idElementConcerne` est cet `idDocument`. Avec l'événement `84`, vérifier « Envoyée » ; avec `85`, vérifier « En erreur » et le motif `txErreur` (ou « Erreur inconnue »). Les statuts et dates de la consultation ne changent pas.
 2. Pour un `85` portant le code 9, vérifier la remise en attente d'envoi de la pièce et la demande de renvoi sur l'avis en priorité, sinon sur la PEC. Sans consultation ou objet identifiable, seule la pièce passe en erreur. Aucun envoi ne part pendant la lecture.
 3. Rejouer depuis l'offset de la notification : les statuts restent inchangés. Vérifier également qu'un identifiant inconnu ou ambigu est signalé sans interrompre le lot. Ne pas basculer le cron à l'issue de ce seul contrôle.
+
+## Vérifier la commande healthcheck
+
+Exécuter `bin/console --env=prod platau:healthcheck` (alias `healthcheck`) avec la configuration du service à vérifier. Contrairement à l'indicateur web, cette commande utilise les mêmes accès PISTE et Plat'AU que les exports, pas le fichier JSON de la passerelle. `--env` sélectionne la configuration Symfony ; il ne garantit pas que la plateforme est une plateforme de test.
+
+Vérifier l'environnement Symfony, le client et l'acteur dans l'en-tête. Attendre les trois étapes `OK` (Plat'AU, connexion à la base Prevarisc, schéma), puis « Les trois contrôles ont réussi. » et un code `0`. En recette, simuler un `etatBdd: false`, puis un refus PISTE : le code doit être `1` et aucune validation locale ne doit être annoncée. Avec une base de recette vide mais accessible, seul le contrôle du schéma doit échouer. Le diagnostic reste lisible sur la sortie standard, y compris avec `--no-ansi > healthcheck.log`. Ne pas altérer un schéma en service pour cet essai. La mention Syncplicity indique sa configuration, pas sa disponibilité ; ce diagnostic ne consomme aucune notification et n'envoie ni PEC, ni avis, ni pièce.
