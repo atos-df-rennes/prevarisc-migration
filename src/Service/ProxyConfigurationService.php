@@ -32,7 +32,17 @@ class ProxyConfigurationService
      */
     public function applyCurlOptions(\CurlHandle $ch): void
     {
-        curl_setopt_array($ch, $this->getCurlOptions());
+        if (!$this->proxyEnabled) {
+            return;
+        }
+
+        curl_setopt($ch, CURLOPT_PROXYTYPE, $this->proxyProtocol);
+        curl_setopt($ch, CURLOPT_PROXYPORT, $this->proxyPort);
+        curl_setopt($ch, CURLOPT_PROXY, $this->proxyHost);
+
+        if ('' !== $this->proxyUsername && '0' !== $this->proxyUsername) {
+            curl_setopt($ch, CURLOPT_PROXYUSERPWD, $this->proxyUsername.':'.$this->proxyPassword);
+        }
     }
 
     /**
