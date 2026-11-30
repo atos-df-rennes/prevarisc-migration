@@ -39,7 +39,7 @@ L'utilisation de l'intégration avec Plat'AU dépend du paramétrage du service.
 
 La commande de réception intégrée crée le dossier d'étude, sans rattachement à un établissement. Sa complétude reste à renseigner et sa prise en charge est en attente ; rien n'est envoyé à Plat'AU. Elle importe ensuite les pièces initiales du dossier Plat'AU. Une liste vide est normale ; l'échec d'une pièce n'annule ni le dossier ni les autres pièces et est signalé à l'exploitant.
 
-Une notification de pièce complémentaire, modificative ou initiale (objet 5, événements 15, 17 ou 71) rattache la pièce notifiée à chaque consultation du dossier Plat'AU déjà présente dans Prevarisc. Elle ne crée pas de consultation. Les notifications de document relatives aux envois restent hors périmètre. La passerelle existante continue d'assurer la réception en production.
+Une notification de pièce complémentaire, modificative ou initiale (objet 5, événements 15, 17 ou 71) rattache la pièce notifiée à chaque consultation du dossier Plat'AU déjà présente dans Prevarisc. Elle ne crée pas de consultation. Les notifications de document relatives aux envois sont traitées séparément (§3.4). La passerelle existante continue d'assurer la réception en production.
 
 Pour les pièces initiales comme pour les pièces notifiées, la date de dépôt transmise sous forme de date ou de date-heure est enregistrée comme date, sans conversion de fuseau horaire.
 
@@ -82,6 +82,10 @@ La date transmise est celle du jour, sauf pour un renvoi demandé : reprendre al
 4. Lors de la sauvegarde du dossier, les pièces jointes cochées passent au statut **« En attente d'envoi »**, puis sont transmises à Plat'AU.
 5. L'écran des pièces jointes d'un dossier Plat'AU affiche une colonne supplémentaire indiquant le **statut d'envoi** de chaque pièce (voir §4.1).
 6. Les nouvelles pièces jointes reçues de Plat'AU sont signalées par un badge **« Nouveau ! »** dans la liste des pièces jointes du dossier.
+
+Pour une pièce en attente de retour, la lecture des notifications rapproche l'identifiant du document de celui retourné lors du versement. Un succès (`31/84`) marque la pièce « Envoyée ». Un échec (`31/85`) la marque « En erreur » avec le motif reçu, ou « Erreur inconnue » si le motif manque. Un identifiant inconnu, ambigu ou déjà traité ne modifie rien ; le lot continue.
+
+Comme dans la passerelle existante, le **code 9** prépare un renvoi sans transmettre immédiatement : remettre la pièce en attente d'envoi et marquer pour renvoi l'avis traité ou en erreur en priorité, sinon la PEC prise en compte ou en erreur. Un renvoi déjà demandé reste en attente. Si la consultation ou l'objet à renvoyer ne peut être identifié, signaler la pièce en erreur sans modifier la consultation.
 
 ---
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Platau\ConsultationImporter;
+use App\Platau\DocumentNotification;
 use App\Platau\HttpNotificationReader;
 use App\Platau\PieceReception;
 use App\Platau\PlatauException;
@@ -27,6 +28,7 @@ final readonly class LectureNotificationsCommand
         private ReceptionReader $reception,
         private ConsultationImporter $importer,
         private PieceReception $pieces,
+        private DocumentNotification $documents,
     ) {
     }
 
@@ -85,7 +87,8 @@ final readonly class LectureNotificationsCommand
         }
 
         $pieceNotifiee = 5 === $row['idTypeObjetMetier'] && in_array($row['idTypeEvenement'], [15, 17, 71], true);
-        if (!$pieceNotifiee && (6 !== $row['idTypeObjetMetier'] || 19 !== $row['idTypeEvenement'])) {
+        $documentNotifie = 31 === $row['idTypeObjetMetier'] && in_array($row['idTypeEvenement'], [84, 85], true);
+        if (!$pieceNotifiee && !$documentNotifie && (6 !== $row['idTypeObjetMetier'] || 19 !== $row['idTypeEvenement'])) {
             $libelle = in_array($row['idTypeObjetMetier'], [5, 6, 31], true) ? $objet.' - '.$evenement : $objet;
             $this->log($output, sprintf("La notification %s pour l'élément d'identifiant %s n'est pas prise en compte par la passerelle actuellement", $libelle, $id));
 
@@ -93,6 +96,16 @@ final readonly class LectureNotificationsCommand
         }
 
         $this->log($output, sprintf("Traitement de la notification %s - %s pour l'élément d'identifiant %s", $objet, $evenement, $id));
+        if ($documentNotifie) {
+            try {
+                $this->log($output, $prefix.$this->documents->process($id, 84 === $row['idTypeEvenement'], $row['txErreur'] ?? null));
+            } catch (\Exception) {
+                $this->log($output, $prefix.sprintf('Impossible de mettre à jour le statut du document %s.', $id));
+            }
+
+            return;
+        }
+
         $idDossier = $row['idDossier'] ?? null;
         if ($pieceNotifiee) {
             try {

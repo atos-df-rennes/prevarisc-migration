@@ -77,6 +77,7 @@ final class ExportDocumentsTest extends KernelTestCase
     {
         $error = $this->piece($this->dossier);
         $success = $this->piece($this->dossier);
+        $this->db->update('piecejointe', ['ID_PLATAU' => 'DOC-ANCIEN'], ['ID_PIECEJOINTE' => $success]);
         $ignored = $this->piece($this->dossier, 'not_exported');
         $other = $this->piece($this->newDossier());
         $filename = sprintf('plan joint_%d.pdf', $success);

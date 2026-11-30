@@ -70,7 +70,12 @@ final readonly class ExportDocuments
                 $report(sprintf('Pièce %d : %s', $id, $message));
                 continue;
             }
-            $this->status($id, Status::VerificationStatut);
+            // Un retour de la tentative précédente ne doit pas confirmer ce nouveau dépôt.
+            $this->db->executeStatement(
+                'UPDATE piecejointe SET ID_PLATAU = NULL, MESSAGE_ERREUR = NULL,
+                 ID_PIECEJOINTESTATUT = (SELECT ID_PIECEJOINTESTATUT FROM piecejointestatut WHERE NOM_STATUT = ?)
+                 WHERE ID_PIECEJOINTE = ?', [Status::VerificationStatut->value, $id],
+            );
             $prepared[$id] = $document;
         }
 
