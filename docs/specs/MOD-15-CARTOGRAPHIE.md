@@ -133,12 +133,12 @@ L'application propose deux parcours d'ajout distincts.
 
 ### 4.4 Supprimer une couche
 
-**Accès :** Lien « Supprimer » dans le tableau de la liste.
+**Accès :** Bouton « Supprimer » dans le tableau de la liste.
 
 **Comportement :**
 
-1. La suppression est immédiate, sans demande de confirmation.
-2. La couche est définitivement supprimée.
+1. Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
+2. Après confirmation, la couche est définitivement supprimée.
 3. Un message de succès confirme la suppression.
 4. L'utilisateur est redirigé vers la liste.
 5. En cas d'erreur, un message indique l'échec.
@@ -203,8 +203,8 @@ Les couches cartographiques configurées dans le module d'administration sont ut
 | **RG-CAR-006** | Le format de diffusion d'une couche peut être WMS ou WMTS. |
 | **RG-CAR-007** | Le format d'image ne peut prendre que deux valeurs : PNG ou JPEG. |
 | **RG-CAR-008** | L'ordre d'affichage est un entier positif, avec une valeur minimale de 1. |
-| **RG-CAR-009** | La suppression d'une couche est immédiate et définitive, sans demande de confirmation. |
-| **RG-CAR-010** | L'ajout d'une couche IGN pré-remplit automatiquement les informations disponibles dans le catalogue IGN. |
+| **RG-CAR-009** | La suppression d'une couche est définitive et nécessite une confirmation préalable. |
+| **RG-CAR-010** | L'ajout d'une couche IGN pré-remplit automatiquement les champs à partir du catalogue des capacités du service IGN (nom, identifiant dans le flux, URL, type, format). |
 | **RG-CAR-011** | Les coordonnées par défaut de l'instance sont utilisées pour centrer les cartes en l'absence de géolocalisation spécifique. Si elles ne sont pas configurées, les coordonnées par défaut sont : longitude 2.7149, latitude 50.4727. |
 | **RG-CAR-013** | La configuration peut contenir plusieurs clés IGN (séparées par des virgules). Chaque clé donne accès à un sous-ensemble du catalogue IGN. |
 | **RG-CAR-014** | Sur la fiche de consultation d'un établissement, les onglets cartographiques ne sont affichés que si l'établissement possède au moins une adresse avec des coordonnées géographiques renseignées (latitude et longitude). |
