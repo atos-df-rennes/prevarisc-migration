@@ -25,6 +25,9 @@ final readonly class ImportConsultationsCommand extends AbstractPlatauImportComm
 
     public function __invoke(OutputInterface $output): int
     {
+        $this->warnDeprecated($output);
+        $this->importer->requireCreator();
+
         return $this->importByState(1, $output);
     }
 
@@ -37,7 +40,6 @@ final readonly class ImportConsultationsCommand extends AbstractPlatauImportComm
             return;
         }
 
-        $this->importer->requireCreator();
         $data = $this->reception->denormalize($dossier, $consultation);
         $instructeur = $this->actors->actorDesignation($data->idServiceInstructeur);
         $consultant = $this->actors->actorDesignation($data->consultation->idServiceConsultant);

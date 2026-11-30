@@ -52,6 +52,8 @@ Pour les SDIS qui les utilisent encore et pour le diagnostic ponctuel, `platau:i
 - `import` recherche les consultations « Versée » (état `1`), ignore celles déjà présentes et crée les dossiers manquants sans date de notification. La PEC est mise en attente ; les pièces sont récupérées par la commande distincte `import-pieces`.
 - `import-pieces` recherche les consultations « Prise en compte — en cours de traitement » (état `3`). Avec `--force-non-pec`, la recherche porte sur l'état `1` **à la place** de l'état `3`. Seuls les dossiers déjà présents sont complétés ; les pièces déjà importées sont ignorées. Aucune date de notification n'est attribuée aux nouvelles pièces.
 
+Avant toute recherche, `import` vérifie que le compte de service configuré existe. S'il manque, la commande échoue sans appel distant. Pour la réception des pièces (par notification ou par `import-pieces`), l'identifiant Plat'AU porté par le dossier suffit pour le retrouver, même si l'ancienne passerelle n'a pas créé sa ligne de suivi. Le rattachement d'une pièce ne recrée pas ce suivi.
+
 Une recherche vide est un succès. Les erreurs individuelles sont signalées sans interrompre le traitement des autres consultations ou pièces : le code de sortie seul ne suffit pas à valider un lot.
 
 ### 3.2 Transmission d'une prise en charge (PEC)

@@ -18,9 +18,13 @@ abstract readonly class AbstractPlatauImportCommand
     {
     }
 
-    protected function importByState(int $state, OutputInterface $output): int
+    protected function warnDeprecated(OutputInterface $output): void
     {
         $output->writeln('<comment>'.self::DEPRECATION.'</comment>', OutputInterface::VERBOSITY_QUIET);
+    }
+
+    protected function importByState(int $state, OutputInterface $output): int
+    {
         $rows = $this->reader->byState($state);
         if ([] === $rows) {
             $output->writeln('Aucune consultation trouvée.');

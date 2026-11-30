@@ -30,6 +30,16 @@ final class PlatauImportHistoriqueTest extends PlatauEchangeTestCase
         $_ENV['PREVARISC_DB_PLATAU_USER_ID'] = (string) UtilisateurFactory::createOne()->getId();
     }
 
+    public function testCreateurInconnuRefuseAvantToutAppelDistant(): void
+    {
+        $_ENV['PREVARISC_DB_PLATAU_USER_ID'] = (string) $this->db->fetchOne('SELECT MAX(ID_UTILISATEUR) + 1 FROM utilisateur');
+
+        $this->assertNotSame(Command::SUCCESS, $this->console->run(['command' => 'import']));
+        $this->assertStringContainsString('Utilisateur Prevarisc introuvable', $this->console->getDisplay());
+        $this->assertDepreciationVisible();
+        $this->assertCount(0, $this->calls->getTracedRequests());
+    }
+
     public function testImportTraiteToutesLesConsultationsSansSimulerDeNotification(): void
     {
         $this->dossier(0, 'taken_into_account');
@@ -68,6 +78,13 @@ final class PlatauImportHistoriqueTest extends PlatauEchangeTestCase
     public function testImportPiecesContinueApresUnEchecEtNeDupliquePasAuRejeu(): void
     {
         $local = $this->dossier(null);
+        // Reproduit un dossier historique antérieur à la contrainte de clé étrangère.
+        $this->db->executeStatement('SET SESSION FOREIGN_KEY_CHECKS = 0');
+        try {
+            $this->db->delete('platauconsultation', ['ID_PLATAU' => self::ID]);
+        } finally {
+            $this->db->executeStatement('SET SESSION FOREIGN_KEY_CHECKS = 1');
+        }
         $page = $this->page(['AAA-BBB-002', self::ID]);
         $piece = ['idPiece' => 'PJ-001', 'noPiece' => 'PC1', 'noVersion' => 1, 'txFileName' => 'plan',
             'url' => 'https://stockage.example.test/plan', 'token' => 'ticket-fictif'];
@@ -89,6 +106,7 @@ final class PlatauImportHistoriqueTest extends PlatauEchangeTestCase
         $this->assertEtatRecherche($rejeu, 1);
         $this->assertCount(6, $this->calls->getTracedRequests());
         $this->assertSame(['PJ-001'], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM piecejointe'));
+        $this->assertSame([], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM platauconsultation'));
     }
 
     /** @return iterable<string, array{string}> */

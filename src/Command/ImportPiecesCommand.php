@@ -25,6 +25,8 @@ final readonly class ImportPiecesCommand extends AbstractPlatauImportCommand
         #[Option(description: 'Recherche les consultations versées au lieu des consultations prises en compte.')]
         bool $forceNonPec = false,
     ): int {
+        $this->warnDeprecated($output);
+
         return $this->importByState($forceNonPec ? 1 : 3, $output);
     }
 

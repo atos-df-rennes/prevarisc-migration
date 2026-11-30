@@ -18,7 +18,7 @@ final readonly class PieceStorage
 
     public function dossierId(string $consultation): ?int
     {
-        $id = $this->db->fetchOne('SELECT d.ID_DOSSIER FROM dossier d JOIN platauconsultation c ON d.ID_PLATAU = c.ID_PLATAU WHERE c.ID_PLATAU = ? LIMIT 1', [$consultation]);
+        $id = $this->db->fetchOne('SELECT ID_DOSSIER FROM dossier WHERE ID_PLATAU = ? LIMIT 1', [$consultation]);
 
         return is_numeric($id) ? (int) $id : null;
     }
