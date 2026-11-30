@@ -9,6 +9,7 @@ L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaq
 | 3 — Réception des pièces | Liste vide, téléchargement, pièce déjà reçue, échec de stockage, rejeu | Comparer les lignes **et** les fichiers dans un stockage temporaire. Avant bascule, vérifier séparément que l'application peut lire une pièce historique sur le volume cible. |
 | 4 — Envoi de PEC | Dossier éligible ou non, calcul du délai, avec ou sans documents, dépôt partiel, acceptation, refus, erreur de transport | Comparer les dates, les références des fichiers déposés, le corps de la PEC et les statuts en base. Aucun envoi réel pour comparer les moteurs. |
 | 5 — Envoi d'avis | Avec et sans pièces, ticket de dépôt, échec de dépôt, refus d'avis et renvoi | Vérifier l'ordre des appels, les transitions de statut et l'absence de jeton Plat'AU dans les appels au stockage tiers. |
+| 6 — Retour de versement des documents | Succès, échec, code 9, document inconnu, rejeu | Vérifier les statuts de la pièce et de sa consultation. La lecture ne dépose ni ne transmet rien. |
 
 Pour chaque tranche, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les commandes de diagnostic, d'enrôlement et les alias dépréciés feront l'objet de scénarios de parité avant leur propre livraison.
 
@@ -55,7 +56,7 @@ Utiliser un stockage de recette isolé (`PREVARISC_REAL_DATA_PATH`) et vérifier
 2. Pour une notification de pièce ultérieure, vérifier que seule la pièce désignée est ajoutée, à chaque consultation du dossier Plat'AU déjà importée. Rejouer depuis l'offset : les lignes et fichiers déjà présents doivent rester inchangés.
 3. En cas d'échec de stockage, vérifier l'absence de nouvelle pièce et de liaison pour la tentative. Après correction, rejouer la **notification de pièce**. Rejouer une **notification de consultation** déjà importée ne reprend pas les pièces initiales manquantes.
 
-**Avant toute bascule**, télécharger depuis l'interface une pièce historique connue sur le volume cible, avec le compte et la configuration prévus en exploitation. Un fichier nouvellement créé ou un test automatisé sur un volume temporaire ne prouve pas que l'ancien volume est monté. Ne pas changer le cron : les notifications de documents relatives aux envois peuvent encore être consommées sans traitement.
+**Avant toute bascule**, télécharger depuis l'interface une pièce historique connue sur le volume cible, avec le compte et la configuration prévus en exploitation. Un fichier nouvellement créé ou un test automatisé sur un volume temporaire ne prouve pas que l'ancien volume est monté. Ne pas changer le cron pendant la recette.
 
 ## Vérifier l'envoi d'une PEC
 
@@ -79,3 +80,11 @@ Le dépôt réussi laisse la pièce en attente de retour. La PEC ne transmet jam
 5. Demander un renvoi sur une consultation traitée (état `6`). Vérifier `dtAvis` : date locale précédente, sinon date de l'avis distant de cette consultation. Après acceptation, `DATE_AVIS` indique le jour de transmission. Si une consultation apparaît à la fois dans la recherche distante et la liste locale de reprises, un seul versement doit partir.
 
 Lire les diagnostics par consultation. Après perte de la réponse à un versement, contrôler l'état distant avant toute relance : une erreur locale ne prouve pas que Plat'AU a refusé l'avis. Cette tranche n'active ni le cron ni le traitement des notifications documentaires `84`/`85`.
+
+## Vérifier le retour de versement des pièces
+
+Sur la base de recette, partir d'une pièce exportée avec une PEC ou un avis, en attente de retour et portant l'`idDocument` retourné. Simuler `GET /dau/notifications` et ses nomenclatures, puis exécuter `bin/console platau:lecture-notifications`. Ne pas consommer le flux de production.
+
+1. Simuler un document (`idTypeObjetMetier: 31`) dont `idElementConcerne` est cet `idDocument`. Avec l'événement `84`, vérifier « Envoyée » ; avec `85`, vérifier « En erreur » et le motif `txErreur` (ou « Erreur inconnue »). Les statuts et dates de la consultation ne changent pas.
+2. Pour un `85` portant le code 9, vérifier la remise en attente d'envoi de la pièce et la demande de renvoi sur l'avis en priorité, sinon sur la PEC. Sans consultation ou objet identifiable, seule la pièce passe en erreur. Aucun envoi ne part pendant la lecture.
+3. Rejouer depuis l'offset de la notification : les statuts restent inchangés. Vérifier également qu'un identifiant inconnu ou ambigu est signalé sans interrompre le lot. Ne pas basculer le cron à l'issue de ce seul contrôle.

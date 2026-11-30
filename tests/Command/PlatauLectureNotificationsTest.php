@@ -264,7 +264,7 @@ final class PlatauLectureNotificationsTest extends KernelTestCase
             $this->assertSame(self::API.'nomenclatures/'.(0 === $index % 2 ? 'TYPE_OBJET_METIER' : 'TYPE_EVENEMENT'), $response->getRequestUrl());
         }
         $this->assertSame(self::API.'dossiers/DOS-AAA-001/pieces', $listeVide->getRequestUrl());
-        $this->assertStringContainsString("La notification Document - Succès pour l'élément d'identifiant DOC-AAA-002 n'est pas prise en compte par la passerelle actuellement", $this->console->getDisplay());
+        $this->assertStringContainsString('Document DOC-AAA-002 ignoré', $this->console->getDisplay());
         $this->assertStringContainsString("Traitement de la notification Consultation - Versée pour l'élément d'identifiant ".self::ID, $this->console->getDisplay());
         $this->assertStringContainsString('Consultation '.self::ID.' récupérée et stockée dans Prevarisc !', $this->console->getDisplay());
 
@@ -301,6 +301,62 @@ final class PlatauLectureNotificationsTest extends KernelTestCase
         ], $this->db->fetchAssociative('SELECT DATE_REPONSE_ATTENDUE, STATUT_PEC, DATE_PEC, STATUT_AVIS, DATE_AVIS FROM platauconsultation WHERE ID_PLATAU = ?', [self::ID]));
         $this->assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM piecejointe'));
         $this->assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM dossierpj'));
+    }
+
+    public static function retoursDocumentaires(): iterable
+    {
+        yield 'succès' => [84, null, 'treated', 'exported', null, 'treated', 'taken_into_account'];
+        yield 'échec ordinaire' => [85, 'Code 90 : refus', 'treated', 'on_error', 'Code 90 : refus', 'treated', 'taken_into_account'];
+        yield 'échec sans motif' => [85, null, 'treated', 'on_error', 'Erreur inconnue', 'treated', 'taken_into_account'];
+        yield 'code 9 : priorité avis' => [85, 'CODE 9', 'treated', 'to_be_exported', null, 'to_export', 'taken_into_account'];
+        yield 'code 9 : PEC' => [85, 'Code 9', 'in_progress', 'to_be_exported', null, 'in_progress', 'to_export'];
+        yield 'code 9 : autre pièce du même avis' => [85, 'Code 9', 'to_export', 'to_be_exported', null, 'to_export', 'taken_into_account'];
+    }
+
+    #[DataProvider('retoursDocumentaires')]
+    public function testRetourDocumentaireEtRejeu(int $evenement, ?string $motif, string $avis, string $statut, ?string $message, string $avisAttendu, string $pecAttendue): void
+    {
+        $this->db->insert('platauconsultation', ['ID_PLATAU' => self::ID, 'STATUT_AVIS' => $avis, 'STATUT_PEC' => 'taken_into_account']);
+        $this->db->insert('dossier', ['ID_PLATAU' => self::ID, 'TYPE_DOSSIER' => 1, 'DATEINSERT_DOSSIER' => '2026-11-01']);
+
+        $dossier = $this->db->lastInsertId();
+        $this->db->insert('piecejointe', ['ID_PLATAU' => 'DOC-AAA-001', 'NOM_PIECEJOINTE' => 'Plan', 'EXTENSION_PIECEJOINTE' => '.pdf', 'ID_PIECEJOINTESTATUT' => 5]);
+        $piece = $this->db->lastInsertId();
+        $this->db->insert('dossierpj', ['ID_DOSSIER' => $dossier, 'ID_PIECEJOINTE' => $piece, 'PJ_COMMISSION' => 0]);
+
+        $notification = $this->notification('DOC-AAA-001', 31, $evenement);
+        if (null !== $motif) {
+            $notification['txErreur'] = $motif;
+        }
+        $this->lecture([
+            $this->jeton(), new JsonMockResponse(['notifications' => [$notification, $notification]]),
+            ...$this->nomenclatures(31, $evenement), ...$this->nomenclatures(31, $evenement),
+        ]);
+        $this->assertStringContainsString('Document DOC-AAA-001 ignoré', $this->console->getDisplay());
+        $this->assertSame(['NOM_STATUT' => $statut, 'MESSAGE_ERREUR' => $message], $this->db->fetchAssociative(
+            'SELECT s.NOM_STATUT, p.MESSAGE_ERREUR FROM piecejointe p JOIN piecejointestatut s USING (ID_PIECEJOINTESTATUT) WHERE p.ID_PIECEJOINTE = ?', [$piece],
+        ));
+        $this->assertSame(['STATUT_AVIS' => $avisAttendu, 'STATUT_PEC' => $pecAttendue], $this->db->fetchAssociative(
+            'SELECT STATUT_AVIS, STATUT_PEC FROM platauconsultation WHERE ID_PLATAU = ?', [self::ID],
+        ));
+    }
+
+    public function testDocumentAmbiguPuisCodeNeufSansConsultation(): void
+    {
+        foreach (['DOC-AAA-001', 'DOC-AAA-001', 'DOC-AAA-002'] as $document) {
+            $this->db->insert('piecejointe', ['ID_PLATAU' => $document, 'NOM_PIECEJOINTE' => 'Plan', 'EXTENSION_PIECEJOINTE' => '.pdf', 'ID_PIECEJOINTESTATUT' => 5]);
+        }
+        $this->lecture([
+            $this->jeton(), new JsonMockResponse(['notifications' => [
+                $this->notification('DOC-AAA-001', 31, 84),
+                $this->notification('DOC-AAA-002', 31, 85) + ['txErreur' => 'Code 9'],
+            ]]),
+            ...$this->nomenclatures(31, 84), ...$this->nomenclatures(31, 85),
+        ]);
+        $this->assertSame(['awaiting_status', 'awaiting_status', 'on_error'], $this->db->fetchFirstColumn(
+            'SELECT s.NOM_STATUT FROM piecejointe p JOIN piecejointestatut s USING (ID_PIECEJOINTESTATUT) ORDER BY p.ID_PIECEJOINTE',
+        ));
+        $this->assertStringContainsString('impossible d’identifier la consultation', $this->console->getDisplay());
     }
 
     /** @return iterable<string, array{?string}> */
@@ -522,7 +578,7 @@ final class PlatauLectureNotificationsTest extends KernelTestCase
     private function nomenclatures(int $objet, int $evenement): array
     {
         $objets = [5 => 'Pièce', 6 => 'Consultation', 31 => 'Document', 99 => 'Objet inconnu'];
-        $evenements = [15 => 'Complémentaire', 17 => 'Modificative', 19 => 'Versée', 71 => 'Initiale', 84 => 'Succès'];
+        $evenements = [15 => 'Complémentaire', 17 => 'Modificative', 19 => 'Versée', 71 => 'Initiale', 84 => 'Succès', 85 => 'Échec'];
 
         return [
             new JsonMockResponse([['idNom' => (string) $objet, 'libNom' => $objets[$objet]]]),
