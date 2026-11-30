@@ -45,6 +45,15 @@ Pour les pièces initiales comme pour les pièces notifiées, la date de dépôt
 
 Lorsqu'une consultation est déjà présente, relire sa notification ne répare ni la préparation de la prise en charge ni une pièce initiale manquante. En revanche, relire une notification de pièce retente les rattachements manquants sans dupliquer les pièces déjà reçues.
 
+#### Imports historiques dépréciés
+
+Pour les SDIS qui les utilisent encore et pour le diagnostic ponctuel, `platau:import` (alias `import`) et `platau:import-pieces` (alias `import-pieces`) restent disponibles. L'aide et l'exécution signalent leur dépréciation et recommandent `platau:lecture-notifications`. Ces commandes **écrivent dans Prevarisc** mais ne lisent pas le flux de notifications et n'envoient ni PEC ni avis.
+
+- `import` recherche les consultations « Versée » (état `1`), ignore celles déjà présentes et crée les dossiers manquants sans date de notification. La PEC est mise en attente ; les pièces sont récupérées par la commande distincte `import-pieces`.
+- `import-pieces` recherche les consultations « Prise en compte — en cours de traitement » (état `3`). Avec `--force-non-pec`, la recherche porte sur l'état `1` **à la place** de l'état `3`. Seuls les dossiers déjà présents sont complétés ; les pièces déjà importées sont ignorées. Aucune date de notification n'est attribuée aux nouvelles pièces.
+
+Une recherche vide est un succès. Les erreurs individuelles sont signalées sans interrompre le traitement des autres consultations ou pièces : le code de sortie seul ne suffit pas à valider un lot.
+
 ### 3.2 Transmission d'une prise en charge (PEC)
 
 1. Le préventionniste ouvre le dossier Plat'AU et renseigne son état de complétude (complet ou incomplet).

@@ -29,3 +29,5 @@ La tranche consultations est désormais intégrée à `develop`. La tranche suiv
 **Après l’intégration des exports PEC et avis :** suivre la [recette des retours de versement](recette-passerelle-platau.md#vérifier-le-retour-de-versement-des-pièces) dans la même commande de lecture des notifications. La bascule du cron reste hors périmètre.
 
 **Après les retours de versement :** vérifier la [commande de diagnostic `platau:healthcheck`](recette-passerelle-platau.md#vérifier-la-commande-healthcheck) avant toute décision de bascule.
+
+**Après le healthcheck :** suivre la [recette des imports dépréciés](recette-passerelle-platau.md#vérifier-les-imports-dépréciés). Ils ne remplacent pas la lecture des notifications et leur intégration n'active aucun cron.

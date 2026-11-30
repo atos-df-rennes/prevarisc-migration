@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Command;
+
+use App\Tests\Factory\UtilisateurFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use Zenstruck\Foundry\Attribute\ResetDatabase;
+
+#[ResetDatabase]
+#[Group('database')]
+#[WithEnvironmentVariable('PISTE_CLIENT_ID', 'client-recette')]
+#[WithEnvironmentVariable('PISTE_CLIENT_SECRET', 'secret-fictif')]
+#[WithEnvironmentVariable('PISTE_ACCESS_TOKEN_URL', 'https://oauth.example.test/token')]
+#[WithEnvironmentVariable('PLATAU_URL', 'https://api.example.test/dau/')]
+#[WithEnvironmentVariable('PLATAU_ID_ACTEUR_APPELANT', 'ACTEUR-TEST')]
+#[WithEnvironmentVariable('PREVARISC_REAL_DATA_PATH', '')]
+#[WithEnvironmentVariable('PREVARISC_DB_PLATAU_USER_ID', '')]
+final class PlatauImportHistoriqueTest extends PlatauEchangeTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $_ENV['PREVARISC_DB_PLATAU_USER_ID'] = (string) UtilisateurFactory::createOne()->getId();
+    }
+
+    public function testImportTraiteToutesLesConsultationsSansSimulerDeNotification(): void
+    {
+        $this->dossier(0, 'taken_into_account');
+        $premiere = $this->page([self::ID, 'AAA-BBB-002', 'AAA-BBB-003'], 2);
+        $seconde = $this->page(['AAA-BBB-004'], 2);
+        $this->http->setResponseFactory([$this->token(), $premiere, $seconde]);
+
+        $this->assertSame(Command::SUCCESS, $this->console->run(['command' => 'import']), $this->console->getDisplay());
+        $this->assertEtatRecherche($premiere, 1);
+        $this->assertStringContainsString('numeroPage=1', $seconde->getRequestUrl());
+        $this->assertSame(['taken_into_account', 'awaiting', 'awaiting', 'awaiting'], $this->db->fetchFirstColumn('SELECT STATUT_PEC FROM platauconsultation ORDER BY ID_PLATAU'));
+        $this->assertSame(['AAA-BBB-002', 'AAA-BBB-003', 'AAA-BBB-004'], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM dossier WHERE ID_PLATAU <> ? AND DATE_NOTIFICATION IS NULL ORDER BY ID_PLATAU', [self::ID]));
+        $this->assertCount(3, $this->calls->getTracedRequests());
+    }
+
+    public function testRefusDeLaSecondePageNeLaissePasDeLotPartiellementImporte(): void
+    {
+        $this->http->setResponseFactory([$this->token(), $this->page([self::ID], 2), new JsonMockResponse([], ['http_code' => 403])]);
+        $this->assertNotSame(Command::SUCCESS, $this->console->run(['command' => 'platau:import']));
+        $this->assertStringContainsString('403', $this->console->getDisplay());
+        $this->assertSame([], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM dossier'));
+    }
+
+    public function testUneConsultationEnErreurNEmpechePasLImportDeLaSuivante(): void
+    {
+        $page = new JsonMockResponse(['nombrePages' => 1, 'resultats' => [
+            ['dossier' => ['idDossier' => 'DOS-001', 'nomTypeDossier' => ['idNom' => 7], 'consultations' => [['idConsultation' => 'AAA-BBB-002']]]],
+            ['dossier' => ['idDossier' => 'DOS-002', 'nomTypeDossier' => ['idNom' => 3], 'consultations' => [['idConsultation' => self::ID]]]],
+        ]]);
+        $this->http->setResponseFactory([$this->token(), $page]);
+        $this->assertSame(Command::SUCCESS, $this->console->run(['command' => 'platau:import']));
+        $this->assertStringContainsString('non supportée', $this->console->getDisplay());
+        $this->assertSame([self::ID], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM dossier'));
+    }
+
+    public function testImportPiecesContinueApresUnEchecEtNeDupliquePasAuRejeu(): void
+    {
+        $local = $this->dossier(null);
+        $page = $this->page(['AAA-BBB-002', self::ID]);
+        $piece = ['idPiece' => 'PJ-001', 'noPiece' => 'PC1', 'noVersion' => 1, 'txFileName' => 'plan',
+            'url' => 'https://stockage.example.test/plan', 'token' => 'ticket-fictif'];
+        $liste = new JsonMockResponse([[], $piece]);
+        $fichier = new MockResponse('contenu de recette', ['response_headers' => ['Content-Disposition: attachment; filename="plan.pdf"']]);
+        $this->http->setResponseFactory([$this->token(), $page, $liste, $fichier]);
+        $this->assertSame(Command::SUCCESS, $this->console->run(['command' => 'platau:import-pieces']), $this->console->getDisplay());
+        $this->assertEtatRecherche($page, 3);
+        $this->assertStringContainsString('échec', mb_strtolower($this->console->getDisplay()));
+        $this->assertSame('https://api.example.test/dau/dossiers/DOS-001/pieces', $liste->getRequestUrl());
+        $id = $this->db->fetchOne('SELECT p.ID_PIECEJOINTE FROM piecejointe p JOIN dossierpj d USING (ID_PIECEJOINTE) WHERE d.ID_DOSSIER = ? AND p.DATE_NOTIFICATION IS NULL', [$local]);
+        $this->assertNotFalse($id);
+        $this->assertSame('contenu de recette', file_get_contents($this->directory.'/uploads/pieces-jointes/'.$id.'.pdf'));
+        $this->assertSame([self::ID], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM dossier'));
+
+        $rejeu = $this->page([self::ID]);
+        $this->http->setResponseFactory([$rejeu, new JsonMockResponse([$piece])]);
+        $this->assertSame(Command::SUCCESS, $this->console->run(['command' => 'import-pieces', '--force-non-pec' => true]));
+        $this->assertEtatRecherche($rejeu, 1);
+        $this->assertCount(6, $this->calls->getTracedRequests());
+        $this->assertSame(['PJ-001'], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM piecejointe'));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function commandes(): iterable
+    {
+        foreach (['import', 'platau:import', 'import-pieces', 'platau:import-pieces'] as $nom) {
+            yield $nom => [$nom];
+        }
+    }
+
+    #[DataProvider('commandes')]
+    public function testDepreciationVisibleDansLAideEtSurLotVide(string $nom): void
+    {
+        $this->assertSame(Command::SUCCESS, $this->console->run(['command' => 'help', 'command_name' => $nom]));
+        $this->assertDepreciationVisible();
+        $this->http->setResponseFactory([$this->token(), new JsonMockResponse(['nombrePages' => 0, 'resultats' => []])]);
+        $this->assertSame(Command::SUCCESS, $this->console->run(['command' => $nom]));
+        $this->assertDepreciationVisible();
+    }
+
+    private function assertDepreciationVisible(): void
+    {
+        $this->assertStringContainsString('déprécié', mb_strtolower($this->console->getDisplay()));
+        $this->assertStringContainsString('platau:lecture-notifications', $this->console->getDisplay());
+    }
+
+    /** @param list<string> $ids */
+    private function page(array $ids, int $pages = 1): JsonMockResponse
+    {
+        return new JsonMockResponse(['nombrePages' => $pages, 'resultats' => [['dossier' => [
+            'idDossier' => 'DOS-001', 'nomTypeDossier' => ['idNom' => 3],
+            'consultations' => array_map(static fn (string $id): array => ['idConsultation' => $id], $ids),
+        ]]]]);
+    }
+
+    private function assertEtatRecherche(JsonMockResponse $page, int $etat): void
+    {
+        $this->assertSame('POST', $page->getRequestMethod());
+        $this->assertStringStartsWith('https://api.example.test/dau/consultations/recherche?', $page->getRequestUrl());
+        $this->assertSame(['criteresSurConsultations' => ['nomEtatConsultation' => [$etat]]], json_decode($page->getRequestOptions()['body'], true, flags: JSON_THROW_ON_ERROR));
+    }
+}

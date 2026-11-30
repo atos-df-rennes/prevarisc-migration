@@ -34,9 +34,9 @@ final readonly class ConsultationImporter
         return false !== $this->db->fetchOne('SELECT 1 FROM dossier WHERE ID_PLATAU = ? LIMIT 1', [$id]);
     }
 
-    public function import(Dossier $dossier, ?string $serviceConsultant, ?string $serviceInstructeur): int
+    public function import(Dossier $dossier, ?string $serviceConsultant, ?string $serviceInstructeur, bool $fromNotification = true): int
     {
-        return $this->db->transactional(function (Connection $db) use ($dossier, $serviceConsultant, $serviceInstructeur): int {
+        return $this->db->transactional(function (Connection $db) use ($dossier, $serviceConsultant, $serviceInstructeur, $fromNotification): int {
             $consultation = $dossier->consultation;
             $now = new \DateTimeImmutable()->format('Y-m-d H:i:s');
             $emission = $consultation->dtEmission;
@@ -54,7 +54,7 @@ final readonly class ConsultationImporter
                 'TYPESERVINSTRUC_DOSSIER' => 'servInstGrp',
                 'SERVICEINSTRUC_DOSSIER' => $serviceInstructeur,
                 'DATESDIS_DOSSIER' => $now,
-                'DATE_NOTIFICATION' => $now,
+                'DATE_NOTIFICATION' => $fromNotification ? $now : null,
                 'DATEINSERT_DOSSIER' => new \DateTimeImmutable($emission ?? $decision ?? 'now')->format('Y-m-d H:i:s'),
                 'ID_PLATAU' => $consultation->idConsultation,
                 'OBJET_DOSSIER' => sprintf('Objet de la consultation : %s ; %s',
