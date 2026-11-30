@@ -204,8 +204,9 @@ La modification d'un groupe met à jour les droits des utilisateurs qui en font 
 
 1. L'administrateur accède à la modification du groupe.
 2. Il clique sur « Supprimer le groupe ».
-3. Le système transfère les utilisateurs du groupe supprimé vers le groupe par défaut.
-4. Le groupe et les droits qui lui sont associés sont supprimés.
+3. Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
+4. Après confirmation, le système transfère les utilisateurs du groupe supprimé vers le groupe par défaut.
+5. Le groupe et ses associations de privilèges sont supprimés.
 
 ---
 
