@@ -17,12 +17,8 @@ class RessourcesSpecialiseesZoneNamer implements RessourcesSpecialiseesEtablisse
     {
         $name = 'zone_';
 
-        if (!array_key_exists('classements', $formData)) {
-            return $name.'0_0_0';
-        }
+        $classements = $formData['classements'] ?? ['0'];
 
-        $classements = $formData['classements'];
-
-        return $name.implode('-', $classements).'_0_0';
+        return $name.implode('-', $classements).'_'.$formData['groupements'].'_'.$formData['commune'];
     }
 }

@@ -9,8 +9,6 @@ use App\Entity\Famille;
 use App\Entity\IghClasse;
 use App\Entity\Resources;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -86,54 +84,51 @@ class ResourcesRepository extends ServiceEntityRepository
     }
 
     /**
-     * @throws NoResultException
-     * @throws NonUniqueResultException
+     * @return Resources[]
      */
-    public function findRessourcesSpecialiseesEtablissementCamping(): Resources
+    public function findRessourcesSpecialiseesEtablissementCamping(): array
     {
         $queryBuilder = $this->createQueryBuilder('r');
         $query = $queryBuilder
-            ->where('r.name = :name')
-            ->setParameter('name', 'etablissement_camp_0_0')
+            ->where('r.name LIKE :name')
+            ->setParameter('name', 'etablissement\_camp\__\__')
             ->orderBy('r.name', 'ASC')
             ->getQuery()
         ;
 
-        return $query->getSingleResult();
+        return $query->getResult();
     }
 
     /**
-     * @throws NoResultException
-     * @throws NonUniqueResultException
+     * @return Resources[]
      */
-    public function findRessourcesSpecialiseesEtablissementIop(): Resources
+    public function findRessourcesSpecialiseesEtablissementIop(): array
     {
         $queryBuilder = $this->createQueryBuilder('r');
         $query = $queryBuilder
-            ->where('r.name = :name')
-            ->setParameter('name', 'etablissement_iop_0_0')
+            ->where('r.name LIKE :name')
+            ->setParameter('name', 'etablissement\_iop\__\__')
             ->orderBy('r.name', 'ASC')
             ->getQuery()
         ;
 
-        return $query->getSingleResult();
+        return $query->getResult();
     }
 
     /**
-     * @throws NoResultException
-     * @throws NonUniqueResultException
+     * @return Resources[]
      */
-    public function findRessourcesSpecialiseesEtablissementManifestationTemporaire(): Resources
+    public function findRessourcesSpecialiseesEtablissementManifestationTemporaire(): array
     {
         $queryBuilder = $this->createQueryBuilder('r');
         $query = $queryBuilder
-            ->where('r.name = :name')
-            ->setParameter('name', 'etablissement_temp_0_0')
+            ->where('r.name LIKE :name')
+            ->setParameter('name', 'etablissement\_temp\__\__')
             ->orderBy('r.name', 'ASC')
             ->getQuery()
         ;
 
-        return $query->getSingleResult();
+        return $query->getResult();
     }
 
     /**
@@ -142,14 +137,14 @@ class ResourcesRepository extends ServiceEntityRepository
     public function findRessourcesSpecialiseesEtablissementZone(?Classement $classement): array
     {
         $queryBuilder = $this->createQueryBuilder('r')
-            ->where('r.name = :tousClassements')
-            ->setParameter('tousClassements', 'etablissement_zone_0_0_0')
+            ->where('r.name LIKE :tousClassements')
+            ->setParameter('tousClassements', 'etablissement\_zone\_0\__\__')
         ;
 
         if ($classement instanceof Classement) {
             $queryBuilder
                 ->orWhere('r.name LIKE :classement')
-                ->setParameter('classement', 'etablissement\_zone\_%'.$classement->getId().'%\_0\_0');
+                ->setParameter('classement', 'etablissement\_zone\_%'.$classement->getId().'%\__\__');
         }
 
         $query = $queryBuilder

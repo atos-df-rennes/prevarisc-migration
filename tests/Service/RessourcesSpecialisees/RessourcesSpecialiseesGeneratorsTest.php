@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\RessourcesSpecialisees;
 
+use App\Entity\Classement;
+use App\Repository\ClassementRepository;
 use App\Repository\DossierNatureListeRepository;
+use App\Repository\EtablissementActiviteRepository;
+use App\Repository\EtablissementCategorieRepository;
+use App\Repository\FamilleRepository;
+use App\Repository\IghClasseRepository;
 use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesBupTexter;
 use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesCampingTexter;
 use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesCelluleTexter;
@@ -18,6 +24,8 @@ use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierNameGenerato
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierTextGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementNameGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementTextGenerator;
+use App\ValueObject\EtablissementTexter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -65,5 +73,72 @@ final class RessourcesSpecialiseesGeneratorsTest extends TestCase
 
         $this->assertSame('dossier_0', RessourcesSpecialiseesDossierNameGenerator::fromRequest($request));
         $this->assertSame('Dossier (Toutes les natures)', $textGenerator->fromRequest($request));
+    }
+
+    /**
+     * @param array<string, list<string>> $criteres
+     */
+    #[DataProvider('territorialResources')]
+    public function testGenereLeNomEtLeLibelleAvecLesFiltresTerritoriaux(
+        int $genre,
+        string $prefixe,
+        string $libelle,
+        string $groupements,
+        string $commune,
+        array $criteres,
+    ): void {
+        $request = new Request([], [
+            'ressource_specialisee_etablissement' => [
+                'text' => '',
+                'genre' => (string) $genre,
+                'groupements' => $groupements,
+                'commune' => $commune,
+                ...$criteres,
+            ],
+        ]);
+        $classementRepository = $this->createConfiguredStub(ClassementRepository::class, [
+            'find' => new Classement()->setLibelle('A'),
+        ]);
+        $texter = new EtablissementTexter(
+            $this->createStub(EtablissementActiviteRepository::class),
+            $this->createStub(EtablissementCategorieRepository::class),
+            $this->createStub(FamilleRepository::class),
+            $this->createStub(IghClasseRepository::class),
+            $classementRepository,
+        );
+        $generator = new RessourcesSpecialiseesEtablissementTextGenerator(
+            new RessourcesSpecialiseesZoneTexter($texter),
+            $this->createStub(RessourcesSpecialiseesHabitationTexter::class),
+            $this->createStub(RessourcesSpecialiseesIghTexter::class),
+            $this->createStub(RessourcesSpecialiseesCelluleTexter::class),
+            $this->createStub(RessourcesSpecialiseesErpTexter::class),
+            $this->createStub(RessourcesSpecialiseesBupTexter::class),
+            new RessourcesSpecialiseesCampingTexter($texter),
+            new RessourcesSpecialiseesIopTexter($texter),
+            new RessourcesSpecialiseesManifestationTemporaireTexter($texter),
+        );
+        $texteGroupements = '1' === $groupements ? "Sur les groupements de l'utilisateur" : 'Ignorer les groupements';
+        $texteCommune = '1' === $commune ? "Sur la commune de l'utilisateur" : 'Ignorer la commune';
+
+        $this->assertSame($prefixe.$groupements.'_'.$commune, RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request));
+        $this->assertSame($libelle.$texteGroupements.' - '.$texteCommune.')', $generator->fromRequest($request));
+    }
+
+    public static function territorialResources(): iterable
+    {
+        $genres = [
+            [7, 'etablissement_camp_', 'Camping (', []],
+            [8, 'etablissement_temp_', 'Manifestation temporaire (', []],
+            [9, 'etablissement_iop_', 'IOP (', []],
+            [10, 'etablissement_zone_0_', 'Zone (Tous les classements - ', []],
+            [10, 'etablissement_zone_3_', 'Zone (A - ', ['classements' => ['3']]],
+        ];
+        foreach ($genres as [$genre, $prefixe, $libelle, $criteres]) {
+            foreach (['0', '1'] as $groupements) {
+                foreach (['0', '1'] as $commune) {
+                    yield $prefixe.$groupements.'_'.$commune => [$genre, $prefixe, $libelle, $groupements, $commune, $criteres];
+                }
+            }
+        }
     }
 }

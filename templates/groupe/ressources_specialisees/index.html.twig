@@ -58,12 +58,16 @@
 
                     // BUP
                     case '6':
+                    // Camping, manifestation temporaire, IOP
+                    case '7':
+                    case '8':
+                    case '9':
                         $('.champ_adresse').show();
                         break;
 
                     // Zones
                     case '10':
-                        $('.champ_classement').show();
+                        $('.champ_classement, .champ_adresse').show();
                         break;
                 }
             }).change();
