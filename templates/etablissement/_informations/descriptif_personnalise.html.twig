@@ -16,9 +16,11 @@
         <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-descriptif-original">
             <span class="glyphicon glyphicon-eye-open"></span> Descriptif original
         </button>
-        <a class="btn btn-primary" href="{{ path('etablissement_descriptif_modifier', {id: etablissement.id}) }}">
-            <span class="glyphicon glyphicon-pencil"></span> Modifier le {{ nom_capsule|lower }}
-        </a>
+        {% if can_edit_etablissement %}
+            <a class="btn btn-primary" href="{{ path('etablissement_descriptif_modifier', {id: etablissement.id}) }}">
+                <span class="glyphicon glyphicon-pencil"></span> Modifier le {{ nom_capsule|lower }}
+            </a>
+        {% endif %}
     </div>
 
     <h3>{{ nom_capsule }}</h3>
