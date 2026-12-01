@@ -57,7 +57,7 @@
                 {% elseif statut_name == 'on_error' %}
                     <span class="label label-danger js-statut-platau" title="{{ pj.messageErreur }}">{{ pj.statut.nomLisible }}</span>
                     <span class="glyphicon glyphicon-info-sign" style="cursor:pointer" title="Erreur" data-toggle="popover" data-content="{{ pj.messageErreur }}" data-placement="left"></span>
-                    {% if not verrou %}
+                    {% if not verrou and is_granted('edit_doss', dossier) %}
                         <button type="button" class="btn btn-xs btn-link btn-retry-platau"
                                 data-url="{{ path('dossier_pieces_jointes_retry_platau', {id: dossier.id, idpj: pj.id}) }}"
                                 data-token="{{ csrf_token('dossier_pj_retry_' ~ pj.id) }}">
@@ -74,7 +74,7 @@
     {% endif %}
 
     <td>
-        {% set can_delete = not verrou %}
+        {% set can_delete = not verrou and is_granted('modification_odj') %}
         {% if can_delete and pj.statut and pj.statut.nomStatut in ['to_be_exported', 'exported', 'awaiting_status'] %}
             {% set can_delete = false %}
         {% endif %}

@@ -76,7 +76,6 @@ class DossierPiecesJointesController extends AbstractController implements Dossi
      */
     #[Route(path: '/dossier/{id}/pieces-jointes', name: 'dossier_pieces_jointes', methods: ['GET'])]
     #[IsGranted('view_doss', subject: 'dossier')]
-    #[IsGranted('modification_odj')]
     public function index(Dossier $dossier): Response
     {
         $dossierPjs = $this->dossierPieceJointeRepository->findAllByDossier((int) $dossier->getId());
