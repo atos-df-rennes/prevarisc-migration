@@ -152,6 +152,7 @@ class DossierPrescriptionTypeController extends AbstractController implements Do
         return $this->render('dossier/prescriptions/_prescription_item.html.twig', [
             'prescription' => $prescription,
             'dossier' => $dossier,
+            'can_edit_dossier' => !$dossier->hasVerrou(),
         ]);
     }
 }

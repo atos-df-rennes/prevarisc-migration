@@ -1,5 +1,7 @@
 {% extends 'layouts/dossier.html.twig' %}
 
+{% set can_edit_dossier = not dossier.verrou and is_granted('edit_doss', dossier) %}
+
 {% block title %}{{ parent() }} / Établissements et dossiers liés{% endblock %}
 
 {% block body %}
@@ -9,7 +11,7 @@
     <div class="panel panel-default">
         <div class="panel-heading clearfix">
             <h4 class="panel-title pull-left" style="padding-top:5px;">Établissements liés</h4>
-            {% if not dossier.verrou %}
+            {% if can_edit_dossier %}
                 <div class="pull-right">
                     <button type="button" class="btn btn-primary btn-sm" id="js-btn-ajouter-etab">
                         <span class="glyphicon glyphicon-plus" aria-hidden="true"></span>
@@ -19,7 +21,7 @@
             {% endif %}
         </div>
         <div class="panel-body">
-            {% if not dossier.verrou %}
+            {% if can_edit_dossier %}
                 <div id="js-form-ajouter-etab" style="display:none; margin-bottom:15px;">
                     {{ form_start(formAjouterEtab) }}
                     <div class="input-group">
@@ -63,12 +65,14 @@
                                     >
                                         <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                                     </a>
-                                    <button type="button"
-                                            class="btn btn-xs btn-danger js-supprimer-etab"
-                                            data-url="{{ path('dossier_liees_etab_supprimer', {id: dossier.id, idEtab: etab.id}) }}"
-                                            title="Supprimer la liaison">
-                                        <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
-                                    </button>
+                                    {% if can_edit_dossier %}
+                                        <button type="button"
+                                                class="btn btn-xs btn-danger js-supprimer-etab"
+                                                data-url="{{ path('dossier_liees_etab_supprimer', {id: dossier.id, idEtab: etab.id}) }}"
+                                                title="Supprimer la liaison">
+                                            <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                                        </button>
+                                    {% endif %}
                                 </div>
                             {% endif %}
                         </li>
@@ -82,7 +86,7 @@
     <div class="panel panel-default">
         <div class="panel-heading clearfix">
             <h4 class="panel-title pull-left" style="padding-top:5px;">Dossiers liés</h4>
-            {% if not dossier.verrou %}
+            {% if can_edit_dossier %}
                 <div class="pull-right">
                     <a href="{{ path('dossier_liees_doss', {id: dossier.id}) }}" class="btn btn-primary btn-sm">
                         <span class="glyphicon glyphicon-plus" aria-hidden="true"></span>
@@ -146,12 +150,14 @@
                                         >
                                             <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                                         </a>
-                                        <button type="button"
-                                                class="btn btn-xs btn-danger js-supprimer-liaison"
-                                                data-url="{{ path('dossier_liees_supprimer', {id: dossier.id, idLie: lie.id}) }}"
-                                                title="Supprimer la liaison">
-                                            <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
-                                        </button>
+                                        {% if can_edit_dossier %}
+                                            <button type="button"
+                                                    class="btn btn-xs btn-danger js-supprimer-liaison"
+                                                    data-url="{{ path('dossier_liees_supprimer', {id: dossier.id, idLie: lie.id}) }}"
+                                                    title="Supprimer la liaison">
+                                                <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                                            </button>
+                                        {% endif %}
                                     </td>
                                 {% endif %}
                             </tr>
@@ -216,7 +222,7 @@
             });
         });
     </script>
-    {% if not dossier.verrou %}
+    {% if can_edit_dossier %}
         <script type="module">
             import { initTomSelectEtablissement } from '{{ asset('js/modules/tom-select-etablissement.js') }}';
             import { initLoadingButton } from '{{ asset('js/modules/loading-button.js') }}';
