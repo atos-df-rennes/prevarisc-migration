@@ -18,13 +18,13 @@ final readonly class PieceReception
     }
 
     /** @return iterable<string> Diagnostics des seules pièces en échec. */
-    public function initial(string $dossier, int $localId): iterable
+    public function initial(string $dossier, int $localId, bool $fromNotification = true): iterable
     {
         foreach ($this->reader->pieces($dossier) as $index => $row) {
             try {
                 $piece = $this->piece($row, $dossier);
                 if (!$this->storage->exists($localId, $piece)) {
-                    $this->storage->attach($localId, $piece, $this->downloader->download($piece));
+                    $this->storage->attach($localId, $piece, $this->downloader->download($piece), $fromNotification);
                 }
             } catch (\Throwable $exception) {
                 yield sprintf('Échec de la pièce initiale n°%d : %s', $index + 1, $exception instanceof ReceptionException ? $exception->getMessage() : 'import impossible.');

@@ -26,12 +26,22 @@ final readonly class ReceptionReader
             throw new ReceptionException('La consultation renvoyée ne correspond pas à la notification.');
         }
 
+        return $this->denormalize($dossier, $consultation);
+    }
+
+    /**
+     * @param array<array-key, mixed> $dossier
+     * @param array<array-key, mixed> $consultation
+     */
+    public function denormalize(array $dossier, array $consultation): Dossier
+    {
         $instructeur = $dossier['idServiceInstructeur'] ?? null;
         $consultant = $consultation['idServiceConsultant'] ?? null;
         if ((null !== $instructeur && !is_string($instructeur)) || (null !== $consultant && !is_string($consultant))) {
             throw new ReceptionException('Identifiant de service incorrect.');
         }
 
+        $dossier['consultations'] = [$consultation];
         try {
             return $this->denormalizer->denormalize($dossier, Dossier::class);
         } catch (ExceptionInterface) {

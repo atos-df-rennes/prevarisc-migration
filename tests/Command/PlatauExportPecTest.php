@@ -24,7 +24,7 @@ use Zenstruck\Foundry\Attribute\ResetDatabase;
 #[WithEnvironmentVariable('PREVARISC_REAL_DATA_PATH', '')]
 #[WithEnvironmentVariable('SYNCPLICITY_URL', 'https://depot.example.test/')]
 #[WithEnvironmentVariable('SYNCPLICITY_PISTE_ACCESS_TOKEN_URL', 'https://oauth.example.test/depot')]
-final class PlatauExportPecTest extends PlatauExportTestCase
+final class PlatauExportPecTest extends PlatauEchangeTestCase
 {
     public function testPecPositiveAvecDepotDocumentaire(): void
     {

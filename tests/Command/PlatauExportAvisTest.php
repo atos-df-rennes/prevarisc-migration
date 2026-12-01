@@ -25,7 +25,7 @@ use Zenstruck\Foundry\Attribute\ResetDatabase;
 #[WithEnvironmentVariable('SYNCPLICITY_PISTE_ACCESS_TOKEN_URL', 'https://oauth.example.test/depot')]
 #[WithEnvironmentVariable('SYNCPLICITY_URL', 'https://depot.example.test/')]
 #[WithEnvironmentVariable('PREVARISC_REAL_DATA_PATH', '')]
-final class PlatauExportAvisTest extends PlatauExportTestCase
+final class PlatauExportAvisTest extends PlatauEchangeTestCase
 {
     /** @var list<array<string, mixed>> Avis effectivement reçus sur POST /dau/avis. */
     private array $envois = [];

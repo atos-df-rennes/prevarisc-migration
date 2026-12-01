@@ -14,7 +14,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\TraceableHttpClient;
 
-abstract class PlatauExportTestCase extends KernelTestCase
+abstract class PlatauEchangeTestCase extends KernelTestCase
 {
     protected const string ID = 'AAA-BBB-001';
 
@@ -30,7 +30,7 @@ abstract class PlatauExportTestCase extends KernelTestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir().'/export-platau-'.bin2hex(random_bytes(12));
+        $this->directory = sys_get_temp_dir().'/echange-platau-'.bin2hex(random_bytes(12));
         $_ENV['PREVARISC_REAL_DATA_PATH'] = $this->directory;
         $application = new Application(self::bootKernel());
         $application->setAutoExit(false);
