@@ -80,6 +80,8 @@ Les modèles de messages d'alerte acceptent des balises qui sont remplacées par
 
 L'administrateur accède à l'écran de configuration via le menu **Administration > Messages des alertes**.
 
+L'accès à cet écran et à la liste des balises nécessite une authentification et le privilège `admin`, sans exiger les privilèges `alerte_statut`, `alerte_avis` ou `alerte_classement`. Les contrôles des privilèges d'alerte pour les destinataires et l'affichage du lien « Alerter » restent inchangés.
+
 - Un **modèle de message** est défini pour chaque type d'alerte (statut, avis, classement).
 - L'éditeur de texte prend en charge le **format riche** (gras, italique, listes, liens, etc.).
 - L'administrateur peut consulter la **liste des balises disponibles** via un bouton dédié. Un tableau récapitulatif s'affiche dans une fenêtre modale.
@@ -144,7 +146,7 @@ Le bouton « Envoyer » est alors remplacé par « Fermer ».
 | **RG-ALT-013** | La balise `{etablissementAvis}` est résolue selon la logique suivante, dans l'ordre de priorité : (a) Si un dossier avec avis différé existe → « Présence d'un dossier avec avis différé ». (b) Si un avis est disponible → utilise le libellé de l'avis tel que défini en base de données (ex. : « Favorable à l'exploitation », « Défavorable à l'exploitation », ou tout autre libellé configuré). Pour les cellules, la mention « à l'exploitation » est supprimée. (c) Si aucun avis n'est disponible → « Avis d'exploitation indisponible ». **Note** : Les libellés d'avis sont extensibles et gérés dynamiquement via la base de données (table `avis`). Tout nouvel avis ajouté en base sera automatiquement utilisé sans modification de code. |
 | **RG-ALT-014** | L'objet et le message sont **modifiables** par l'utilisateur avant envoi. Les valeurs pré-remplies servent de proposition par défaut. |
 | **RG-ALT-015** | La sauvegarde des modèles en administration met à jour **tous les modèles affichés** en une seule opération. |
-| **RG-ALT-016** | L'accès à la configuration des modèles d'alerte est réservé au **périmètre d'administration** de l'application. |
+| **RG-ALT-016** | La configuration des modèles d'alerte est accessible depuis le menu **Administration** aux utilisateurs authentifiés disposant du privilège `admin`, sans exigence des privilèges `alerte_statut`, `alerte_avis` ou `alerte_classement`. Cette règle s'applique également à la consultation des balises disponibles. |
 
 ---
 
