@@ -8,7 +8,7 @@
 
     <h3>Gestion des prescriptions</h3>
 
-    {% if not dossier.verrou %}
+    {% if not dossier.verrou and is_granted('edit_doss', dossier) %}
         <div class="prescription-actions mb-3">
             <div class="prescription-actions__group">
                 <button id="btn-ouvrir-modal-presc-type" class="btn btn-primary">
