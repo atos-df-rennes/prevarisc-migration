@@ -210,7 +210,7 @@ Site
 
 **Pictogrammes des types d'activité :** Pour les ERP et les cellules, la rubrique « Types & activités » affiche le pictogramme du type principal et de chaque type secondaire lorsqu'il est disponible, sinon le libellé du type. Le même repli s'applique aux types affichés dans la liste des établissements liés. L'en-tête affiche le pictogramme du type principal uniquement lorsqu'il est disponible. Ce comportement reprend l'affichage historique ; la version des ressources publiques ne doit pas affecter la détection des pictogrammes.
 
-**Accès :** Un bouton « Modifier la fiche » permet de basculer en mode édition. Un bouton de suppression est affiché si l'utilisateur dispose du droit de suppression.
+**Accès :** Un bouton « Modifier la fiche » permet de basculer en mode édition uniquement si l'utilisateur dispose du droit de modification sur cet établissement. Un bouton de suppression est affiché si l'utilisateur dispose du droit de suppression.
 
 ### 4.2 Créer un établissement
 
@@ -484,6 +484,14 @@ L'accès est conditionné par une permission spécifique.
 **RG-ETB-061** — ~~Lors de la modification d'un ERP parent, la **périodicité** de ses cellules enfants est mise à jour pour correspondre à celle du parent.~~ **Non implémenté** : identique à RG-ETB-028, la fonction `recalcEnfants()` du legacy prévoyait cette propagation mais n'est jamais appelée. La périodicité des cellules n'est donc pas recalculée automatiquement lors de la modification d'un ERP parent.
 
 **RG-ETB-062** — **Catégorie effective d'une cellule (parité legacy confirmée pour ce correctif)** : une cellule ayant un parent direct non supprimé utilise la catégorie de la dernière fiche de ce parent. Si le parent n'a pas de catégorie ou de fiche, le résultat est vide, même si la cellule possède une catégorie stockée. Sans parent non supprimé, la catégorie propre est conservée. Les autres genres conservent leur catégorie propre. Cette résolution s'applique à la catégorie affichée sur la fiche et au bloc « Justifiant le classement » (affiché si la catégorie effective est la 5e), aux rapports et documents de commission, au filtrage des membres lors de leur génération, aux ressources spécialisées cellule et à la balise d'alerte `{categorieEtablissement}`. Elle ne modifie pas les données stockées, la recherche ni les exports.
+
+### Affichage des commandes selon les droits
+
+**RG-ETB-063** — Les commandes de modification sont affichées uniquement avec le droit `edit_ets` sur l'établissement consulté, selon son genre et les ressources spécialisées applicables. Cette règle couvre la fiche générale, les descriptifs original et personnalisé, les effectifs et dégagements, les textes applicables (y compris la liste vide), la gestion et l'ajout de pièces jointes (y compris la liste vide), et les contacts propres (ajout d'un contact nouveau ou existant, modification et suppression). Les contacts hérités des parents restent en lecture seule. La consultation, les téléchargements et le bouton de consultation du descriptif original restent accessibles avec les droits de lecture correspondants. Les droits propres aux rubriques, notamment `effectifs_degagements_ets`, restent requis.
+
+**RG-ETB-064** — Les autres actions conservent leurs autorisations propres : `add_dossier` pour les liens « Ajouter un dossier » du menu et de la liste des dossiers, `add_etablissement` pour « Créer un établissement enfant », et `delete_etablissement` pour supprimer l'établissement. Elles ne sont pas conditionnées à `edit_ets` en remplacement de leur droit spécifique. Dans l'historique des avis et dérogations, un lien d'édition est proposé uniquement avec `edit_doss_ignore_verrou` sur le dossier auquel appartient l'avis ; sinon, le titre reste affiché sans commande d'édition. Le droit de modification de l'établissement ne suffit pas pour modifier un avis de dossier.
+
+Cet alignement de l'affichage sur les contrôles serveur actuels est demandé explicitement. Les vues Zend affichaient plusieurs de ces commandes sans contrôle de modification ; ce comportement historique n'est pas conservé.
 
 ---
 

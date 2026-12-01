@@ -30,12 +30,16 @@
                             {% endif %}
                         </td>
                         <td>
-                            <a
-                                href="{{ path('dossier_avis_et_derogations_edit', {id: item.idDossier, avisDerogationId: item.id}) }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="Ouvrir {{ item.titre }} (nouvel onglet)"
-                            >{{ item.titre }}</a>
+                            {% if can_edit_avis_derogations[item.idDossier] %}
+                                <a
+                                    href="{{ path('dossier_avis_et_derogations_edit', {id: item.idDossier, avisDerogationId: item.id}) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Ouvrir {{ item.titre }} (nouvel onglet)"
+                                >{{ item.titre }}</a>
+                            {% else %}
+                                {{ item.titre }}
+                            {% endif %}
 
                             <div>
                                 <small class="muted">{{ item.type }}</small>
