@@ -478,7 +478,11 @@ Un dossier supprimé peut être **rétabli** par un utilisateur ayant les droits
 
 **RG-DOS-021bis** — Les actions suivantes restent autorisées sur un dossier verrouillé (comportement iso-legacy) : textes applicables, vérifications techniques, effectifs et dégagements, avis et dérogations (ajout, modification, suppression), génération de rapports.
 
-**RG-DOS-021ter** — Côté interface, les boutons d'action des fonctionnalités interdites (RG-DOS-021) sont masqués lorsque le dossier est verrouillé. Côté serveur, le `DossierVoter` refuse l'attribut `edit_doss` pour tout dossier verrouillé. Les actions autorisées malgré le verrou (RG-DOS-021bis) utilisent l'attribut `edit_doss_ignore_verrou` qui vérifie le privilège sans condition de verrouillage.
+**RG-DOS-021ter** — Côté interface, les commandes de modification sont affichées uniquement si l'utilisateur possède le droit de modification sur le dossier cible, selon sa nature et les restrictions d'accès aux établissements liés. Cette règle couvre les informations générales, le descriptif (même vide), les contacts (ajout d'un contact nouveau ou existant, modification et suppression), les documents consultés et ajoutés, les liaisons et les prescriptions (y compris le réordonnancement). Elles sont également masquées lorsque le dossier est verrouillé (RG-DOS-021). Côté serveur, le `DossierVoter` refuse l'attribut `edit_doss` pour tout dossier verrouillé.
+
+**RG-DOS-021quater** — Les commandes des rubriques autorisées malgré le verrou (RG-DOS-021bis) exigent elles aussi le droit de modification sur le dossier : textes applicables (y compris la liste vide), vérifications techniques, effectifs et dégagements (modification et reprises de données), avis et dérogations (ajout, modification, suppression) et génération de rapports. Elles utilisent `edit_doss_ignore_verrou`, sans condition de verrouillage. Les droits propres aux rubriques restent requis. La consultation reste accessible avec le droit de lecture. La gestion des pièces jointes conserve ses droits spécifiques (`modification_odj`, voir RG-PJ-024), tout comme la suppression/rétablissement et le verrouillage/déverrouillage du dossier.
+
+L'alignement du descriptif et des contacts sur le droit de modification est demandé explicitement ; il ne reproduit pas leur ancien affichage fondé uniquement sur le verrouillage dans Zend.
 
 **RG-DOS-022** — Le verrouillage enregistre l'identité de l'utilisateur ayant verrouillé. Le déverrouillage efface cette information.
 

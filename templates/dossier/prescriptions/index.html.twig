@@ -1,5 +1,7 @@
 {% extends 'layouts/dossier.html.twig' %}
 
+{% set can_edit_dossier = not dossier.verrou and is_granted('edit_doss', dossier) %}
+
 {% block title %}{{ parent() }} / Prescriptions{% endblock %}
 
 {% block body %}
@@ -8,7 +10,7 @@
 
     <h3>Gestion des prescriptions</h3>
 
-    {% if not dossier.verrou and is_granted('edit_doss', dossier) %}
+    {% if can_edit_dossier %}
         <div class="prescription-actions mb-3">
             <div class="prescription-actions__group">
                 <button id="btn-ouvrir-modal-presc-type" class="btn btn-primary">
@@ -53,7 +55,7 @@
                         <em class="listePrescriptions--no-result">Actuellement aucune prescription dans cette catégorie</em>
                     {% else %}
                         {% for prescription in prescriptionsRegl %}
-                            {{ include('dossier/prescriptions/_prescription_item.html.twig', {prescription: prescription, dossier: dossier}) }}
+                            {{ include('dossier/prescriptions/_prescription_item.html.twig', {prescription: prescription, dossier: dossier, can_edit_dossier: can_edit_dossier}) }}
                         {% endfor %}
                     {% endif %}
                 </ul>
@@ -70,7 +72,7 @@
                         <em class="listePrescriptions--no-result">Actuellement aucune prescription dans cette catégorie</em>
                     {% else %}
                         {% for prescription in prescriptionsExploitation %}
-                            {{ include('dossier/prescriptions/_prescription_item.html.twig', {prescription: prescription, dossier: dossier}) }}
+                            {{ include('dossier/prescriptions/_prescription_item.html.twig', {prescription: prescription, dossier: dossier, can_edit_dossier: can_edit_dossier}) }}
                         {% endfor %}
                     {% endif %}
                 </ul>
@@ -87,7 +89,7 @@
                         <em class="listePrescriptions--no-result">Actuellement aucune prescription dans cette catégorie</em>
                     {% else %}
                         {% for prescription in prescriptionsAmelioration %}
-                            {{ include('dossier/prescriptions/_prescription_item.html.twig', {prescription: prescription, dossier: dossier}) }}
+                            {{ include('dossier/prescriptions/_prescription_item.html.twig', {prescription: prescription, dossier: dossier, can_edit_dossier: can_edit_dossier}) }}
                         {% endfor %}
                     {% endif %}
                 </ul>
@@ -109,7 +111,7 @@
         $(document).ready(function() {
             $('[data-toggle="popover"]').popover();
 
-            {% if not dossier.verrou %}
+            {% if can_edit_dossier %}
                 const reorderUrl = '{{ path('dossier_prescriptions_reordonner', {id: dossier.id}) }}';
                 const reorderCsrfToken = '{{ csrf_token('reorder_prescriptions') }}';
 

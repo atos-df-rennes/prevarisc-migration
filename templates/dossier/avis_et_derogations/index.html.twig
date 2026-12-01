@@ -1,10 +1,13 @@
 {% extends 'layouts/dossier.html.twig' %}
 
+{% set can_edit_dossier = is_granted('edit_doss_ignore_verrou', dossier) %}
+
 {% block title %}{{ parent() }} / Avis et dérogations{% endblock %}
 
 {% block body %}
     <h3>Avis et dérogations</h3>
 
+    {% if can_edit_dossier %}
     <form class="form-horizontal col-md-8" method="post">
         {{ include('dossier/avis_et_derogations/_form.html.twig', {
             dossier: dossier,
@@ -19,6 +22,7 @@
             </div>
         </div>
     </form>
+    {% endif %}
 
     <div class="clearfix"></div>
 
@@ -33,6 +37,7 @@
         {% endfor %}
     </div>
 
+    {% if can_edit_dossier %}
     {# Modale de confirmation de suppression #}
     <div id="modal-suppr-avis-derogation" class="modal fade" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
@@ -55,10 +60,12 @@
             </div>
         </div>
     </div>
+    {% endif %}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
+    {% if can_edit_dossier %}
     <script src="{{ asset('js/dossier/avisDerogation-bs3.js') }}"></script>
     <script>
         $(document).on('click', '.js-delete-avis-derogation', function () {
@@ -89,4 +96,5 @@
             $('#modal-suppr-avis-derogation').modal('show');
         });
     </script>
+    {% endif %}
 {% endblock %}

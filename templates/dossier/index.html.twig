@@ -5,7 +5,7 @@
 
 {% block body %}
     <div id='dossierInfos'>
-        {% if not dossier.verrou %}
+        {% if not dossier.verrou and is_granted('edit_doss', dossier) %}
             <div class='pull-right'>
                 <a class='btn btn-default' href="{{ path('dossier_edit', {id: dossier.id}) }}">Modifier le dossier</a>
             </div>
