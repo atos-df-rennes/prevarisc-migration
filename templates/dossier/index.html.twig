@@ -316,7 +316,7 @@
         </div>
     </div>
 
-    {% if dossier.dateSuppression is not null and not dossier.verrou and is_granted('delete_dossier') %}
+    {% if dossier.dateSuppression is not null and not dossier.verrou and is_granted('admin') and is_granted('delete_dossier') %}
         <div id="confirm-restore-dossier" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="confirm-restore-dossier-title">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
