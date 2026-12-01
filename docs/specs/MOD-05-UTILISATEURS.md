@@ -222,22 +222,21 @@ Une ressource spécialisée sur les établissements combine plusieurs critères 
 
 L'administrateur choisit un genre dans le formulaire d'ajout. Une demande sans genre valide (ou avec un formulaire invalide) ne crée ni ressource ni privilège ; une erreur lui est signalée.
 
-> **Principe universel de sérialisation** : Lors de la création d'une ressource spécialisée, **seuls les critères visibles dans le formulaire front** sont sérialisés dans le nom de la ressource. Les paramètres **non affichés au formulaire** sont marqués `0` (ou `1` s'il s'agit de critères dynamiques utilisateur). Cette approche permet une configuration centralisée : les champs masqués au front auront toujours la valeur `0` en base, ce qui signifie "ignorer ce filtre" ou "s'adapter au runtime selon le profil de l'utilisateur".
+Les filtres **Groupements** et **Commune** sont proposés pour tous les genres du formulaire sauf **Cellule** : ERP, habitation, IGH, BUP, camping, manifestation temporaire, IOP et zone. Chacun permet de choisir entre ignorer le critère (`0`, valeur par défaut) et le limiter aux rattachements de l'utilisateur (`1`). Il ne s'agit pas de sélectionner des territoires fixes.
 
-Par exemple :
-- Pour une **Cellule**, seul le type d'activité est sélectionnable au front → la catégorie est toujours `0`
-- Pour une **Habitation**, seule la famille est sélectionnable → commissions/groupements ne sont pas exposées, donc toujours `0` ou `1` (remplaçable)
-- Pour un **BUP**, aucun critère technique n'est sélectionnable → tous les critères (groupements, commune) sont toujours `0` ou `1`
+Le **Site** reste exclu du formulaire : aucune ressource Site dédiée n'est créée et son contrôle d'accès reste inchangé (voir section 5.2.4).
 
-**Établissement recevant du public (ERP) — Formulaire front affiche :** Types d'activité, Catégories
+Les valeurs choisies sont conservées dans le nom technique de la ressource et résumées dans son libellé automatique. Un libellé personnalisé ne change pas les critères appliqués.
+
+**Établissement recevant du public (ERP) — Formulaire affiche :** Types d'activité, Catégories, Commissions, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Types d'activité | ✅ Sérialisé | Sélection multiple au front (ex: `erp_2-5_3-7_...`) |
 | Catégories | ✅ Sérialisé | Sélection multiple au front (ex: `erp_..._0_0_0`) |
-| Commissions | `0` ou `1` | Paramètre invisible au front → toujours `0` (ignorer) ou `1` (remplaçable par profil utilisateur) |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Commissions | `0` ou `1` | Ignorer ou limiter aux commissions de l'utilisateur |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
 **Cellule — Formulaire front affiche :** Types d'activité UNIQUEMENT
 
@@ -248,44 +247,50 @@ Par exemple :
 
 Le formulaire cellule reste inchangé. Si une ressource existante contient néanmoins une liste de catégories non nulle, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les listes sont évaluées par identifiant exact ; `0` autorise toutes les valeurs, y compris une catégorie absente. Les ressources standard dont la catégorie est `0` conservent leurs droits.
 
-**Habitation — Formulaire front affiche :** Familles UNIQUEMENT
+**Habitation — Formulaire affiche :** Familles, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Familles | ✅ Sérialisé | Sélection multiple au front (ex: `hab_1-3_0_0`) |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
-**Immeuble de grande hauteur (IGH) — Formulaire front affiche :** Classes UNIQUEMENT
+**Immeuble de grande hauteur (IGH) — Formulaire affiche :** Classes, Commissions, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Classes | ✅ Sérialisé | Sélection multiple au front (ex: `igh_A-B_0_0_0`) |
-| Commissions | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Commissions | `0` ou `1` | Ignorer ou limiter aux commissions de l'utilisateur |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
-**Bâtiment d'Utilité Publique (BUP), Camping, Manifestation temporaire, IOP — Formulaire front affiche :** Aucun critère
+**Bâtiment d'Utilité Publique (BUP), Camping, Manifestation temporaire, IOP — Formulaire affiche :** Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
-| Groupements | `0` ou `1` | Aucun sélecteur au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Aucun sélecteur au front → toujours `0` ou `1` |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
-**Zone — Formulaire front affiche :** Classements UNIQUEMENT
+**Zone — Formulaire affiche :** Classements, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Classements | ✅ Sérialisé | Sélection multiple au front (ex: `zone_1-3_0_0`) |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
 **Interprétation des valeurs `0` et `1` pour les critères dynamiques :**
 
-- `0` = **Ignorer ce filtre** — tout utilisateur a accès (sans considération de son profil pour ce critère)
-- `1` = **Adapter au profil utilisateur** — seuls les utilisateurs ayant ce critère dans leur profil ont accès (ex: leurs commissions, groupements, commune)
+- `0` = **Ignorer ce filtre** — ce critère ne restreint pas l'accès ; le privilège du groupe et les autres critères restent nécessaires.
+- `1` = **Adapter au profil utilisateur** — le critère doit correspondre aux rattachements de l'utilisateur.
 
-Lorsqu'un critère est configuré sur `1`, le système injecte dynamiquement les valeurs réelles de l'utilisateur au moment du contrôle d'accès. Cela signifie que **deux utilisateurs du même groupe peuvent avoir accès à des établissements différents** en fonction de leurs domaines de compétences respectifs.
+Pour le filtre Groupements, au moins une adresse de l'établissement doit appartenir à une commune d'un groupement de l'utilisateur. Pour le filtre Commune, au moins une adresse doit appartenir à sa commune de rattachement. Sans rattachement utilisateur correspondant ou sans adresse correspondante, un filtre activé refuse l'accès.
+
+Les critères activés d'une même ressource sont **cumulatifs (ET)**, y compris les critères techniques et de commission déjà applicables. Les deux critères territoriaux peuvent être satisfaits par des adresses différentes. L'accès en lecture ou modification est accordé si **au moins une ressource (OU)** satisfait tous ses critères et porte le privilège correspondant dans le groupe de l'utilisateur.
+
+Ces règles s'appliquent aussi aux ressources personnalisées déjà enregistrées, sans renommage ni réattribution automatique des privilèges. Une ressource dont les deux filtres territoriaux valent `0` conserve son périmètre non territorial. Les ressources Cellule et les critères de commission ne sont pas modifiés par cette évolution.
+
+Ainsi, **deux utilisateurs du même groupe peuvent avoir accès à des établissements différents** en fonction de leurs domaines de compétences respectifs.
 
 Chaque ressource spécialisée pour les établissements génère automatiquement deux privilèges : **Lecture** et **Modifier**.
 

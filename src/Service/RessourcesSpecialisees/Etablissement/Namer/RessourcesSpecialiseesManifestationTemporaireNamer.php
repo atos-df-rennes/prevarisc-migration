@@ -15,6 +15,6 @@ class RessourcesSpecialiseesManifestationTemporaireNamer implements RessourcesSp
      */
     public function generateName(array $formData): string
     {
-        return 'temp_0_0';
+        return 'temp_'.$formData['groupements'].'_'.$formData['commune'];
     }
 }
