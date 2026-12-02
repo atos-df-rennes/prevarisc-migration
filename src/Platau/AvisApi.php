@@ -89,7 +89,24 @@ final readonly class AvisApi extends ExportConsultationsApi
 
     private function previousDate(string $id): string
     {
-        $date = null;
+        $date = $this->lastOpinion($id)['dtAvis'] ?? null;
+        if (!is_string($date)) {
+            throw new PlatauException(sprintf("Date d'avis introuvable pour la consultation %s.", $id));
+        }
+
+        return $date;
+    }
+
+    /** @return array<array-key, mixed> */
+    public function details(string $id): array
+    {
+        return $this->lastOpinion($id) ?? throw new PlatauException(sprintf('Avis introuvable pour la consultation %s.', $id));
+    }
+
+    /** @return array<array-key, mixed>|null */
+    private function lastOpinion(string $id): ?array
+    {
+        $opinion = null;
         $page = 0;
         do {
             $data = $this->read('POST', 'avis/recherche', [
@@ -112,16 +129,13 @@ final readonly class AvisApi extends ExportConsultationsApi
                 foreach ($items as $item) {
                     if (is_array($item) && ($item['idConsultation'] ?? null) === $id) {
                         // Comme la passerelle, conserver le dernier avis de la consultation.
-                        $date = $item['dtAvis'] ?? null;
+                        $opinion = $item;
                     }
                 }
             }
         } while (++$page < $pages);
-        if (!is_string($date)) {
-            throw new PlatauException(sprintf("Date d'avis introuvable pour la consultation %s.", $id));
-        }
 
-        return $date;
+        return $opinion;
     }
 
     private function checkedDate(string $date): string

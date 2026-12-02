@@ -106,6 +106,8 @@ L'exploitant peut retrouver une consultation de son service à partir de son ide
 
 Cette consultation est en lecture seule : elle ne crée ni dossier ni pièce jointe dans Prevarisc et ne transmet ni prise en charge ni avis à Plat'AU.
 
+Avec `platau:details-avis` (alias historique `details-avis`), l'exploitant fournit **l'identifiant de consultation**, et non celui de l'avis. La commande affiche uniquement le dernier avis de cette consultation dans l'ordre des résultats retournés, toutes pages confondues, sans tri local par date. Le diagnostic reste en lecture seule. Sans `--champ`, il affiche tous les champs de l'avis ; avec `--champ`, il affiche le chemin demandé ou « Aucune donnée » si le champ est absent. Un avis introuvable ou une recherche en échec produit un diagnostic et un code de sortie non nul.
+
 Si la lecture est refusée, l'exploitant sait quel service a refusé la demande et peut distinguer un échec d'authentification d'une absence d'autorisation, sans afficher de données confidentielles.
 
 ---
