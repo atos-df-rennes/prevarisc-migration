@@ -28,6 +28,12 @@ L'utilisation de l'intégration avec Plat'AU dépend du paramétrage du service.
 
 ## 3. Flux d'échange avec Plat'AU
 
+En 3.x, les échanges d'un service peuvent être assurés par la passerelle
+autonome ou par les commandes intégrées à Prevarisc, selon le choix de
+l'exploitant. Les deux modes coexistent, mais ne doivent pas traiter
+simultanément les échanges d'un même acteur. La disponibilité des commandes
+intégrées ne modifie pas à elle seule les traitements planifiés.
+
 ### 3.1 Réception d'une consultation
 
 1. Plat'AU transmet à Prevarisc une **consultation** identifiée par un identifiant unique au format `XXX-XXX-XXX` (trois groupes de trois caractères alphanumériques séparés par des tirets).
@@ -39,7 +45,7 @@ L'utilisation de l'intégration avec Plat'AU dépend du paramétrage du service.
 
 La commande de réception intégrée crée le dossier d'étude, sans rattachement à un établissement. Sa complétude reste à renseigner et sa prise en charge est en attente ; rien n'est envoyé à Plat'AU. Elle importe ensuite les pièces initiales du dossier Plat'AU. Une liste vide est normale ; l'échec d'une pièce n'annule ni le dossier ni les autres pièces et est signalé à l'exploitant.
 
-Une notification de pièce complémentaire, modificative ou initiale (objet 5, événements 15, 17 ou 71) rattache la pièce notifiée à chaque consultation du dossier Plat'AU déjà présente dans Prevarisc. Elle ne crée pas de consultation. Les notifications de document relatives aux envois sont traitées séparément (§3.4). La passerelle existante continue d'assurer la réception en production.
+Une notification de pièce complémentaire, modificative ou initiale (objet 5, événements 15, 17 ou 71) rattache la pièce notifiée à chaque consultation du dossier Plat'AU déjà présente dans Prevarisc. Elle ne crée pas de consultation. Les notifications de document relatives aux envois sont traitées séparément (§3.4).
 
 Pour les pièces initiales comme pour les pièces notifiées, la date de dépôt transmise sous forme de date ou de date-heure est enregistrée comme date, sans conversion de fuseau horaire.
 
@@ -210,6 +216,7 @@ La durée de conservation du résultat est paramétrable (`PREVARISC_PLATAU_HEAL
 
 ### 5.4 Configuration de la vérification
 
+- L'indicateur web utilise cette configuration historique même lorsque les commandes intégrées assurent les échanges du service.
 - Les identifiants PISTE sont lus dans la configuration de la passerelle Plat'AU.
 - Les adresses de PISTE et de Plat'AU sont celles de la configuration de la passerelle (`PLATAU_URL`, `PISTE_ACCESS_TOKEN_URL`) si elles y sont renseignées, sinon les adresses par défaut de la passerelle.
 - Si le proxy sortant de Prevarisc est activé, il est utilisé pour contacter PISTE et Plat'AU.
