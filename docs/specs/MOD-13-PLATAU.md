@@ -112,6 +112,12 @@ Si la lecture est refusée, l'exploitant sait quel service a refusé la demande 
 
 ---
 
+### 3.6 Enrôlement d'un service consultable
+
+L'exploitant utilise `platau:enroler-acteur` (alias `enroler-acteur`) pour **créer un acteur sur Plat'AU**, avec les accès PISTE du service. L'identifiant d'acteur appelant peut être absent pour cette opération. La commande exige `--designation` (lettres ASCII, chiffres ou tirets, sans correction automatique), `--mail` et `--siren`. Elle transmet la désignation comme libellé du service consultable et déclare le logiciel « Prevarisc », version « 3 », et la version Plat'AU « 13 ».
+
+La commande affiche l'identifiant retourné, sans l'enregistrer dans la configuration ni modifier de dossier. Un refus ou une réponse sans confirmation exploitable produit un diagnostic et un code non nul. Si Plat'AU retourne des erreurs métier, le diagnostic liste chaque paire `attribut : libErreur` fournie et indique l'identifiant de l'acteur s'il est présent. Même avec cet identifiant, la commande reste en échec. Dans ce cas, ou si la réponse est perdue, vérifier l'état de l'acteur auprès de Plat'AU avant de relancer.
+
 ## 4. Suivi des transmissions
 
 ### 4.1 Statuts de transmission
