@@ -31,3 +31,5 @@ La tranche consultations est désormais intégrée à `develop`. La tranche suiv
 **Après les retours de versement :** vérifier la [commande de diagnostic `platau:healthcheck`](recette-passerelle-platau.md#vérifier-la-commande-healthcheck) avant toute décision de bascule.
 
 **Après le healthcheck :** suivre la [recette des imports dépréciés](recette-passerelle-platau.md#vérifier-les-imports-dépréciés). Ils ne remplacent pas la lecture des notifications et leur intégration n'active aucun cron.
+
+**Après les imports dépréciés :** vérifier le [diagnostic `details-avis`](recette-passerelle-platau.md#vérifier-le-détail-dun-avis), en lecture seule et sans bascule du cron.

@@ -12,6 +12,7 @@ L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaq
 | 6 — Retour de versement des documents | Succès, échec, code 9, document inconnu, rejeu | Vérifier les statuts de la pièce et de sa consultation. La lecture ne dépose ni ne transmet rien. |
 | 7 — `healthcheck` | État distant disponible ou dégradé, refus PISTE, base inaccessible ou schéma incomplet | Les trois confirmations apparaissent dans l'ordre en cas de succès ; un échec interrompt le diagnostic. |
 | 8 — `import` et `import-pieces` **(dépréciées)** | Lot vide, pagination, dossier existant ou absent, échec individuel et rejeu | Vérifier le filtre distant, les dossiers et fichiers créés sans notification, ainsi que l'avertissement avec chaque nom de commande. |
+| 9 — `details-avis` | Recherche paginée, avis multiples, champ ciblé, absence et refus | Seul le dernier avis de la consultation est affiché, sans versement. |
 
 Pour chaque tranche, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les commandes de diagnostic, d'enrôlement et les alias dépréciés feront l'objet de scénarios de parité avant leur propre livraison.
 
@@ -104,3 +105,9 @@ Le parcours normal reste `platau:lecture-notifications`. Les deux commandes hist
 1. Exécuter `bin/console help import`, puis `bin/console platau:import`. Vérifier que l'aide et l'exécution indiquent la dépréciation et le remplacement. Simuler deux pages à l'état `1` (« Versée »), dont une consultation déjà présente. Seuls les nouveaux dossiers doivent être créés, sans date de notification, avec PEC en attente et sans téléchargement de pièce.
 2. Exécuter `bin/console platau:import-pieces` (alias `import-pieces`). La recherche porte sur l'état `3`. Un dossier absent n'est pas créé. Pour un dossier présent, faire échouer une pièce puis réussir la suivante : contrôler le diagnostic, le fichier et sa liaison, sans date de notification. Rejouer : la pièce réussie ne doit pas être téléchargée à nouveau.
 3. Exécuter `bin/console import-pieces --force-non-pec` : vérifier que seul l'état `1` est demandé, pas les états `1` et `3` ensemble. Pour chacune des deux commandes, distinguer une recherche vide (succès) d'une recherche refusée (échec). Lire les diagnostics individuels même si le code de sortie est `0`.
+
+## Vérifier le détail d'un avis
+
+1. Exécuter `bin/console platau:details-avis <identifiant-de-consultation>` avec les accès de recette. Simuler deux pages de `POST /dau/avis/recherche` : vérifier le critère `criteresSurConsultations.idConsultation` et l'affichage du seul dernier avis correspondant, sans enveloppe `dossier.avis` ni tri par date.
+2. Rejouer avec `bin/console details-avis <identifiant-de-consultation> --champ=documents.0.idDocument`. Vérifier le champ, puis un chemin absent (« Aucune donnée », code `0`).
+3. Simuler une recherche vide puis un refus HTTP : attendre deux diagnostics distincts et un code `1` dans les deux cas. Aucun appel de versement ni aucune écriture métier ne sont attendus. Protéger la sortie, qui peut contenir le texte de l'avis.
