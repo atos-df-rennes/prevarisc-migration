@@ -14,6 +14,7 @@ L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaq
 | 8 — `import` et `import-pieces` **(dépréciées)** | Lot vide, pagination, dossier existant ou absent, échec individuel et rejeu | Vérifier le filtre distant, les dossiers et fichiers créés sans notification, ainsi que l'avertissement avec chaque nom de commande. |
 | 9 — `details-avis` | Recherche paginée, avis multiples, champ ciblé, absence et refus | Seul le dernier avis de la consultation est affiché, sans versement. |
 | 10 — `enroler-acteur` | Premier enrôlement sans identifiant acteur, libellé invalide, refus et réponse incomplète | Un seul service consultable demandé ; les erreurs métier restent un échec et sont affichées avec l'identifiant s'il est retourné. |
+| 11 — `renvoi-erreurs` | Lot vide, PEC et avis à reprendre, erreur individuelle | Vérifier les cibles, l'ordre PEC puis avis et la poursuite du lot sans forcer l'éligibilité des exports. |
 
 Pour chaque tranche, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les commandes de diagnostic, d'enrôlement et les alias dépréciés feront l'objet de scénarios de parité avant leur propre livraison.
 
@@ -120,3 +121,11 @@ Le parcours normal reste `platau:lecture-notifications`. Les deux commandes hist
 1. Sans `PLATAU_ID_ACTEUR_APPELANT`, exécuter `bin/console platau:enroler-acteur --designation=SDIS-Test --mail=contact@example.test --siren=012345678`. Vérifier le `POST /dau/enrolement/acteurs` avec jeton PISTE, sans en-tête acteur. Dans `servicesConsultables`, attendre un seul service, le SIREN avec son zéro initial et le triplet `Prevarisc` / `3` / `13`.
 2. Simuler un HTTP `200` contenant `servicesConsultables: [{"idActeur":"ACT-TEST"}]` : la commande doit afficher `ACT-TEST`. En exploitation, reporter l'identifiant confirmé dans `PLATAU_ID_ACTEUR_APPELANT` ; la commande ne change pas la configuration.
 3. Vérifier l'alias `enroler-acteur` avec une désignation contenant un espace : échec avant PISTE, sans normalisation. Simuler ensuite un refus HTTP, un retour sans identifiant et une perte de réponse : aucun succès annoncé. Avant de relancer après une réponse perdue, vérifier si l'acteur existe déjà.
+
+## Vérifier le renvoi des erreurs
+
+`bin/console platau:renvoi-erreurs` (alias `renvoi-erreurs`) peut transmettre des PEC, des avis et leurs pièces. Isoler la base et le stockage, simuler le réseau et ne pas activer de cron. La commande utilise l'environnement Symfony, sans `--config`.
+
+1. Sans dossier à reprendre, vérifier les deux compteurs à zéro et l'absence d'appel réseau.
+2. Préparer une PEC en erreur avec complétude renseignée et un avis à renvoyer avec avis de commission. Vérifier les compteurs puis les exports ciblés, PEC avant avis. Une PEC sans complétude ou un avis sans avis de commission n'entre pas dans les compteurs.
+3. Simuler une recherche de PEC refusée : son diagnostic doit rester visible et l'avis suivant doit encore être traité. Vérifier les statuts en base plutôt que le seul code de sortie. En cas de perte de réponse à un versement, vérifier l'état distant avant toute relance.

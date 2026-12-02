@@ -10,13 +10,14 @@ use Symfony\Component\Clock\DatePoint;
 final readonly class AvisDossiers extends ExportDossiers
 {
     /** @return list<string> */
-    public function retryIds(): array
+    public function retryIds(bool $transmissiblesUniquement = true): array
     {
+        $opinionFilter = $transmissiblesUniquement ? 'IN (1, 2, 6)' : 'IS NOT NULL';
         /** @var list<string> $ids */
-        $ids = $this->db->fetchFirstColumn(<<<'SQL'
+        $ids = $this->db->fetchFirstColumn(<<<SQL
             SELECT DISTINCT d.ID_PLATAU FROM dossier d
               JOIN platauconsultation p ON p.ID_PLATAU = d.ID_PLATAU
-             WHERE p.STATUT_AVIS IN (?, ?) AND d.AVIS_DOSSIER_COMMISSION IN (1, 2, 6)
+             WHERE p.STATUT_AVIS IN (?, ?) AND d.AVIS_DOSSIER_COMMISSION {$opinionFilter}
              ORDER BY d.ID_PLATAU
             SQL, [Status::A_RENVOYER, Status::EN_ERREUR]);
 

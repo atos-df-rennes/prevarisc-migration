@@ -172,6 +172,12 @@ En cas d'échec ou pour forcer un renvoi, l'utilisateur dispose de trois mécani
 
 **Restriction de suppression** : une pièce jointe dont le statut est « En attente d'envoi », « Envoyée » ou « En attente de retour » **ne peut pas être supprimée** par l'utilisateur.
 
+### 4.3 Exécuter les renvois en lot
+
+`platau:renvoi-erreurs` (alias `renvoi-erreurs`) relève dans Prevarisc, avant tout envoi, les PEC « En attente de renvoi » ou « En erreur » dont la complétude est renseignée, et les avis dans l'un de ces deux statuts dont l'avis de commission est renseigné. Une pièce en erreur ne suffit pas à sélectionner un dossier.
+
+La commande lance l'export ciblé de chaque PEC, puis celui de chaque avis sélectionné. Les exports conservent leurs contrôles et assurent eux-mêmes le dépôt éventuel des pièces. Un lot vide ne contacte pas la plateforme. Une erreur de sélection du lot interrompt la commande ; un échec individuel est signalé sans interrompre les renvois suivants. Le code `0` de fin de lot ne confirme pas l'acceptation de chaque envoi.
+
 ---
 
 ## 5. Disponibilité de Plat'AU
