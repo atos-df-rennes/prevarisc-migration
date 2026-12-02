@@ -13,6 +13,7 @@ L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaq
 | 7 — `healthcheck` | État distant disponible ou dégradé, refus PISTE, base inaccessible ou schéma incomplet | Les trois confirmations apparaissent dans l'ordre en cas de succès ; un échec interrompt le diagnostic. |
 | 8 — `import` et `import-pieces` **(dépréciées)** | Lot vide, pagination, dossier existant ou absent, échec individuel et rejeu | Vérifier le filtre distant, les dossiers et fichiers créés sans notification, ainsi que l'avertissement avec chaque nom de commande. |
 | 9 — `details-avis` | Recherche paginée, avis multiples, champ ciblé, absence et refus | Seul le dernier avis de la consultation est affiché, sans versement. |
+| 10 — `enroler-acteur` | Premier enrôlement sans identifiant acteur, libellé invalide, refus et réponse incomplète | Un seul service consultable demandé ; seul un retour confirmé affiche son identifiant. |
 
 Pour chaque tranche, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les commandes de diagnostic, d'enrôlement et les alias dépréciés feront l'objet de scénarios de parité avant leur propre livraison.
 
@@ -111,3 +112,11 @@ Le parcours normal reste `platau:lecture-notifications`. Les deux commandes hist
 1. Exécuter `bin/console platau:details-avis <identifiant-de-consultation>` avec les accès de recette. Simuler deux pages de `POST /dau/avis/recherche` : vérifier le critère `criteresSurConsultations.idConsultation` et l'affichage du seul dernier avis correspondant, sans enveloppe `dossier.avis` ni tri par date.
 2. Rejouer avec `bin/console details-avis <identifiant-de-consultation> --champ=documents.0.idDocument`. Vérifier le champ, puis un chemin absent (« Aucune donnée », code `0`).
 3. Simuler une recherche vide puis un refus HTTP : attendre deux diagnostics distincts et un code `1` dans les deux cas. Aucun appel de versement ni aucune écriture métier ne sont attendus. Protéger la sortie, qui peut contenir le texte de l'avis.
+
+## Vérifier l'enrôlement d'un acteur
+
+**Cette commande crée un acteur distant.** Simuler PISTE et Plat'AU pour la recette ; `--env` n'est pas un mode simulation.
+
+1. Sans `PLATAU_ID_ACTEUR_APPELANT`, exécuter `bin/console platau:enroler-acteur --designation=SDIS-Test --mail=contact@example.test --siren=012345678`. Vérifier le `POST /dau/enrolement/acteurs` avec jeton PISTE, sans en-tête acteur. Dans `servicesConsultables`, attendre un seul service, le SIREN avec son zéro initial et le triplet `Prevarisc` / `3` / `13`.
+2. Simuler un HTTP `200` contenant `servicesConsultables: [{"idActeur":"ACT-TEST"}]` : la commande doit afficher `ACT-TEST`. En exploitation, reporter l'identifiant confirmé dans `PLATAU_ID_ACTEUR_APPELANT` ; la commande ne change pas la configuration.
+3. Vérifier l'alias `enroler-acteur` avec une désignation contenant un espace : échec avant PISTE, sans normalisation. Simuler ensuite un refus HTTP, un retour sans identifiant et une perte de réponse : aucun succès annoncé. Avant de relancer après une réponse perdue, vérifier si l'acteur existe déjà.

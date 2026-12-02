@@ -34,10 +34,10 @@ abstract readonly class PlatauApiReader
      *
      * @return array<array-key, mixed>
      */
-    protected function postOnce(string $path, array $payload): array
+    protected function postOnce(string $path, array $payload, bool $actorRequired = true): array
     {
         // Une réponse perdue ne signifie pas que l'écriture a échoué. Seul un 401 permet un nouvel envoi.
-        return $this->authenticatedRequest('POST', $path, ['json' => $payload], 0, 200);
+        return $this->authenticatedRequest('POST', $path, ['json' => $payload], 0, 200, $actorRequired);
     }
 
     /**
@@ -45,9 +45,9 @@ abstract readonly class PlatauApiReader
      *
      * @return array<array-key, mixed>
      */
-    private function authenticatedRequest(string $method, string $path, array $options, int $maxRetries, ?int $expectedStatus = null): array
+    private function authenticatedRequest(string $method, string $path, array $options, int $maxRetries, ?int $expectedStatus = null, bool $actorRequired = true): array
     {
-        if ('' === $this->actorId) {
+        if ($actorRequired && '' === $this->actorId) {
             throw new PlatauException("L'identifiant de l'acteur Plat'AU appelant doit être configuré.");
         }
 
@@ -76,7 +76,7 @@ abstract readonly class PlatauApiReader
         $client = $this->platauClient->withOptions(['auth_bearer' => $token] + $this->http->options());
 
         return $client->request($method, $path, [
-            'headers' => ['Id-Acteur-Appelant' => $this->actorId],
+            'headers' => '' === $this->actorId ? [] : ['Id-Acteur-Appelant' => $this->actorId],
             'extra' => ['trace_content' => false],
             'max_retries' => $maxRetries,
         ] + $options);

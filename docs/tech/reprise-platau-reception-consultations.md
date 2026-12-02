@@ -33,3 +33,5 @@ La tranche consultations est désormais intégrée à `develop`. La tranche suiv
 **Après le healthcheck :** suivre la [recette des imports dépréciés](recette-passerelle-platau.md#vérifier-les-imports-dépréciés). Ils ne remplacent pas la lecture des notifications et leur intégration n'active aucun cron.
 
 **Après les imports dépréciés :** vérifier le [diagnostic `details-avis`](recette-passerelle-platau.md#vérifier-le-détail-dun-avis), en lecture seule et sans bascule du cron.
+
+**Après le détail du dernier avis :** suivre la [recette d’enrôlement](recette-passerelle-platau.md#vérifier-lenrôlement-dun-acteur) sur réseau simulé : contrairement au diagnostic précédent, cette commande crée un service consultable sur Plat'AU.
