@@ -1,8 +1,8 @@
-# Recette incrémentale de la passerelle Plat'AU
+# Recette des commandes Plat'AU intégrées
 
-L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaque commande depuis le conteneur de services Symfony et simuler le réseau à la frontière HTTP. Les attentes portent sur ce que l'opérateur voit, ce que Plat'AU reçoit et, pour les commandes d'écriture, ce qui reste dans Prevarisc. Une réponse simulée ne valide ni les habilitations d'un SDIS ni son réseau.
+Les commandes ci-dessous sont intégrées à Prevarisc sur `develop`. La passerelle autonome reste utilisable pendant la coexistence en 3.x ; l'intégration ne bascule pas les crons. Exécuter chaque commande depuis le conteneur de services Symfony et simuler le réseau à la frontière HTTP. Les attentes portent sur ce que l'opérateur voit, ce que Plat'AU reçoit et, pour les commandes d'écriture, ce qui reste dans Prevarisc. Une réponse simulée ne valide ni les habilitations d'un SDIS ni son réseau.
 
-| Tranche | Scénarios de recette | Preuve recherchée |
+| Traitement | Scénarios de recette | Preuve recherchée |
 |---|---|---|
 | 1 — `details-consultation` | Jeton PISTE, recherche par identifiant, affichage complet ou ciblé, résultat vide, refus, renouvellement et reprises bornées | Avec une réponse synthétique conforme à la structure v13, l'alias et la commande intégrée produisent le détail attendu. Une panne n'est pas affichée comme un résultat vide. |
 | 2 — Réception des consultations | Notification initiale, pagination, offset, consultation déjà reçue, erreur après création du dossier, rejeu | Vérifier les lignes produites dans la base de test et l'état de reprise observé dans la passerelle, sans inventer une garantie d'idempotence. |
@@ -16,9 +16,9 @@ L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaq
 | 10 — `enroler-acteur` | Premier enrôlement sans identifiant acteur, libellé invalide, refus et réponse incomplète | Un seul service consultable demandé ; les erreurs métier restent un échec et sont affichées avec l'identifiant s'il est retourné. |
 | 11 — `renvoi-erreurs` | Lot vide, PEC et avis à reprendre, erreur individuelle | Vérifier les cibles, l'ordre PEC puis avis et la poursuite du lot sans forcer l'éligibilité des exports. |
 
-Pour chaque tranche, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les commandes de diagnostic, d'enrôlement et les alias dépréciés feront l'objet de scénarios de parité avant leur propre livraison.
+Pour chaque traitement, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les scénarios ci-dessous permettent aussi de vérifier la parité avec la passerelle autonome ; leur présence ne prouve pas qu'une recette a été exécutée.
 
-## Rejouer la première tranche
+## Vérifier la lecture d'une consultation
 
 - Dans le dépôt d'infrastructure, `castor symfony:validate` exécute les contrôles et la suite PHPUnit par défaut. Les tests de commande doivent en faire partie, sans groupe `functional` historique.
 - La lecture par identifiant utilise **`POST /dau/consultations/recherche`**, avec le critère `criteresSurConsultations.idConsultation`. Ce `POST` de recherche n'est pas une transmission métier. La fixture conserve l'enveloppe `nombrePages` / `resultats` et la liste imbriquée `dossier.consultations`.
@@ -84,7 +84,7 @@ Le dépôt réussi laisse la pièce en attente de retour. La PEC ne transmet jam
 4. Refuser un avis après dépôt : vérifier l'avis en erreur, la PEC inchangée et les pièces déposées remises en attente. Accepter au contraire l'avis avec un retour documentaire incomplet : l'avis reste traité, l'anomalie est signalée, aucun identifiant ambigu n'est enregistré.
 5. Demander un renvoi sur une consultation traitée (état `6`). Vérifier `dtAvis` : date locale précédente, sinon date de l'avis distant de cette consultation. Après acceptation, `DATE_AVIS` indique le jour de transmission. Si une consultation apparaît à la fois dans la recherche distante et la liste locale de reprises, un seul versement doit partir.
 
-Lire les diagnostics par consultation. Après perte de la réponse à un versement, contrôler l'état distant avant toute relance : une erreur locale ne prouve pas que Plat'AU a refusé l'avis. Cette tranche n'active ni le cron ni le traitement des notifications documentaires `84`/`85`.
+Lire les diagnostics par consultation. Après perte de la réponse à un versement, contrôler l'état distant avant toute relance : une erreur locale ne prouve pas que Plat'AU a refusé l'avis. L'export n'active pas le cron ; les notifications documentaires `84`/`85` sont traitées par la lecture des notifications.
 
 ## Vérifier le retour de versement des pièces
 

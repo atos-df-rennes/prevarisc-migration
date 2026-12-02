@@ -207,6 +207,14 @@ le healthcheck Plat'AU ; il ne s'agit pas de la configuration du reverse proxy e
 
 ### Plat'AU
 
+En 3.x, la passerelle autonome et les commandes intégrées à Prevarisc coexistent.
+Le choix du moteur d'échange et des crons est une décision d'exploitation :
+configurer les commandes intégrées ne désactive pas la passerelle autonome.
+Les variables de connexion des commandes intégrées ci-dessous sont disponibles
+sur `develop` ; vérifier leur présence dans la version déployée.
+
+#### Affichage et configuration historique du healthcheck web
+
 | Variable | Type | Défaut | Description |
 | --- | --- | --- | --- |
 | `PREVARISC_DEACTIVATE_PLATAU` | Booléen | `0` | `1` masque les affichages liés à Plat'AU dans Prevarisc ; ne désactive pas la passerelle externe. |
@@ -228,6 +236,38 @@ Le fichier recherché est alors
 Il doit être lisible par l'utilisateur PHP et rester hors du répertoire public
 car il contient des identifiants secrets. Une erreur de lecture de ce fichier
 est une erreur de configuration locale, pas une indication de maintenance Plat'AU.
+
+#### Configuration des commandes intégrées
+
+Ces variables configurent `bin/console platau:*`, indépendamment du JSON de
+la passerelle. Renseigner les secrets dans un fichier `.env.<environnement>.local`
+non versionné ou dans l'environnement du processus, accessible au compte qui
+exécute les commandes. Les valeurs de `SetEnv` Apache ne sont pas transmises au cron.
+
+| Variable | Type | Défaut | Description |
+| --- | --- | --- | --- |
+| `PISTE_CLIENT_ID` | Chaîne | `""` | Identifiant du client PISTE utilisé pour les appels Plat'AU. |
+| `PISTE_CLIENT_SECRET` | Chaîne secrète | `""` | Secret du client PISTE. |
+| `PLATAU_ID_ACTEUR_APPELANT` | Chaîne | `""` | Identifiant de l'acteur Plat'AU du service. L'enrôlement initial peut être exécuté sans cet identifiant. |
+| `PREVARISC_DB_PLATAU_USER_ID` | Entier positif sous forme de chaîne | `""` | Identifiant d'un utilisateur Prevarisc existant, créateur des dossiers importés. |
+| `PISTE_ACCESS_TOKEN_URL` | URL | `https://oauth.piste.gouv.fr/api/oauth/token` | URL du jeton PISTE. |
+| `PLATAU_URL` | URL | `https://api.piste.gouv.fr/mtes/platau/v13/dau/` | URL de l'API Plat'AU. |
+| `SYNCPLICITY_PISTE_CLIENT_ID` | Chaîne | `""` | Identifiant PISTE pour le dépôt de pièces via Syncplicity. |
+| `SYNCPLICITY_PISTE_CLIENT_SECRET` | Chaîne secrète | `""` | Secret PISTE pour Syncplicity. Sans les deux identifiants Syncplicity, les pièces restent en attente. |
+| `SYNCPLICITY_PISTE_ACCESS_TOKEN_URL` | URL | Valeur de `PISTE_ACCESS_TOKEN_URL` | URL du jeton PISTE pour Syncplicity. |
+| `SYNCPLICITY_URL` | URL | `https://api.piste.gouv.fr/syncplicity/upload/` | URL de demande des tickets de dépôt Syncplicity. |
+
+`--env=prod` ou `--env=prevision` sélectionne l'environnement Symfony, pas
+automatiquement une plateforme Plat'AU, une base ou un stockage isolé. Vérifier
+les valeurs effectives de chaque service, notamment `DATABASE_URL`,
+`PREVARISC_REAL_DATA_PATH` et les paramètres de proxy. Les variables déjà
+présentes dans l'environnement du processus peuvent primer sur les fichiers
+`.env*`.
+
+Le healthcheck web utilise toujours le JSON et, si nécessaire, les constantes de
+la passerelle ; `platau:healthcheck` utilise les variables des commandes
+intégrées. Les résultats des deux contrôles peuvent donc différer. Voir la
+[procédure d'exploitation](tech/exploitation-platau.md) avant toute bascule.
 
 ### Pièces jointes et stockage
 

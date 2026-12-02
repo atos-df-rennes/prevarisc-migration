@@ -32,13 +32,14 @@ Les versions des dépendances PHP sont des contraintes Composer, pas une affirma
 
 ### Exploitation
 
+- [Exploitation de Plat'AU en coexistence](exploitation-platau.md) — choix du moteur, préparation, bascule et retour arrière.
 - [Suppression définitive des utilisateurs d'un groupe](suppression-utilisateurs.md) — commande console, garde-fous et journal d'audit.
 
 ### Intégration continue
 
 - [Intégration continue](integration-continue.md) — contrôles GitHub Actions, environnement et caches.
 - [Tests PHP](tests-php.md) — base dédiée, Foundry, isolation transactionnelle et feuille de route.
-- [Recette de la passerelle Plat'AU](recette-passerelle-platau.md) — première commande de lecture et critères proposés pour les tranches suivantes.
+- [Recette des commandes Plat'AU intégrées](recette-passerelle-platau.md) — scénarios de vérification des échanges et diagnostics.
 
 ### Formulaires personnalisés et documents
 
