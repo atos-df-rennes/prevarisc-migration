@@ -13,7 +13,7 @@ L'unité de livraison est la commande, pas le client HTTP entier. Exécuter chaq
 | 7 — `healthcheck` | État distant disponible ou dégradé, refus PISTE, base inaccessible ou schéma incomplet | Les trois confirmations apparaissent dans l'ordre en cas de succès ; un échec interrompt le diagnostic. |
 | 8 — `import` et `import-pieces` **(dépréciées)** | Lot vide, pagination, dossier existant ou absent, échec individuel et rejeu | Vérifier le filtre distant, les dossiers et fichiers créés sans notification, ainsi que l'avertissement avec chaque nom de commande. |
 | 9 — `details-avis` | Recherche paginée, avis multiples, champ ciblé, absence et refus | Seul le dernier avis de la consultation est affiché, sans versement. |
-| 10 — `enroler-acteur` | Premier enrôlement sans identifiant acteur, libellé invalide, refus et réponse incomplète | Un seul service consultable demandé ; seul un retour confirmé affiche son identifiant. |
+| 10 — `enroler-acteur` | Premier enrôlement sans identifiant acteur, libellé invalide, refus et réponse incomplète | Un seul service consultable demandé ; les erreurs métier restent un échec et sont affichées avec l'identifiant s'il est retourné. |
 
 Pour chaque tranche, partir des routes effectivement utilisées et de leur schéma dans le contrat **Démat.ADS v13**. Utiliser les nomenclatures **v13.9** lorsque le traitement interprète un code. Les jeux de données doivent être synthétiques ou anonymisés ; aucun identifiant de connexion réel dans les tests. Les commandes de diagnostic, d'enrôlement et les alias dépréciés feront l'objet de scénarios de parité avant leur propre livraison.
 

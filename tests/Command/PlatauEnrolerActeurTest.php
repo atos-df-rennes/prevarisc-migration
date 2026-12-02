@@ -71,7 +71,12 @@ final class PlatauEnrolerActeurTest extends KernelTestCase
         yield 'indisponibilité' => [new JsonMockResponse([], ['http_code' => 503]), 'HTTP 503'];
         yield 'réponse perdue' => [new MockResponse('', ['error' => 'connexion interrompue']), "Impossible de communiquer avec Plat'AU"];
         yield 'service non identifié' => [new JsonMockResponse(['servicesConsultables' => [[]]]), 'pas été confirmé'];
-        yield 'erreur métier' => [new JsonMockResponse(['servicesConsultables' => [['idActeur' => 'ACT-TEST', 'erreurs' => [['code' => 1]]]]]), 'pas été confirmé'];
+        $erreurs = [
+            ['attribut' => 'mail', 'libErreur' => 'format invalide'],
+            ['attribut' => 'siren', 'libErreur' => 'service inconnu'],
+        ];
+        yield 'erreurs avec acteur' => [new JsonMockResponse(['servicesConsultables' => [['idActeur' => 'ACT-TEST', 'erreurs' => $erreurs]]]), "Plat'AU a renvoyé l'acteur ACT-TEST avec des erreurs.\nmail : format invalide\nsiren : service inconnu"];
+        yield 'erreurs sans acteur' => [new JsonMockResponse(['servicesConsultables' => [['erreurs' => $erreurs]]]), "pas été confirmé par Plat'AU.\nmail : format invalide\nsiren : service inconnu"];
     }
 
     #[DataProvider('echecs')]
