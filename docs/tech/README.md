@@ -32,6 +32,7 @@ Les versions des dépendances PHP sont des contraintes Composer, pas une affirma
 
 ### Exploitation
 
+- [Exploitation de Plat'AU en coexistence](exploitation-platau.md) — choix du moteur, préparation, bascule et retour arrière.
 - [Suppression définitive des utilisateurs d'un groupe](suppression-utilisateurs.md) — commande console, garde-fous et journal d'audit.
 
 ### Intégration continue
