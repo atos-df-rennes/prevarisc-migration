@@ -35,3 +35,5 @@ La tranche consultations est désormais intégrée à `develop`. La tranche suiv
 **Après les imports dépréciés :** vérifier le [diagnostic `details-avis`](recette-passerelle-platau.md#vérifier-le-détail-dun-avis), en lecture seule et sans bascule du cron.
 
 **Après le détail du dernier avis :** suivre la [recette d’enrôlement](recette-passerelle-platau.md#vérifier-lenrôlement-dun-acteur) sur réseau simulé : contrairement au diagnostic précédent, cette commande crée un service consultable sur Plat'AU.
+
+**Après l’enrôlement :** terminer par la [recette de `renvoi-erreurs`](recette-passerelle-platau.md#vérifier-le-renvoi-des-erreurs), sans basculer le cron ni lancer les deux passerelles en parallèle.

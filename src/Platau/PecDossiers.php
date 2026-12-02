@@ -9,6 +9,20 @@ use App\Enum\PlatauStatutPecEnum;
 
 final readonly class PecDossiers extends ExportDossiers
 {
+    /** @return list<string> */
+    public function retryIds(): array
+    {
+        /** @var list<string> $ids */
+        $ids = $this->db->fetchFirstColumn(<<<'SQL'
+            SELECT DISTINCT d.ID_PLATAU FROM dossier d
+              JOIN platauconsultation p ON p.ID_PLATAU = d.ID_PLATAU
+             WHERE p.STATUT_PEC IN (?, ?) AND d.INCOMPLET_DOSSIER IS NOT NULL
+             ORDER BY d.ID_PLATAU
+            SQL, [PlatauStatutPecEnum::A_RENVOYER, PlatauStatutPecEnum::EN_ERREUR]);
+
+        return $ids;
+    }
+
     /** @return array{id: int, incomplete: ?bool, status: ?string, date: ?string, observations: ?string, author: array{prenomAuteur: ?string, nomAuteur: ?string, emailAuteur: ?string, telephoneAuteur: ?string}}|null */
     public function find(string $consultationId): ?array
     {
