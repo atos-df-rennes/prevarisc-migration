@@ -62,6 +62,20 @@ final class PecApiTest extends TestCase
         $this->assertSame([['id' => 'C', 'state' => 2], ['id' => 'B', 'state' => 1], ['id' => 'Z', 'state' => 2]], $result);
     }
 
+    public function testGlobalCandidatesFailBeforeYieldIfALaterPageIsInvalid(): void
+    {
+        $api = $this->api([
+            $this->page([self::CONSULTATION], 2),
+            new JsonMockResponse(['erreur' => 'échec', 'nombrePages' => 2, 'resultats' => []]),
+        ]);
+
+        $this->expectException(PlatauException::class);
+        $this->expectExceptionMessageIsOrContains("Pagination des consultations Plat'AU incorrecte.");
+        foreach ($api->candidates(null) as $candidate) {
+            $this->fail('Aucune consultation ne doit être traitée avant la fin de la recherche.');
+        }
+    }
+
     public function testTargetedCandidateAndFreshPayloadUseTheRequestedConsultation(): void
     {
         $searches = 0;
@@ -113,6 +127,7 @@ final class PecApiTest extends TestCase
         yield 'délai personnalisé négatif' => [null, -1, [], 'Délai'];
         yield 'délai distant absent' => [null, null, ['delaiDeReponse' => null], 'Délai'];
         yield 'unité inconnue' => [null, null, ['nomTypeDelai' => ['libNom' => 'Jours ouvrés']], 'Type de délai'];
+        yield 'unité mal formée' => [null, null, ['nomTypeDelai' => ['libNom' => ['Mois']]], 'Type de délai'];
         yield 'version manquante' => [null, null, ['noVersion' => null], 'versions'];
         yield 'autre consultation' => [null, null, ['idConsultation' => 'autre'], 'introuvable'];
     }

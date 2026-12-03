@@ -60,7 +60,7 @@ Pour les SDIS qui les utilisent encore et pour le diagnostic ponctuel, `platau:i
 
 Avant toute recherche, `import` vérifie que le compte de service configuré existe. S'il manque, la commande échoue sans appel distant. Pour la réception des pièces (par notification ou par `import-pieces`), l'identifiant Plat'AU porté par le dossier suffit pour le retrouver, même si l'ancienne passerelle n'a pas créé sa ligne de suivi. Le rattachement d'une pièce ne recrée pas ce suivi.
 
-Une recherche vide est un succès. Les erreurs individuelles sont signalées sans interrompre le traitement des autres consultations ou pièces : le code de sortie seul ne suffit pas à valider un lot.
+Une recherche vide est un succès. Si Plat'AU signale une erreur de recherche, l'import échoue sans traiter le lot. Les erreurs individuelles sont signalées sans interrompre le traitement des autres consultations ou pièces : le code de sortie seul ne suffit pas à valider un lot.
 
 ### 3.2 Transmission d'une prise en charge (PEC)
 
@@ -109,6 +109,8 @@ Comme dans la passerelle existante, le **code 9** prépare un renvoi sans transm
 ### 3.5 Consultation manuelle par identifiant
 
 L'exploitant peut retrouver une consultation de son service à partir de son identifiant et en lire le détail ou une information précise, par exemple la date limite de réponse. Il peut distinguer une information absente d'une consultation introuvable ou d'un refus d'accès.
+
+Si Plat'AU signale une erreur de recherche de consultation, celle-ci est signalée comme un échec de lecture et non comme une consultation introuvable.
 
 Cette consultation est en lecture seule : elle ne crée ni dossier ni pièce jointe dans Prevarisc et ne transmet ni prise en charge ni avis à Plat'AU.
 

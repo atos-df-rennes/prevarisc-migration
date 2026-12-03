@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platau;
 
 use App\Enum\PlatauStatutAvisEnum as Status;
+use App\Platau\Dto\AvisDossier;
 use Symfony\Component\Clock\DatePoint;
 
 final readonly class AvisDossiers extends ExportDossiers
@@ -24,8 +25,7 @@ final readonly class AvisDossiers extends ExportDossiers
         return $ids;
     }
 
-    /** @return array{id: int, opinion: ?int, status: ?string, date: ?string, author: array<string, ?string>}|null */
-    public function find(string $id): ?array
+    public function find(string $id): ?AvisDossier
     {
         $row = $this->db->fetchAssociative(<<<'SQL'
             SELECT d.ID_DOSSIER, d.AVIS_DOSSIER_COMMISSION, p.STATUT_AVIS, p.DATE_AVIS
@@ -37,13 +37,13 @@ final readonly class AvisDossiers extends ExportDossiers
         }
         $dossierId = (int) $row['ID_DOSSIER'];
 
-        return [
-            'id' => $dossierId,
-            'opinion' => is_numeric($row['AVIS_DOSSIER_COMMISSION']) ? (int) $row['AVIS_DOSSIER_COMMISSION'] : null,
-            'status' => is_string($row['STATUT_AVIS']) ? $row['STATUT_AVIS'] : null,
-            'date' => is_string($row['DATE_AVIS']) ? $row['DATE_AVIS'] : null,
-            'author' => $this->author($dossierId),
-        ];
+        return new AvisDossier(
+            id: $dossierId,
+            opinion: is_numeric($row['AVIS_DOSSIER_COMMISSION']) ? (int) $row['AVIS_DOSSIER_COMMISSION'] : null,
+            status: is_string($row['STATUT_AVIS']) ? $row['STATUT_AVIS'] : null,
+            date: is_string($row['DATE_AVIS']) ? $row['DATE_AVIS'] : null,
+            author: $this->author($dossierId),
+        );
     }
 
     /** @return list<string> */

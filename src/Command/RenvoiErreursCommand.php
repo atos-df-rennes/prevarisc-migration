@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Platau\AvisDossiers;
 use App\Platau\PecDossiers;
+use App\Platau\PlatauConsole;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -21,7 +22,7 @@ final readonly class RenvoiErreursCommand
 
     public function __invoke(Application $application, OutputInterface $output): int
     {
-        $output->writeln(sprintf('[%s] Recherche des éléments à renvoyer.', date('d-m-Y H:i:s')));
+        PlatauConsole::write($output, 'Recherche des éléments à renvoyer.');
         $pecs = $this->pecs->retryIds();
         $avis = $this->avis->retryIds(transmissiblesUniquement: false);
         $output->writeln(sprintf('%d prise(s) en compte métier à renvoyer.', count($pecs)));

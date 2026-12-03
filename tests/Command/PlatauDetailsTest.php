@@ -133,6 +133,14 @@ final class PlatauDetailsTest extends KernelTestCase
         $this->assertSame("Récupération de la consultation concernée ...\nPlat'AU : accès refusé (HTTP 403).\n", $tester->getDisplay(true));
     }
 
+    public function testDistingueUneErreurDeRechercheDuneConsultationIntrouvable(): void
+    {
+        $tester = $this->application(new JsonMockResponse(['erreur' => 'échec', 'nombrePages' => 0, 'resultats' => []]));
+
+        $this->assertSame(Command::FAILURE, $tester->run(['command' => 'details-consultation', 'consultation-id' => 'AAA-BBB-CCC']));
+        $this->assertSame("Récupération de la consultation concernée ...\nLa pagination renvoyée par Plat'AU est incorrecte.\n", $tester->getDisplay(true));
+    }
+
     public function testExigeUnIdentifiantAvantToutAppelHttp(): void
     {
         $transport = new MockHttpClient([]);

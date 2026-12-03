@@ -6,7 +6,9 @@ namespace App\Command;
 
 use App\Platau\AvisApi;
 use App\Platau\AvisDossiers;
+use App\Platau\Dto\AvisDossier;
 use App\Platau\ExportDocuments;
+use App\Platau\PlatauConsole;
 use App\Platau\PlatauException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -27,27 +29,25 @@ final readonly class ExportAvisCommand
         if (null !== $consultationId && '' === trim($consultationId)) {
             throw new \InvalidArgumentException("L'identifiant de consultation ne peut pas être vide.");
         }
-        $report = static function (string $message) use ($output): void {
-            $output->writeln(sprintf('[%s] %s', date('d-m-Y H:i:s'), $message), OutputInterface::OUTPUT_RAW);
-        };
+        $report = PlatauConsole::reporter($output);
 
         foreach ($this->candidates($consultationId, $report) as $candidate) {
             $id = $candidate['id'];
             $dossier = $this->dossiers->find($id);
-            if (null === $dossier) {
+            if (!$dossier instanceof AvisDossier) {
                 $report(sprintf("La consultation %s n'existe pas dans Prevarisc.", $id));
                 continue;
             }
-            if (!AvisApi::eligible($candidate['state'], $dossier['status'])) {
+            if (!AvisApi::eligible($candidate['state'], $dossier->status)) {
                 $report(sprintf("Consultation %s : état incompatible avec l'envoi.", $id));
                 continue;
             }
-            if (!in_array($dossier['opinion'], [1, 2, 6], true)) {
+            if (!in_array($dossier->opinion, [1, 2, 6], true)) {
                 $report(sprintf('Consultation %s : en attente d’un avis de commission transmissible.', $id));
                 continue;
             }
 
-            $labels = $this->dossiers->prescriptions($dossier['id']);
+            $labels = $this->dossiers->prescriptions($dossier->id);
             $prepared = [];
             try {
                 $target = $this->api->refreshTarget($id, $candidate['state']);
@@ -55,8 +55,8 @@ final readonly class ExportAvisCommand
                     $report(sprintf('Consultation %s : état modifié depuis la découverte, envoi ignoré.', $id));
                     continue;
                 }
-                $opinion = $this->api->opinion($id, $dossier['opinion'], $labels, $dossier['author'], $dossier['status'], $dossier['date']);
-                $prepared = $this->documents->prepare($dossier['id'], $report, 9);
+                $opinion = $this->api->opinion($id, $dossier->opinion, $labels, $dossier->author, $dossier->status, $dossier->date);
+                $prepared = $this->documents->prepare($dossier->id, $report, 9);
                 $remote = $this->api->send($target, $opinion, $prepared);
             } catch (\Exception $exception) {
                 $this->dossiers->failed($id);

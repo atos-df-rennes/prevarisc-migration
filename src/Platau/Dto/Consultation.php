@@ -24,11 +24,8 @@ final readonly class Consultation
             return null;
         }
 
-        $interval = match ($this->nomTypeDelai?->libNom) {
-            'Jours calendaires' => new \DateInterval("P{$this->delaiDeReponse}D"),
-            'Mois' => new \DateInterval("P{$this->delaiDeReponse}M"),
-            default => null,
-        };
+        $unite = Nomenclature::uniteDelai($this->nomTypeDelai?->libNom);
+        $interval = null === $unite ? null : new \DateInterval("P{$this->delaiDeReponse}{$unite}");
         $date = \DateTimeImmutable::createFromFormat('Y-m-d', $this->dtEmission);
 
         return !$interval instanceof \DateInterval || false === $date ? null : $date->add($interval)->format('Y-m-d');
