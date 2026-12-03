@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platau;
 
+use App\Enum\AvisCommissionTransmissible;
 use App\Enum\PlatauStatutAvisEnum as Status;
 use App\Platau\Dto\AvisDossier;
 use Symfony\Component\Clock\DatePoint;
@@ -13,7 +14,9 @@ final readonly class AvisDossiers extends ExportDossiers
     /** @return list<string> */
     public function retryIds(bool $transmissiblesUniquement = true): array
     {
-        $opinionFilter = $transmissiblesUniquement ? 'IN (1, 2, 6)' : 'IS NOT NULL';
+        $opinionFilter = $transmissiblesUniquement
+            ? 'IN ('.implode(', ', array_map(static fn (AvisCommissionTransmissible $avis): int => $avis->value, AvisCommissionTransmissible::cases())).')'
+            : 'IS NOT NULL';
         /** @var list<string> $ids */
         $ids = $this->db->fetchFirstColumn(<<<SQL
             SELECT DISTINCT d.ID_PLATAU FROM dossier d

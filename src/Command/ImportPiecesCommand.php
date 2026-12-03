@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Platau\EtatConsultation;
 use App\Platau\HttpConsultationReader;
 use App\Platau\PieceReception;
 use App\Platau\PieceStorage;
@@ -27,7 +28,7 @@ final readonly class ImportPiecesCommand extends AbstractPlatauImportCommand
     ): int {
         $this->warnDeprecated($output);
 
-        return $this->importByState($forceNonPec ? 1 : 3, $output);
+        return $this->importByState($forceNonPec ? EtatConsultation::VERSEE->value : EtatConsultation::PRISE_EN_COMPTE->value, $output);
     }
 
     protected function process(array $dossier, array $consultation, OutputInterface $output): void

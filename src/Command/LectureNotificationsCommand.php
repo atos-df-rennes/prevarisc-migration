@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Platau\TypeEvenement;
+use App\Enum\Platau\TypeObjetMetier;
 use App\Platau\ConsultationImporter;
 use App\Platau\DocumentNotification;
 use App\Platau\HttpNotificationReader;
@@ -71,7 +73,7 @@ final readonly class LectureNotificationsCommand
 
         $id = $row['idElementConcerne'] ?? null;
         if (!is_string($id) || '' === trim($id)) {
-            $message = 6 === $row['idTypeObjetMetier'] && 19 === $row['idTypeEvenement']
+            $message = TypeObjetMetier::CONSULTATION->value === $row['idTypeObjetMetier'] && TypeEvenement::CONSULTATION_VERSEE->value === $row['idTypeEvenement']
                 ? 'Identifiant de consultation manquant ou incorrect.' : 'Notification incorrecte.';
             PlatauConsole::write($output, $prefix.$message);
 
@@ -87,10 +89,10 @@ final readonly class LectureNotificationsCommand
             return;
         }
 
-        $pieceNotifiee = 5 === $row['idTypeObjetMetier'] && in_array($row['idTypeEvenement'], [15, 17, 71], true);
-        $documentNotifie = 31 === $row['idTypeObjetMetier'] && in_array($row['idTypeEvenement'], [84, 85], true);
-        if (!$pieceNotifiee && !$documentNotifie && (6 !== $row['idTypeObjetMetier'] || 19 !== $row['idTypeEvenement'])) {
-            $libelle = in_array($row['idTypeObjetMetier'], [5, 6, 31], true) ? $objet.' - '.$evenement : $objet;
+        $pieceNotifiee = TypeObjetMetier::PIECE->value === $row['idTypeObjetMetier'] && in_array($row['idTypeEvenement'], [TypeEvenement::PIECE_COMPLEMENTAIRE->value, TypeEvenement::PIECE_MODIFICATIVE->value, TypeEvenement::PIECE_INITIALE->value], true);
+        $documentNotifie = TypeObjetMetier::DOCUMENT->value === $row['idTypeObjetMetier'] && in_array($row['idTypeEvenement'], [TypeEvenement::DOCUMENT_SUCCES->value, TypeEvenement::DOCUMENT_ECHEC->value], true);
+        if (!$pieceNotifiee && !$documentNotifie && (TypeObjetMetier::CONSULTATION->value !== $row['idTypeObjetMetier'] || TypeEvenement::CONSULTATION_VERSEE->value !== $row['idTypeEvenement'])) {
+            $libelle = in_array($row['idTypeObjetMetier'], [TypeObjetMetier::PIECE->value, TypeObjetMetier::CONSULTATION->value, TypeObjetMetier::DOCUMENT->value], true) ? $objet.' - '.$evenement : $objet;
             PlatauConsole::write($output, sprintf("La notification %s pour l'élément d'identifiant %s n'est pas prise en compte par la passerelle actuellement", $libelle, $id));
 
             return;
@@ -99,7 +101,7 @@ final readonly class LectureNotificationsCommand
         PlatauConsole::write($output, sprintf("Traitement de la notification %s - %s pour l'élément d'identifiant %s", $objet, $evenement, $id));
         if ($documentNotifie) {
             try {
-                PlatauConsole::write($output, $prefix.$this->documents->process($id, 84 === $row['idTypeEvenement'], $row['txErreur'] ?? null));
+                PlatauConsole::write($output, $prefix.$this->documents->process($id, TypeEvenement::DOCUMENT_SUCCES->value === $row['idTypeEvenement'], $row['txErreur'] ?? null));
             } catch (\Exception) {
                 PlatauConsole::write($output, $prefix.sprintf('Impossible de mettre à jour le statut du document %s.', $id));
             }

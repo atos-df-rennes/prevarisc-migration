@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Platau;
 
+use App\Enum\AvisCommissionTransmissible;
+use App\Enum\Platau\EtatConsultation;
 use App\Enum\PlatauStatutAvisEnum as Status;
 use Symfony\Component\Clock\DatePoint;
 
@@ -11,7 +13,7 @@ final readonly class AvisApi extends ExportConsultationsApi
 {
     public static function eligible(int $state, ?string $status): bool
     {
-        return 3 === $state || (6 === $state && in_array($status, [Status::A_RENVOYER, Status::EN_ERREUR], true));
+        return EtatConsultation::PRISE_EN_COMPTE->value === $state || (EtatConsultation::TRAITEE->value === $state && in_array($status, [Status::A_RENVOYER, Status::EN_ERREUR], true));
     }
 
     /**
@@ -30,12 +32,8 @@ final readonly class AvisApi extends ExportConsultationsApi
             'idConsultation' => $id,
             'boEstTacite' => false,
             'nomTypeAvis' => 1,
-            'nomNatureAvisRendu' => match ($commission) {
-                1 => [] === $prescriptions ? 1 : 2,
-                2 => 3,
-                6 => 6,
-                default => throw new \InvalidArgumentException('Avis de commission non transmissible.'),
-            },
+            'nomNatureAvisRendu' => (AvisCommissionTransmissible::tryFrom($commission)
+                ?? throw new \InvalidArgumentException('Avis de commission non transmissible.'))->naturePlatau([] !== $prescriptions)->value,
             'txAvis' => 'Avis Prevarisc. Prescriptions données : '.([] === $prescriptions ? 'RAS' : implode(', ', $prescriptions)),
             'dtAvis' => $date,
             'idActeurAuteur' => $this->actorId,

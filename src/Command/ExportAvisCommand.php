@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\AvisCommissionTransmissible;
+use App\Enum\Platau\EtatConsultation;
+use App\Enum\Platau\TypeDocument;
 use App\Platau\AvisApi;
 use App\Platau\AvisDossiers;
 use App\Platau\Dto\AvisDossier;
@@ -42,7 +45,7 @@ final readonly class ExportAvisCommand
                 $report(sprintf("Consultation %s : état incompatible avec l'envoi.", $id));
                 continue;
             }
-            if (!in_array($dossier->opinion, [1, 2, 6], true)) {
+            if (null === $dossier->opinion || null === AvisCommissionTransmissible::tryFrom($dossier->opinion)) {
                 $report(sprintf('Consultation %s : en attente d’un avis de commission transmissible.', $id));
                 continue;
             }
@@ -56,7 +59,7 @@ final readonly class ExportAvisCommand
                     continue;
                 }
                 $opinion = $this->api->opinion($id, $dossier->opinion, $labels, $dossier->author, $dossier->status, $dossier->date);
-                $prepared = $this->documents->prepare($dossier->id, $report, 9);
+                $prepared = $this->documents->prepare($dossier->id, $report, TypeDocument::AVIS->value);
                 $remote = $this->api->send($target, $opinion, $prepared);
             } catch (\Exception $exception) {
                 $this->dossiers->failed($id);
@@ -82,7 +85,7 @@ final readonly class ExportAvisCommand
     {
         // Terminer la découverte avant toute écriture. Une panne de lecture du lot ne vaut pas refus individuel.
         $candidates = [];
-        foreach ($this->api->candidates($consultationId, [3]) as $candidate) {
+        foreach ($this->api->candidates($consultationId, [EtatConsultation::PRISE_EN_COMPTE->value]) as $candidate) {
             $candidates[$candidate['id']] = $candidate;
         }
         if (null === $consultationId) {

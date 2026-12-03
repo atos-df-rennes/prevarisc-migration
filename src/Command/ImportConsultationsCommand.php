@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Platau\EtatConsultation;
 use App\Platau\ConsultationImporter;
 use App\Platau\HttpConsultationReader;
 use App\Platau\HttpNotificationReader;
@@ -28,7 +29,7 @@ final readonly class ImportConsultationsCommand extends AbstractPlatauImportComm
         $this->warnDeprecated($output);
         $this->importer->requireCreator();
 
-        return $this->importByState(1, $output);
+        return $this->importByState(EtatConsultation::VERSEE->value, $output);
     }
 
     protected function process(array $dossier, array $consultation, OutputInterface $output): void

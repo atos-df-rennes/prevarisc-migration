@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Command;
 
 use App\Constant\Avis;
+use App\Platau\AvisDossiers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
@@ -91,6 +92,21 @@ final class PlatauExportAvisTest extends PlatauEchangeTestCase
         foreach ([self::ID, $local, $distant, $erreur] as $id) {
             $this->assertStatuts('treated', date('Y-m-d'), $id);
         }
+    }
+
+    public function testRepriseFiltreLesAvisTransmissiblesSansRestreindreLeRenvoiManuel(): void
+    {
+        $this->db->insert('avis', ['ID_AVIS' => 3, 'LIBELLE_AVIS' => 'Avis non transmissible']);
+        $this->dossierAvis(1, 'in_error', id: 'AVIS-1');
+        $this->dossierAvis(2, 'to_export', id: 'AVIS-2');
+        $this->dossierAvis(6, 'in_error', id: 'AVIS-6');
+        $this->dossierAvis(3, 'in_error', id: 'AVIS-3');
+        $this->dossierAvis(null, 'in_error', id: 'AVIS-NULL');
+        $this->dossierAvis(1, 'treated', id: 'AVIS-TRAITE');
+
+        $dossiers = self::getContainer()->get(AvisDossiers::class);
+        $this->assertSame(['AVIS-1', 'AVIS-2', 'AVIS-6'], $dossiers->retryIds());
+        $this->assertSame(['AVIS-1', 'AVIS-2', 'AVIS-3', 'AVIS-6'], $dossiers->retryIds(transmissiblesUniquement: false));
     }
 
     public function testNouvelAvisCibleNeTraitePasLeVoisinEligible(): void

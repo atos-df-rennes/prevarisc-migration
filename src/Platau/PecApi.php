@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platau;
 
+use App\Enum\Platau\StatutPecMetier;
 use App\Platau\Dto\Nomenclature;
 use Symfony\Component\Clock\DatePoint;
 
@@ -29,7 +30,7 @@ final readonly class PecApi extends ExportConsultationsApi
         $pec = [
             'dtPecMetier' => $date->format('Y-m-d'),
             'dtLimiteReponse' => $this->deadline($date, $consultation, $delay),
-            'nomStatutPecMetier' => $complete ? 1 : 2,
+            'nomStatutPecMetier' => $complete ? StatutPecMetier::COMPLETE->value : StatutPecMetier::INCOMPLETE->value,
             'idActeurEmetteur' => $this->actorId,
             'txObservations' => (string) $observations,
             'documents' => [],

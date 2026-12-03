@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\Platau\EtatConsultation;
+use App\Enum\Platau\TypeDocument;
 use App\Enum\PlatauStatutPecEnum;
 use App\Platau\Dto\PecDossier;
 use App\Platau\ExportDocuments;
@@ -47,7 +49,7 @@ final readonly class ExportPecCommand
                 continue;
             }
 
-            if (2 === $candidate['state'] && !in_array($dossier->status, [PlatauStatutPecEnum::A_RENVOYER, PlatauStatutPecEnum::EN_ERREUR], true)) {
+            if (EtatConsultation::REFUSEE->value === $candidate['state'] && !in_array($dossier->status, [PlatauStatutPecEnum::A_RENVOYER, PlatauStatutPecEnum::EN_ERREUR], true)) {
                 continue;
             }
 
@@ -60,7 +62,7 @@ final readonly class ExportPecCommand
             $prepared = [];
             try {
                 $payload = $this->api->payload($id, !$dossier->incomplete, $dossier->incomplete ? $dossier->observations : null, $dossier->author, PlatauStatutPecEnum::A_RENVOYER === $dossier->status ? $dossier->date : null, $delay);
-                $prepared = $this->documents->prepare($dossier->id, $report, 47);
+                $prepared = $this->documents->prepare($dossier->id, $report, TypeDocument::PRISE_EN_COMPTE->value);
                 $remote = $this->api->send($payload, $prepared);
             } catch (\Exception $exception) {
                 $this->dossiers->failed($id);
