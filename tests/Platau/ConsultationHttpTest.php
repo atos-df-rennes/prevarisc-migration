@@ -69,6 +69,20 @@ final class ConsultationHttpTest extends TestCase
         $this->assertSame(['token', ['0', '10'], ['1', '10']], $calls);
     }
 
+    public function testStateSearchFailsOnAnErrorInALaterPage(): void
+    {
+        $http = $this->http();
+        $api = new MockHttpClient([
+            new JsonMockResponse(['nombrePages' => 2, 'resultats' => [self::ROW]]),
+            new JsonMockResponse(['erreur' => 'échec', 'nombrePages' => 2, 'resultats' => []]),
+        ], self::BASE);
+        $reader = new HttpConsultationReader($api, $this->provider(new MockHttpClient([$this->token('abc')]), $http), $http, 'actor');
+
+        $this->expectException(PlatauException::class);
+        $this->expectExceptionMessageIsOrContains("La pagination renvoyée par Plat'AU est incorrecte.");
+        $reader->byState(1);
+    }
+
     public function testTokenExpiryMarginAndEnvironmentIsolation(): void
     {
         $clock = new MockClock();

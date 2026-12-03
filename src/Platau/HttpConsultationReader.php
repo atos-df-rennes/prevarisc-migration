@@ -33,19 +33,10 @@ final readonly class HttpConsultationReader extends PlatauApiReader implements C
      */
     private function rows(array $criteria, int $pageSize): \Generator
     {
-        $page = 0;
-        do {
-            $data = $this->read('POST', 'consultations/recherche', [
-                'query' => ['colonneTri' => 'DT_LIMITE_DE_REPONSE', 'sensTri' => 'DESC', 'numeroPage' => $page, 'nbElementsParPage' => $pageSize],
-                'json' => ['criteresSurConsultations' => $criteria],
-            ]);
-            $pages = $data['nombrePages'] ?? null;
-            $results = $data['resultats'] ?? null;
-            if (!is_int($pages) || $pages < 0 || !is_array($results) || !array_is_list($results)) {
-                throw new PlatauException("La pagination renvoyée par Plat'AU est incorrecte.");
-            }
-
-            yield from $results;
-        } while (++$page < $pages);
+        yield from $this->consultationRows(
+            ['criteresSurConsultations' => $criteria],
+            $pageSize,
+            new PlatauException("La pagination renvoyée par Plat'AU est incorrecte."),
+        );
     }
 }

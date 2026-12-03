@@ -30,6 +30,40 @@ abstract readonly class PlatauApiReader
     }
 
     /**
+     * @param array<string, mixed> $criteria
+     *
+     * @return \Generator<int, mixed>
+     */
+    protected function consultationRows(array $criteria, int $pageSize, \RuntimeException $error): \Generator
+    {
+        yield from $this->paginatedRows('consultations/recherche', [
+            'query' => ['colonneTri' => 'DT_LIMITE_DE_REPONSE', 'sensTri' => 'DESC', 'nbElementsParPage' => $pageSize],
+            'json' => $criteria,
+        ], $error);
+    }
+
+    /**
+     * @param array{query: array<string, mixed>, json: array<string, mixed>} $options
+     *
+     * @return \Generator<int, mixed>
+     */
+    protected function paginatedRows(string $path, array $options, \RuntimeException $error): \Generator
+    {
+        $page = 0;
+        do {
+            $options['query']['numeroPage'] = $page;
+            $data = $this->read('POST', $path, $options);
+            $pages = $data['nombrePages'] ?? null;
+            $rows = $data['resultats'] ?? null;
+            if (!empty($data['erreur']) || !is_int($pages) || $pages < 0 || !is_array($rows) || !array_is_list($rows)) {
+                throw $error;
+            }
+
+            yield from $rows;
+        } while (++$page < $pages);
+    }
+
+    /**
      * @param array<array-key, mixed> $payload
      *
      * @return array<array-key, mixed>

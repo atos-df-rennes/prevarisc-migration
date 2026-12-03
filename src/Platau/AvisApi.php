@@ -107,33 +107,24 @@ final readonly class AvisApi extends ExportConsultationsApi
     private function lastOpinion(string $id): ?array
     {
         $opinion = null;
-        $page = 0;
-        do {
-            $data = $this->read('POST', 'avis/recherche', [
-                'query' => ['numeroPage' => $page, 'nbElementsParPage' => 100],
-                'json' => ['criteresSurConsultations' => ['idConsultation' => $id]],
-            ]);
-            $pages = $data['nombrePages'] ?? null;
-            $rows = $data['resultats'] ?? null;
-            if (!empty($data['erreur']) || !is_int($pages) || $pages < 0 || !is_array($rows) || !array_is_list($rows)) {
-                throw new PlatauException("Recherche des avis Plat'AU incorrecte.");
+        foreach ($this->paginatedRows('avis/recherche', [
+            'query' => ['nbElementsParPage' => 100],
+            'json' => ['criteresSurConsultations' => ['idConsultation' => $id]],
+        ], new PlatauException("Recherche des avis Plat'AU incorrecte.")) as $row) {
+            if (!is_array($row) || !empty($row['erreur']) || !is_array($row['dossier'] ?? null)) {
+                throw new PlatauException("Résultat de recherche d'avis Plat'AU incorrect.");
             }
-            foreach ($rows as $row) {
-                if (!is_array($row) || !empty($row['erreur']) || !is_array($row['dossier'] ?? null)) {
-                    throw new PlatauException("Résultat de recherche d'avis Plat'AU incorrect.");
-                }
-                $items = $row['dossier']['avis'] ?? null;
-                if (!is_array($items) || !array_is_list($items)) {
-                    throw new PlatauException("Résultat de recherche d'avis Plat'AU incorrect.");
-                }
-                foreach ($items as $item) {
-                    if (is_array($item) && ($item['idConsultation'] ?? null) === $id) {
-                        // Comme la passerelle, conserver le dernier avis de la consultation.
-                        $opinion = $item;
-                    }
+            $items = $row['dossier']['avis'] ?? null;
+            if (!is_array($items) || !array_is_list($items)) {
+                throw new PlatauException("Résultat de recherche d'avis Plat'AU incorrect.");
+            }
+            foreach ($items as $item) {
+                if (is_array($item) && ($item['idConsultation'] ?? null) === $id) {
+                    // Comme la passerelle, conserver le dernier avis de la consultation.
+                    $opinion = $item;
                 }
             }
-        } while (++$page < $pages);
+        }
 
         return $opinion;
     }
