@@ -14,6 +14,7 @@ final readonly class ConsultationImporter
 {
     public function __construct(
         private Connection $db,
+        private HttpNotificationReader $actors,
         #[Autowire(env: 'PREVARISC_DB_PLATAU_USER_ID')] private string $userId,
     ) {
     }
@@ -31,10 +32,32 @@ final readonly class ConsultationImporter
 
     public function exists(string $id): bool
     {
-        return false !== $this->db->fetchOne('SELECT 1 FROM dossier WHERE ID_PLATAU = ? LIMIT 1', [$id]);
+        return null !== $this->dossierId($id);
     }
 
-    public function import(Dossier $dossier, ?string $serviceConsultant, ?string $serviceInstructeur, bool $fromNotification = true): int
+    public function dossierId(string $consultation): ?int
+    {
+        $id = $this->db->fetchOne('SELECT ID_DOSSIER FROM dossier WHERE ID_PLATAU = ? LIMIT 1', [$consultation]);
+
+        return is_numeric($id) ? (int) $id : null;
+    }
+
+    public function recevoir(Dossier $dossier, bool $fromNotification): ?int
+    {
+        $id = $dossier->consultation->idConsultation;
+        if ($this->exists($id)) {
+            return null;
+        }
+
+        $instructeur = $this->actors->actorDesignation($dossier->idServiceInstructeur);
+        $consultant = $this->actors->actorDesignation($dossier->consultation->idServiceConsultant);
+        $localId = $this->import($dossier, $consultant, $instructeur, $fromNotification);
+        $this->db->update('platauconsultation', ['STATUT_PEC' => PlatauStatutPecEnum::EN_ATTENTE], ['ID_PLATAU' => $id]);
+
+        return $localId;
+    }
+
+    private function import(Dossier $dossier, ?string $serviceConsultant, ?string $serviceInstructeur, bool $fromNotification): int
     {
         return $this->db->transactional(function (Connection $db) use ($dossier, $serviceConsultant, $serviceInstructeur, $fromNotification): int {
             $consultation = $dossier->consultation;
@@ -96,10 +119,5 @@ final readonly class ConsultationImporter
 
             return (int) $dossierId;
         });
-    }
-
-    public function markAwaiting(string $id): void
-    {
-        $this->db->update('platauconsultation', ['STATUT_PEC' => PlatauStatutPecEnum::EN_ATTENTE], ['ID_PLATAU' => $id]);
     }
 }

@@ -112,7 +112,7 @@ final readonly class LectureNotificationsCommand
         $idDossier = $row['idDossier'] ?? null;
         if ($pieceNotifiee) {
             try {
-                $this->pieces->notified($this->dossierId($idDossier), $id);
+                $this->pieces->notified(ReceptionReader::dossierId($idDossier), $id);
             } catch (\Throwable $throwable) {
                 $this->pieceError($output, $prefix, $throwable);
             }
@@ -128,12 +128,13 @@ final readonly class LectureNotificationsCommand
             }
 
             $dossier = $this->reception->dossier($id);
+            $localId = $this->importer->recevoir($dossier, fromNotification: true);
+            if (null === $localId) {
+                PlatauConsole::write($output, sprintf('Consultation %s déjà existante dans Prevarisc', $id));
 
-            $serviceInstructeur = $this->notifications->actorDesignation($dossier->idServiceInstructeur);
-            $serviceConsultant = $this->notifications->actorDesignation($dossier->consultation->idServiceConsultant);
-            $localId = $this->importer->import($dossier, $serviceConsultant, $serviceInstructeur);
+                return;
+            }
 
-            $this->importer->markAwaiting($id);
             PlatauConsole::write($output, sprintf('Consultation %s récupérée et stockée dans Prevarisc !', $id));
         } catch (\Throwable $throwable) {
             PlatauConsole::write($output, $prefix.'Problème lors du traitement de la consultation : '.$throwable->getMessage());
@@ -142,7 +143,7 @@ final readonly class LectureNotificationsCommand
         }
 
         try {
-            $idDossier = $this->dossierId($idDossier);
+            $idDossier = ReceptionReader::dossierId($idDossier);
             if ('' !== trim($dossier->idDossier ?? '') && $dossier->idDossier !== $idDossier) {
                 throw new ReceptionException('Le dossier de la consultation ne correspond pas à celui de la notification.');
             }
@@ -153,15 +154,6 @@ final readonly class LectureNotificationsCommand
         } catch (\Throwable $throwable) {
             $this->pieceError($output, $prefix, $throwable);
         }
-    }
-
-    private function dossierId(mixed $id): string
-    {
-        if (!is_string($id) || '' === trim($id) || in_array($id, ['.', '..'], true)) {
-            throw new ReceptionException('Identifiant de dossier manquant ou incorrect.');
-        }
-
-        return $id;
     }
 
     private function pieceError(OutputInterface $output, string $prefix, \Throwable $exception): void

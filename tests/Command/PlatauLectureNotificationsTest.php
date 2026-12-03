@@ -504,6 +504,18 @@ final class PlatauLectureNotificationsTest extends KernelTestCase
         }
     }
 
+    public function testNotificationDePieceRefuseUnIdentifiantDeDossierInvalide(): void
+    {
+        $notification = $this->notification('PIE-AAA-001', 5, 17, 12);
+        $notification['idDossier'] = '..';
+        $this->assertSame(Command::SUCCESS, $this->lecture([
+            $this->jeton(), new JsonMockResponse(['notifications' => [$notification]]),
+            ...$this->nomenclatures(5, 17),
+        ]));
+        $this->assertStringContainsString('[Offset: 12] Problème lors du traitement des pièces : Identifiant de dossier manquant ou incorrect.', $this->console->getDisplay());
+        $this->assertAucunImport();
+    }
+
     /** @return iterable<string, array{int, string}> */
     public static function nomsHistoriques(): iterable
     {

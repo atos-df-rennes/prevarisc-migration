@@ -29,6 +29,15 @@ final readonly class ReceptionReader
         return $this->denormalize($dossier, $consultation);
     }
 
+    public static function dossierId(mixed $id): string
+    {
+        if (!is_string($id) || '' === trim($id) || in_array($id, ['.', '..'], true)) {
+            throw new ReceptionException('Identifiant de dossier manquant ou incorrect.');
+        }
+
+        return $id;
+    }
+
     /**
      * @param array<array-key, mixed> $dossier
      * @param array<array-key, mixed> $consultation
