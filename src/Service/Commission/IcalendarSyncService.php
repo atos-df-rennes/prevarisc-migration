@@ -10,6 +10,7 @@ use App\Constant\DossierType;
 use App\Constant\GenreEtablissement;
 use App\Repository\DateCommissionRepository;
 use Sabre\VObject\Component\VCalendar;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Service de génération du flux iCalendar pour la synchronisation webcal.
@@ -27,8 +28,12 @@ use Sabre\VObject\Component\VCalendar;
  */
 class IcalendarSyncService
 {
-    public function __construct(private readonly DateCommissionRepository $dateCommissionRepository, private readonly IcsVTimezoneBuilder $icsVTimezoneBuilder)
-    {
+    public function __construct(
+        private readonly DateCommissionRepository $dateCommissionRepository,
+        private readonly IcsVTimezoneBuilder $icsVTimezoneBuilder,
+        #[Autowire(param: 'app.calendar_refresh_time')]
+        private readonly string $refreshTime
+    ) {
     }
 
     /**
@@ -57,7 +62,7 @@ class IcalendarSyncService
         /** @var array<int, array<string, mixed>> $rows */
         $rows = $this->dateCommissionRepository->findForWebcalSync($userId, $commissionId, $fromDate, $ignoreEts);
 
-        $refreshTime = (string) (getenv('PREVARISC_CALENDAR_REFRESH_TIME') ?: 'PT5M');
+        $refreshTime = $this->refreshTime ?: 'PT5M';
         $calendrierNom = 'Prévarisc';
 
         $calendar = new VCalendar([

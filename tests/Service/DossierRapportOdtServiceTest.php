@@ -85,7 +85,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             '',
             $this->createStub(LoggerInterface::class),
             $this->createStub(CommuneRepository::class),
-            $this->createStub(GroupementRepository::class)
+            $this->createStub(GroupementRepository::class),
+            false
         );
         $sauvegardes = 0;
         $odf = new class(function (string $fichier) use ($resultat, $chemin, &$transactionActive, &$sauvegardes): void {
@@ -197,7 +198,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             '',
             $this->createStub(LoggerInterface::class),
             $this->createStub(CommuneRepository::class),
-            $this->createStub(GroupementRepository::class)
+            $this->createStub(GroupementRepository::class),
+            false
         );
 
         new \ReflectionMethod($service, 'fillChampsEtablissement')->invoke(
@@ -290,7 +292,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             '',
             $this->createStub(LoggerInterface::class),
             $communeRepository,
-            $groupementRepository
+            $groupementRepository,
+            false
         );
         $dossier = new Dossier()
             ->setServiceInstructeur($libelle)

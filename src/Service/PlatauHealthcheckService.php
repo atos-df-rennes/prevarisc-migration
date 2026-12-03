@@ -6,6 +6,7 @@ use App\Dto\Platau\HealthcheckResult;
 use App\Dto\Platau\MaintenanceInfo;
 use App\Dto\Platau\VersionInfo;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Vérification de la santé de Plat'AU via cURL.
@@ -39,9 +40,11 @@ class PlatauHealthcheckService
         string $projectDir,
         private readonly string $appEnv,
         private readonly LoggerInterface $logger,
-        private readonly ProxyConfigurationService $proxyConfiguration
+        private readonly ProxyConfigurationService $proxyConfiguration,
+        #[Autowire(param: 'app.platau_path')]
+        string $platauPath
     ) {
-        $platauPath = (string) (getenv('PREVARISC_PLATAU_PATH') ?: dirname($projectDir).DIRECTORY_SEPARATOR.'prevarisc-passerelle-platau');
+        $platauPath = $platauPath ?: dirname($projectDir).DIRECTORY_SEPARATOR.'prevarisc-passerelle-platau';
         $this->platauConfigFilePath = $platauPath.DIRECTORY_SEPARATOR.$platauConfigFile;
         $this->platauServiceFilePath = $platauPath.DIRECTORY_SEPARATOR.implode(DIRECTORY_SEPARATOR, ['src', 'Service', 'PlatauAbstract.php']);
         $this->varDir = $projectDir.DIRECTORY_SEPARATOR.'var';

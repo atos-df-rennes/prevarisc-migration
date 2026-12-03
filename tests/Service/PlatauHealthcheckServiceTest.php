@@ -7,7 +7,9 @@ namespace App\Tests\Service;
 use App\Constant\Platau\HealthcheckErrorSource;
 use App\Service\PlatauHealthcheckService;
 use App\Service\ProxyConfigurationService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -25,7 +27,7 @@ final class PlatauHealthcheckServiceTest extends TestCase
      * Crée une instance du service avec des chemins de fichiers inexistants,
      * ce qui simule l'absence de configuration Plat'AU.
      */
-    private function buildService(): PlatauHealthcheckService
+    private function buildService(string $platauPath = '', ?LoggerInterface $logger = null): PlatauHealthcheckService
     {
         $proxy = $this->createStub(ProxyConfigurationService::class);
         $proxy->method('getCurlOptions')->willReturn([]);
@@ -34,9 +36,31 @@ final class PlatauHealthcheckServiceTest extends TestCase
             'platau.config.json',
             sys_get_temp_dir().DIRECTORY_SEPARATOR.'prevarisc-test-inexistant',
             'test',
-            new NullLogger(),
-            $proxy
+            $logger ?? new NullLogger(),
+            $proxy,
+            $platauPath
         );
+    }
+
+    #[DataProvider('platauPathProvider')]
+    public function testUsesInjectedPlatauPath(string $platauPath, string $expectedDirectory): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with("Le fichier de configuration Plat'AU est introuvable : ".$expectedDirectory.DIRECTORY_SEPARATOR.'platau.config.json');
+
+        $this->buildService($platauPath, $logger);
+    }
+
+    public static function platauPathProvider(): \Iterator
+    {
+        $defaultDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'prevarisc-passerelle-platau';
+        $customDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'prevarisc-test-passerelle-inexistante';
+
+        yield 'configured' => [$customDirectory, $customDirectory];
+        yield 'empty' => ['', $defaultDirectory];
+        yield 'zero' => ['0', $defaultDirectory];
     }
 
     public function testReturnsPrevariscErrorWhenConfigFileMissing(): void

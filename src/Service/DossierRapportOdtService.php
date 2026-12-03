@@ -35,6 +35,7 @@ use Odtphp\Exceptions\OdfException;
 use Odtphp\Odf;
 use Odtphp\Segment;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -45,8 +46,26 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 class DossierRapportOdtService
 {
-    public function __construct(private readonly EntityManagerInterface $em, private readonly Connection $conn, private readonly DataStore $dataStore, private readonly DossierPrescriptionService $prescriptionService, private readonly DossierAffectationRepository $dossierAffectationRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DateCommissionRepository $dateCommissionRepository, private readonly Descriptif $descriptifService, private readonly ListeDocumentConsulteRepository $listeDocRepository, private readonly UrlGeneratorInterface $urlGenerator, private readonly OdtWriter $odtWriter, private readonly DossierVisiteConvocationService $visiteConvocationService, private readonly string $realDataPath, private readonly LoggerInterface $rapportLogger, private readonly CommuneRepository $communeRepository, private readonly GroupementRepository $groupementRepository)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly Connection $conn,
+        private readonly DataStore $dataStore,
+        private readonly DossierPrescriptionService $prescriptionService,
+        private readonly DossierAffectationRepository $dossierAffectationRepository,
+        private readonly EtablissementAdresseRepository $etablissementAdresseRepository,
+        private readonly DateCommissionRepository $dateCommissionRepository,
+        private readonly Descriptif $descriptifService,
+        private readonly ListeDocumentConsulteRepository $listeDocRepository,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly OdtWriter $odtWriter,
+        private readonly DossierVisiteConvocationService $visiteConvocationService,
+        private readonly string $realDataPath,
+        private readonly LoggerInterface $rapportLogger,
+        private readonly CommuneRepository $communeRepository,
+        private readonly GroupementRepository $groupementRepository,
+        #[Autowire(param: 'app.relance_periodicite_commission')]
+        private readonly bool $relancePeriodiciteCommission
+    ) {
     }
 
     /**
@@ -673,11 +692,7 @@ class DossierRapportOdtService
         $prochaineVisite = '';
         $periodicite = (int) ($rawEtabInfos['PERIODICITE_ETABLISSEMENTINFORMATIONS'] ?? 0);
         if ($periodicite > 0) {
-            $useDateCommission = filter_var(
-                getenv('PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE'),
-                FILTER_VALIDATE_BOOLEAN
-            );
-            if ($useDateCommission) {
+            if ($this->relancePeriodiciteCommission) {
                 /** @var array<string, string|null>|false $lastVpRowFetch */
                 $lastVpRowFetch = $this->conn->fetchAssociative(
                     'SELECT CASE
