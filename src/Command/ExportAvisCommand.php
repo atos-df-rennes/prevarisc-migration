@@ -7,6 +7,7 @@ namespace App\Command;
 use App\Platau\AvisApi;
 use App\Platau\AvisDossiers;
 use App\Platau\ExportDocuments;
+use App\Platau\PlatauConsole;
 use App\Platau\PlatauException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -27,9 +28,7 @@ final readonly class ExportAvisCommand
         if (null !== $consultationId && '' === trim($consultationId)) {
             throw new \InvalidArgumentException("L'identifiant de consultation ne peut pas être vide.");
         }
-        $report = static function (string $message) use ($output): void {
-            $output->writeln(sprintf('[%s] %s', date('d-m-Y H:i:s'), $message), OutputInterface::OUTPUT_RAW);
-        };
+        $report = PlatauConsole::reporter($output);
 
         foreach ($this->candidates($consultationId, $report) as $candidate) {
             $id = $candidate['id'];

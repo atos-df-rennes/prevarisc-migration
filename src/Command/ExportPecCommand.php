@@ -8,6 +8,7 @@ use App\Enum\PlatauStatutPecEnum;
 use App\Platau\ExportDocuments;
 use App\Platau\PecApi;
 use App\Platau\PecDossiers;
+use App\Platau\PlatauConsole;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -34,9 +35,7 @@ final readonly class ExportPecCommand
             throw new \InvalidArgumentException("L'identifiant de consultation ne peut pas être vide.");
         }
 
-        $report = static function (string $message) use ($output): void {
-            $output->writeln(sprintf('[%s] %s', date('d-m-Y H:i:s'), $message), OutputInterface::OUTPUT_RAW);
-        };
+        $report = PlatauConsole::reporter($output);
         $report(null === $consultationId ? 'Recherche des consultations versées ou refusées ...' : 'Récupération de la consultation concernée ...');
         foreach ($this->api->candidates($consultationId) as $candidate) {
             $id = $candidate['id'];
