@@ -78,12 +78,8 @@ final readonly class PecApi extends ExportConsultationsApi
         if (null === $previousDate) {
             return new DatePoint('today');
         }
-        if (1 !== preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $previousDate, $parts)
-            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
-            throw new PlatauException('Date de PEC incorrecte.');
-        }
 
-        return new \DateTimeImmutable($previousDate);
+        return new \DateTimeImmutable($this->checkedDate($previousDate, 'de PEC'));
     }
 
     /** @param array<array-key, mixed> $consultation */

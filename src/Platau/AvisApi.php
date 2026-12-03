@@ -23,7 +23,7 @@ final readonly class AvisApi extends ExportConsultationsApi
     public function opinion(string $id, int $commission, array $prescriptions, array $author, ?string $status, ?string $localDate): array
     {
         $date = Status::A_RENVOYER === $status
-            ? $this->checkedDate($localDate ?? $this->previousDate($id))
+            ? $this->checkedDate($localDate ?? $this->previousDate($id), "d'avis")
             : new DatePoint()->format('Y-m-d');
 
         return [
@@ -127,15 +127,5 @@ final readonly class AvisApi extends ExportConsultationsApi
         }
 
         return $opinion;
-    }
-
-    private function checkedDate(string $date): string
-    {
-        if (1 !== preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
-            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
-            throw new PlatauException("Date d'avis incorrecte.");
-        }
-
-        return $date;
     }
 }

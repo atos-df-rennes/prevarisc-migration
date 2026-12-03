@@ -6,6 +6,16 @@ namespace App\Platau;
 
 abstract readonly class ExportConsultationsApi extends PlatauApiReader
 {
+    protected function checkedDate(string $date, string $label): string
+    {
+        if (1 !== preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            throw new PlatauException(sprintf('Date %s incorrecte.', $label));
+        }
+
+        return $date;
+    }
+
     /**
      * @param list<int> $states
      *
