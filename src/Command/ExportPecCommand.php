@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Enum\PlatauStatutPecEnum;
+use App\Platau\Dto\PecDossier;
 use App\Platau\ExportDocuments;
 use App\Platau\PecApi;
 use App\Platau\PecDossiers;
@@ -40,17 +41,17 @@ final readonly class ExportPecCommand
         foreach ($this->api->candidates($consultationId) as $candidate) {
             $id = $candidate['id'];
             $dossier = $this->dossiers->find($id);
-            if (null === $dossier) {
+            if (!$dossier instanceof PecDossier) {
                 $report(sprintf("La consultation %s n'existe pas dans Prevarisc.", $id));
 
                 continue;
             }
 
-            if (2 === $candidate['state'] && !in_array($dossier['status'], [PlatauStatutPecEnum::A_RENVOYER, PlatauStatutPecEnum::EN_ERREUR], true)) {
+            if (2 === $candidate['state'] && !in_array($dossier->status, [PlatauStatutPecEnum::A_RENVOYER, PlatauStatutPecEnum::EN_ERREUR], true)) {
                 continue;
             }
 
-            if (null === $dossier['incomplete']) {
+            if (null === $dossier->incomplete) {
                 $report(sprintf('Consultation %s : en attente de complétude sur Prevarisc.', $id));
 
                 continue;
@@ -58,8 +59,8 @@ final readonly class ExportPecCommand
 
             $prepared = [];
             try {
-                $payload = $this->api->payload($id, !$dossier['incomplete'], $dossier['incomplete'] ? $dossier['observations'] : null, $dossier['author'], PlatauStatutPecEnum::A_RENVOYER === $dossier['status'] ? $dossier['date'] : null, $delay);
-                $prepared = $this->documents->prepare($dossier['id'], $report, 47);
+                $payload = $this->api->payload($id, !$dossier->incomplete, $dossier->incomplete ? $dossier->observations : null, $dossier->author, PlatauStatutPecEnum::A_RENVOYER === $dossier->status ? $dossier->date : null, $delay);
+                $prepared = $this->documents->prepare($dossier->id, $report, 47);
                 $remote = $this->api->send($payload, $prepared);
             } catch (\Exception $exception) {
                 $this->dossiers->failed($id);
@@ -72,7 +73,7 @@ final readonly class ExportPecCommand
             // La PEC est acceptée : un échec de rapprochement local ne doit pas provoquer un nouvel envoi.
             $this->dossiers->accepted($id);
             $this->documents->accepted($prepared, $remote, $report);
-            $report(sprintf('Prise en compte %s envoyée pour la consultation %s.', $dossier['incomplete'] ? 'négative' : 'positive', $id));
+            $report(sprintf('Prise en compte %s envoyée pour la consultation %s.', $dossier->incomplete ? 'négative' : 'positive', $id));
         }
 
         return Command::SUCCESS;
