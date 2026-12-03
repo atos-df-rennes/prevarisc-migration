@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
+use App\Platau\ConsultationImporter;
+use App\Platau\Dto\Consultation;
+use App\Platau\Dto\Dossier;
+use App\Platau\Dto\Nomenclature;
 use App\Tests\Factory\UtilisateurFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -73,6 +77,73 @@ final class PlatauImportHistoriqueTest extends PlatauEchangeTestCase
         $this->assertSame(Command::SUCCESS, $this->console->run(['command' => 'platau:import']));
         $this->assertStringContainsString('non supportée', $this->console->getDisplay());
         $this->assertSame([self::ID], $this->db->fetchFirstColumn('SELECT ID_PLATAU FROM dossier'));
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function originesReception(): iterable
+    {
+        yield 'notification' => [true];
+        yield 'import historique' => [false];
+    }
+
+    #[DataProvider('originesReception')]
+    public function testReceptionCommuneEtRejeuSansRechercheDesActeurs(bool $fromNotification): void
+    {
+        $this->http->setResponseFactory([
+            $this->token(),
+            new JsonMockResponse(['resultats' => [['idActeur' => 'INS', 'designationActeur' => 'Service instructeur fictif']]]),
+            new JsonMockResponse(['resultats' => [['idActeur' => 'CST', 'designationActeur' => 'Service consultant fictif']]]),
+        ]);
+        $importer = self::getContainer()->get(ConsultationImporter::class);
+        $dossier = new Dossier(
+            new Consultation(self::ID, idServiceConsultant: 'CST'),
+            idServiceInstructeur: 'INS',
+            nomTypeDossier: new Nomenclature(idNom: 3),
+        );
+
+        $localId = $importer->recevoir($dossier, $fromNotification);
+        $this->assertNotNull($localId);
+        $this->assertSame($localId, $importer->dossierId(self::ID));
+        $row = $this->db->fetchAssociative('SELECT * FROM dossier WHERE ID_DOSSIER = ?', [$localId]);
+        $this->assertIsArray($row);
+        $this->assertSame($fromNotification, null !== $row['DATE_NOTIFICATION']);
+        $this->assertSame('Service instructeur fictif', $row['SERVICEINSTRUC_DOSSIER']);
+        $this->assertStringContainsString('Service consultant fictif', (string) $row['OBSERVATION_DOSSIER']);
+        $this->assertSame('awaiting', $this->db->fetchOne('SELECT STATUT_PEC FROM platauconsultation WHERE ID_PLATAU = ?', [self::ID]));
+
+        $this->db->update('platauconsultation', ['STATUT_PEC' => 'taken_into_account'], ['ID_PLATAU' => self::ID]);
+        $this->assertNull($importer->recevoir($dossier, $fromNotification));
+        $this->assertCount(3, $this->calls->getTracedRequests());
+        $this->assertSame([$row], $this->db->fetchAllAssociative('SELECT * FROM dossier'));
+        $this->assertSame('taken_into_account', $this->db->fetchOne('SELECT STATUT_PEC FROM platauconsultation WHERE ID_PLATAU = ?', [self::ID]));
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function identifiantsDossierInvalides(): iterable
+    {
+        yield 'absent' => [null];
+        yield 'mauvais type' => [123];
+        yield 'vide' => [' '];
+        yield 'répertoire courant' => ['.'];
+        yield 'répertoire parent' => ['..'];
+    }
+
+    #[DataProvider('identifiantsDossierInvalides')]
+    public function testImportPiecesRefuseUnIdentifiantDeDossierInvalide(mixed $id): void
+    {
+        $this->dossier(null);
+        $this->http->setResponseFactory([
+            $this->token(),
+            new JsonMockResponse(['nombrePages' => 1, 'resultats' => [['dossier' => [
+                'idDossier' => $id,
+                'consultations' => [['idConsultation' => self::ID]],
+            ]]]]),
+        ]);
+
+        $this->assertSame(Command::SUCCESS, $this->console->run(['command' => 'import-pieces']));
+        $this->assertStringContainsString('Identifiant de dossier manquant ou incorrect.', $this->console->getDisplay());
+        $this->assertCount(2, $this->calls->getTracedRequests());
+        $this->assertSame([], $this->db->fetchFirstColumn('SELECT ID_PIECEJOINTE FROM piecejointe'));
     }
 
     public function testImportPiecesContinueApresUnEchecEtNeDupliquePasAuRejeu(): void

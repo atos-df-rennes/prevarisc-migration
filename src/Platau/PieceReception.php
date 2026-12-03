@@ -14,6 +14,7 @@ final readonly class PieceReception
         private DenormalizerInterface $denormalizer,
         private PieceDownloader $downloader,
         private PieceStorage $storage,
+        private ConsultationImporter $importer,
     ) {
     }
 
@@ -37,7 +38,7 @@ final readonly class PieceReception
         $piece = $this->notifiedPiece($dossier, $id);
         $targets = [];
         foreach ($this->reader->consultationIds($dossier) as $consultation) {
-            $localId = $this->storage->dossierId($consultation);
+            $localId = $this->importer->dossierId($consultation);
             if (null !== $localId && !$this->storage->exists($localId, $piece)) {
                 $targets[$localId] = $localId;
             }

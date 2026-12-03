@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Enum\Platau\EtatConsultation;
+use App\Platau\ConsultationImporter;
 use App\Platau\HttpConsultationReader;
 use App\Platau\PieceReception;
-use App\Platau\PieceStorage;
-use App\Platau\ReceptionException;
+use App\Platau\ReceptionReader;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'platau:import-pieces', description: 'Importe les pièces des consultations déjà présentes. '.self::DEPRECATION, aliases: ['import-pieces'])]
 final readonly class ImportPiecesCommand extends AbstractPlatauImportCommand
 {
-    public function __construct(HttpConsultationReader $reader, private PieceStorage $storage, private PieceReception $pieces)
+    public function __construct(HttpConsultationReader $reader, private ConsultationImporter $importer, private PieceReception $pieces)
     {
         parent::__construct($reader);
     }
@@ -34,17 +34,14 @@ final readonly class ImportPiecesCommand extends AbstractPlatauImportCommand
     protected function process(array $dossier, array $consultation, OutputInterface $output): void
     {
         $id = $consultation['idConsultation'];
-        $localId = $this->storage->dossierId($id);
+        $localId = $this->importer->dossierId($id);
         if (null === $localId) {
             $output->writeln(sprintf("La consultation %s n'existe pas dans Prevarisc.", $id), OutputInterface::OUTPUT_RAW);
 
             return;
         }
 
-        $remoteId = $dossier['idDossier'] ?? null;
-        if (!is_string($remoteId) || '' === trim($remoteId) || in_array($remoteId, ['.', '..'], true)) {
-            throw new ReceptionException('Identifiant de dossier manquant ou incorrect.');
-        }
+        $remoteId = ReceptionReader::dossierId($dossier['idDossier'] ?? null);
 
         $failures = 0;
         foreach ($this->pieces->initial($remoteId, $localId, fromNotification: false) as $diagnostic) {
