@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Platau;
 
+use App\Enum\Platau\EtatConsultation;
+
 abstract readonly class ExportConsultationsApi extends PlatauApiReader
 {
     protected function checkedDate(string $date, string $label): string
@@ -21,7 +23,7 @@ abstract readonly class ExportConsultationsApi extends PlatauApiReader
      *
      * @return iterable<array{id: string, state: int}>
      */
-    public function candidates(?string $consultationId, array $states = [1, 2]): iterable
+    public function candidates(?string $consultationId, array $states = [EtatConsultation::VERSEE->value, EtatConsultation::REFUSEE->value]): iterable
     {
         // Les écritures retirent des consultations des pages suivantes : finir la recherche avant le premier yield.
         $candidates = [];
@@ -45,7 +47,7 @@ abstract readonly class ExportConsultationsApi extends PlatauApiReader
      *
      * @return \Generator<int, array{array<array-key, mixed>, array{idConsultation: string, ...}}>
      */
-    protected function search(?string $id, array $states = [1, 2]): \Generator
+    protected function search(?string $id, array $states = [EtatConsultation::VERSEE->value, EtatConsultation::REFUSEE->value]): \Generator
     {
         $criteria = null === $id ? ['nomEtatConsultation' => $states] : ['idConsultation' => $id];
         foreach ($this->consultationRows(

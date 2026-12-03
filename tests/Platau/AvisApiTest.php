@@ -35,4 +35,16 @@ final class AvisApiTest extends TestCase
         $this->expectExceptionMessageIsOrContains("Date d'avis incorrecte.");
         $api->opinion('C', 1, [], [], 'to_export', $date);
     }
+
+    public function testOpinionRejectsNonTransmissibleCommission(): void
+    {
+        $http = new PlatauHttp(new ProxyConfigurationService(false, '0', 0, '', '', ''));
+        $client = new MockHttpClient([]);
+        $tokens = new PisteTokenProvider($client, $http, new ArrayAdapter(), 'client', 'secret', 'https://piste.test/token', 'test');
+        $api = new AvisApi($client, $tokens, $http, 'actor');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Avis de commission non transmissible.');
+        $api->opinion('C', 3, [], [], null, null);
+    }
 }
