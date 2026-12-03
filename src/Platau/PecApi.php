@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platau;
 
+use App\Platau\Dto\Nomenclature;
 use Symfony\Component\Clock\DatePoint;
 
 /**
@@ -89,11 +90,8 @@ final readonly class PecApi extends ExportConsultationsApi
         if (null === $delay) {
             $delay = $consultation['delaiDeReponse'] ?? null;
             $type = $consultation['nomTypeDelai'] ?? null;
-            $unit = match (is_array($type) ? ($type['libNom'] ?? null) : null) {
-                'Jours calendaires' => 'D',
-                'Mois' => 'M',
-                default => throw new PlatauException('Type de délai de réponse inconnu.'),
-            };
+            $unit = Nomenclature::uniteDelai(is_array($type) ? ($type['libNom'] ?? null) : null)
+                ?? throw new PlatauException('Type de délai de réponse inconnu.');
         }
         // Même en jours, un délai supérieur ne tient pas dans une date v13 à quatre chiffres.
         if (!is_int($delay) || $delay < 0 || $delay > 10000 * 366) {

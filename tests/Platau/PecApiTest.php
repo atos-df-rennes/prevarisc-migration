@@ -128,6 +128,7 @@ final class PecApiTest extends TestCase
         yield 'délai personnalisé négatif' => [null, -1, [], 'Délai'];
         yield 'délai distant absent' => [null, null, ['delaiDeReponse' => null], 'Délai'];
         yield 'unité inconnue' => [null, null, ['nomTypeDelai' => ['libNom' => 'Jours ouvrés']], 'Type de délai'];
+        yield 'unité mal formée' => [null, null, ['nomTypeDelai' => ['libNom' => ['Mois']]], 'Type de délai'];
         yield 'version manquante' => [null, null, ['noVersion' => null], 'versions'];
         yield 'autre consultation' => [null, null, ['idConsultation' => 'autre'], 'introuvable'];
     }
