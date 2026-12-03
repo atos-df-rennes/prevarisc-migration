@@ -5,37 +5,50 @@ declare(strict_types=1);
 namespace App\Tests\Service;
 
 use App\Builder\VersionBuilder;
+use App\VersionType\EnvironmentType;
+use App\VersionType\GithubType;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-final class VersionTest extends KernelTestCase
+final class VersionTest extends TestCase
 {
     #[DataProvider('envProvider')]
-    public function testFromEnv(string $branch, string $revision, array $expected): void
+    public function testFromEnv(string $branch, string $revision, string $expectedVersion): void
     {
-        self::bootKernel();
+        $version = $this->buildVersionBuilder($branch, $revision)->build();
 
-        $container = self::getContainer();
-        $versionBuilder = $container->get(VersionBuilder::class);
-
-        putenv('PREVARISC_BRANCH='.$branch);
-        putenv('PREVARISC_REVISION='.$revision);
-
-        $version = $versionBuilder->build();
-
-        $this->assertSame($expected['version'], $version->version());
-        $this->assertSame($expected['link'], $version->link());
+        $this->assertInstanceOf(EnvironmentType::class, $version);
+        $this->assertSame($expectedVersion, $version->version());
+        $this->assertSame(VersionBuilder::REPO_URL.'/releases/tag/'.$expectedVersion, $version->link());
     }
 
     public static function envProvider(): \Iterator
     {
-        yield [
-            '3.0',
-            '0',
-            [
-                'version' => 'v3.0.0',
-                'link' => 'https://github.com/atos-df-rennes/prevarisc-migration/releases/tag/v3.0.0',
-            ],
-        ];
+        yield 'version renseignee' => ['3.0', '0', 'v3.0.0'];
+        // @fixme: devrait afficher v3.0 uniquement
+        yield 'revision absente' => ['3.0', '', 'v3.0.'];
+        yield 'branche zero non vide' => ['0', '1', 'v0.1'];
+    }
+
+    public function testEmptyBranchUsesGitVersion(): void
+    {
+        $version = $this->buildVersionBuilder('', '0')->build();
+
+        $this->assertInstanceOf(GithubType::class, $version);
+    }
+
+    private function buildVersionBuilder(string $branch, string $revision): VersionBuilder
+    {
+        return new VersionBuilder(
+            dirname(__DIR__, 2),
+            $this->createStub(HttpClientInterface::class),
+            $this->createStub(SerializerInterface::class),
+            new NullLogger(),
+            $branch,
+            $revision
+        );
     }
 }

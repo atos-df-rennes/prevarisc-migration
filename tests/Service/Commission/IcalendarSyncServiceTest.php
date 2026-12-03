@@ -19,6 +19,26 @@ final class IcalendarSyncServiceTest extends TestCase
         $repo = $this->createMock(DateCommissionRepository::class);
     }
 
+    #[DataProvider('refreshTimeProvider')]
+    public function testGenerateFeedUsesInjectedRefreshTime(string $refreshTime, string $expected): void
+    {
+        $repo = $this->createStub(DateCommissionRepository::class);
+        $repo->method('findForWebcalSync')->willReturn([]);
+        $service = new IcalendarSyncService($repo, new IcsVTimezoneBuilder(), $refreshTime);
+
+        $ics = $service->generateFeed(null, null);
+
+        $this->assertStringContainsString('REFRESH-INTERVAL;VALUE=DURATION:'.$expected, $ics);
+        $this->assertStringContainsString('X-PUBLISHED-TTL:'.$expected, $ics);
+    }
+
+    public static function refreshTimeProvider(): \Iterator
+    {
+        yield 'configured' => ['PT15M', 'PT15M'];
+        yield 'empty' => ['', 'PT5M'];
+        yield 'zero' => ['0', 'PT5M'];
+    }
+
     /**
      * @param array<string, mixed> $rows
      */
@@ -30,7 +50,7 @@ final class IcalendarSyncServiceTest extends TestCase
         $repo = $this->createMock(DateCommissionRepository::class);
         $repo->method('findForWebcalSync')->willReturn($rows);
 
-        $service = new IcalendarSyncService($repo, new IcsVTimezoneBuilder());
+        $service = new IcalendarSyncService($repo, new IcsVTimezoneBuilder(), 'PT5M');
         // Unfold iCal line folding (RFC 5545 §3.1) before asserting
         $ics = preg_replace('/\r\n[ \t]/', '', $service->generateFeed(null, null)) ?? '';
 
@@ -168,7 +188,7 @@ final class IcalendarSyncServiceTest extends TestCase
         $repo = $this->createMock(DateCommissionRepository::class);
         $repo->method('findForWebcalSync')->willReturn([$row]);
 
-        $service = new IcalendarSyncService($repo, new IcsVTimezoneBuilder());
+        $service = new IcalendarSyncService($repo, new IcsVTimezoneBuilder(), 'PT5M');
         $ics = $service->generateFeed(null, null);
 
         $this->assertStringContainsString('BEGIN:VCALENDAR', $ics);
@@ -228,7 +248,7 @@ final class IcalendarSyncServiceTest extends TestCase
         $repo = $this->createMock(DateCommissionRepository::class);
         $repo->method('findForWebcalSync')->willReturn([$row]);
 
-        $service = new IcalendarSyncService($repo, new IcsVTimezoneBuilder());
+        $service = new IcalendarSyncService($repo, new IcsVTimezoneBuilder(), 'PT5M');
         $ics = $service->generateFeed(null, null);
 
         $this->assertStringContainsString('Coordonnées du service instructeur :', $ics);
