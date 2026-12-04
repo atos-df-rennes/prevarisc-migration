@@ -397,6 +397,31 @@ ul.recherche_liste li {
   padding: 6px;
 }
 
+ul.recherche_liste li.etablissement {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.etablissement-informations {
+  flex: 1 1 300px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.etablissement-badges {
+  margin-left: auto;
+  max-width: 100%;
+  text-align: right;
+}
+
+.etablissement-badges .avis {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 ul.recherche_liste li.slide {
   border-left: 3px dotted #aaa;
 }

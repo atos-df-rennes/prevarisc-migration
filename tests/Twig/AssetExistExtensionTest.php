@@ -50,7 +50,7 @@ final class AssetExistExtensionTest extends TestCase
             'etablissement' => [
                 'id' => 1,
                 'latestInformations' => [
-                    'type' => ['libelle' => 'M'],
+                    'type' => ['id' => 1, 'libelle' => 'M'],
                     'genre' => ['id' => GenreEtablissement::ERP, 'libelle' => 'ERP'],
                     'statut' => ['id' => 2],
                     'libelle' => 'Test',
@@ -69,7 +69,7 @@ final class AssetExistExtensionTest extends TestCase
             'fils_ordonnes' => [],
         ]);
 
-        $this->assertStringContainsString('src="'.$basePath.'/images/types/b/icone-type-M.png?vtest"', $html);
+        $this->assertMatchesRegularExpression('~src=["\']'.preg_quote($basePath.'/images/types/b/icone-type-M.png?vtest', '~').'["\']~', $html);
         $this->assertStringNotContainsString('?vtest?vtest', $html);
 
         if ('etablissement/_informations/_general.html.twig' === $template) {
