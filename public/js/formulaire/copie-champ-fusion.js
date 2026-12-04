@@ -2,8 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const bouton = document.getElementById('copie-champ-fusion')
     if (!bouton || !navigator.clipboard || !navigator.clipboard.writeText) return
 
-    bouton.hidden = false
-    bouton.classList.remove('hidden')
+    bouton.parentElement.hidden = false
     const icone = bouton.querySelector('.glyphicon')
     const statut = document.getElementById('copie-champ-fusion-statut')
     let confirmation

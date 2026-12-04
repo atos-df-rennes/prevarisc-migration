@@ -1,9 +1,11 @@
 {% if valeur_champ_fusion.enfants is empty %}
     <div class="col-xs-12 alert alert-info">
         Nom du champ de fusion : <span id="nom-champ-fusion">{% verbatim %}{{% endverbatim %}{{ valeur_champ_fusion.valeur }}{% verbatim %}}{% endverbatim %}</span>
-        <button type="button" class="btn btn-link btn-xs hidden" id="copie-champ-fusion" hidden title="Copier le nom du champ de fusion" aria-label="Copier le nom du champ de fusion">
-            <span class="glyphicon glyphicon-copy" aria-hidden="true"></span>
-        </button>
+        <span hidden>
+            <button type="button" class="btn btn-link btn-xs" id="copie-champ-fusion" title="Copier le nom du champ de fusion" aria-label="Copier le nom du champ de fusion">
+                <span class="glyphicon glyphicon-copy" aria-hidden="true"></span>
+            </button>
+        </span>
         <span id="copie-champ-fusion-statut" class="sr-only" aria-live="polite"></span>
     </div>
 {% else %}
