@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Service\RessourcesSpecialisees;
 
 use App\Entity\Classement;
+use App\Entity\EtablissementActivite;
 use App\Repository\ClassementRepository;
 use App\Repository\DossierNatureListeRepository;
 use App\Repository\EtablissementActiviteRepository;
@@ -24,6 +25,7 @@ use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierNameGenerato
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierTextGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementNameGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementTextGenerator;
+use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesTypesActivitesResolver;
 use App\ValueObject\EtablissementTexter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +33,103 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class RessourcesSpecialiseesGeneratorsTest extends TestCase
 {
+    /**
+     * @param list<string>      $selection
+     * @param list<string>|null $attendus
+     * @param list<string>|null $exclus
+     */
+    #[DataProvider('activitySelections')]
+    public function testNormaliseLesTypesActivites(string $mode, array $selection, ?array $attendus, ?array $exclus): void
+    {
+        $repository = $this->createConfiguredStub(EtablissementActiviteRepository::class, [
+            'findActivityIds' => ['1', '2', '3'],
+        ]);
+        $resolver = new RessourcesSpecialiseesTypesActivitesResolver($repository);
+        $data = $resolver->resolve([
+            'text' => '',
+            'genre' => 2,
+            'modeTypesActivites' => $mode,
+            'typesActivites' => $selection,
+            'commissions' => '0',
+            'groupements' => '0',
+            'commune' => '0',
+        ]);
+
+        $this->assertSame($attendus, $data['typesActivites'] ?? null);
+        $this->assertSame($exclus, $data['typesActivitesExclus'] ?? null);
+    }
+
+    public static function activitySelections(): iterable
+    {
+        yield 'tous ignore une ancienne sélection' => ['tous', ['1'], null, null];
+        yield 'inclusion vide' => ['inclusion', [], null, null];
+        yield 'inclusion multiple' => ['inclusion', ['1', '3'], ['1', '3'], null];
+        yield 'exclusion vide' => ['exclusion', [], null, null];
+        yield 'exclusion multiple' => ['exclusion', ['1', '3'], ['2'], ['1', '3']];
+    }
+
+    public function testRefuseExclusionDeTousLesTypes(): void
+    {
+        $repository = $this->createConfiguredStub(EtablissementActiviteRepository::class, [
+            'findActivityIds' => ['1', '2'],
+        ]);
+        $this->expectException(\DomainException::class);
+        new RessourcesSpecialiseesTypesActivitesResolver($repository)->resolve([
+            'text' => '',
+            'genre' => 3,
+            'modeTypesActivites' => 'exclusion',
+            'typesActivites' => ['1', '2'],
+            'commissions' => false,
+            'groupements' => false,
+            'commune' => false,
+        ]);
+    }
+
+    #[DataProvider('activityResourceGenres')]
+    public function testNomEtLibelleEnModeExclusion(int $genre, string $nom, string $libelle): void
+    {
+        $repository = $this->createStub(EtablissementActiviteRepository::class);
+        $repository->method('findActivityIds')->willReturn(['1', '2', '3']);
+        $repository->method('find')->willReturnCallback(static fn (string $id): EtablissementActivite => new EtablissementActivite()->setLibelle('Activité '.$id));
+        $data = new RessourcesSpecialiseesTypesActivitesResolver($repository)->resolve([
+            'text' => '',
+            'genre' => $genre,
+            'modeTypesActivites' => 'exclusion',
+            'typesActivites' => ['1', '3'],
+            'commissions' => '0',
+            'groupements' => '0',
+            'commune' => '0',
+        ]);
+        $request = new Request([], ['ressource_specialisee_etablissement' => $data]);
+        $texter = new EtablissementTexter(
+            $repository,
+            $this->createStub(EtablissementCategorieRepository::class),
+            $this->createStub(FamilleRepository::class),
+            $this->createStub(IghClasseRepository::class),
+            $this->createStub(ClassementRepository::class),
+        );
+        $generator = new RessourcesSpecialiseesEtablissementTextGenerator(
+            $this->createStub(RessourcesSpecialiseesZoneTexter::class),
+            $this->createStub(RessourcesSpecialiseesHabitationTexter::class),
+            $this->createStub(RessourcesSpecialiseesIghTexter::class),
+            new RessourcesSpecialiseesCelluleTexter($texter),
+            new RessourcesSpecialiseesErpTexter($texter),
+            $this->createStub(RessourcesSpecialiseesBupTexter::class),
+            $this->createStub(RessourcesSpecialiseesCampingTexter::class),
+            $this->createStub(RessourcesSpecialiseesIopTexter::class),
+            $this->createStub(RessourcesSpecialiseesManifestationTemporaireTexter::class),
+        );
+
+        $this->assertSame($nom, RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request));
+        $this->assertSame($libelle, $generator->fromRequest($request));
+    }
+
+    public static function activityResourceGenres(): iterable
+    {
+        yield 'ERP' => [2, 'etablissement_erp_2_0_0_0_0', 'Établissement (Tous les types sauf Activité 1-Activité 3 - Toutes les catégories - Ignorer les commissions - Ignorer les groupements - Ignorer la commune)'];
+        yield 'cellule' => [3, 'etablissement_cell_2_0', 'Cellule (Tous les types sauf Activité 1-Activité 3 - Toutes les catégories)'];
+    }
+
     public function testEtablissementLitLesCriteresDansLeFormulaireSoumis(): void
     {
         $request = new Request([], [

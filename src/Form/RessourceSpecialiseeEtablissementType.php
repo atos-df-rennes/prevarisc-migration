@@ -8,6 +8,7 @@ use App\Entity\EtablissementCategorie;
 use App\Entity\Famille;
 use App\Entity\Genre;
 use App\Entity\IghClasse;
+use App\Enum\ModeSelectionTypesActivites;
 use App\Repository\EtablissementActiviteRepository;
 use App\Repository\GenreRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -37,9 +38,21 @@ class RessourceSpecialiseeEtablissementType extends AbstractType
                     ->setParameter('type', 'Site'),
                 'choice_label' => 'libelle',
             ])
+            ->add('modeTypesActivites', ChoiceType::class, [
+                'label' => "Périmètre des types d'activité",
+                'mapped' => false,
+                'expanded' => true,
+                'data' => ModeSelectionTypesActivites::Tous->value,
+                'choices' => [
+                    'Tous les types' => ModeSelectionTypesActivites::Tous->value,
+                    'Uniquement les types sélectionnés' => ModeSelectionTypesActivites::Inclusion->value,
+                    'Tous les types sauf ceux sélectionnés' => ModeSelectionTypesActivites::Exclusion->value,
+                ],
+                'row_attr' => ['class' => 'champs champ_types'],
+            ])
             ->add('typesActivites', EntityType::class, [
                 'label' => "Types d'activité",
-                'help' => 'CTRL + clic pour sélectionner plusieurs.',
+                'help' => 'Sans sélection, tous les types sont pris en compte. En mode « tous sauf », seuls les types existants à la création sont pris en compte.',
                 'required' => false,
                 'mapped' => false,
                 'class' => EtablissementActivite::class,
@@ -52,7 +65,7 @@ class RessourceSpecialiseeEtablissementType extends AbstractType
                 },
                 'choice_label' => 'libelle',
                 'multiple' => true,
-                'row_attr' => ['class' => 'champs champ_types']
+                'row_attr' => ['class' => 'champs champ_types', 'id' => 'types-activites-selection']
             ])
             ->add('categories', EntityType::class, [
                 'label' => 'Catégories',
