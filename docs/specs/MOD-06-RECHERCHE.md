@@ -319,7 +319,7 @@ L'export contient 23 colonnes :
 | 20 | Avis commission | Avis de la commission (favorable / défavorable) |
 | 21 | Préventionniste en charge du dossier | Nom et prénom |
 | 22 | Pièces jointes ? | « Oui » ou « Non » |
-| 23 | Identifiant Plat'AU | Affiché uniquement si le filtre de provenance Plat'AU est actif |
+| 23 | Identifiant Plat'AU | Identifiant du dossier lorsqu'il est renseigné, quel que soit le filtre de provenance |
 
 ---
 
@@ -402,7 +402,7 @@ Le chargement des **dossiers liés** à un dossier parent n'est pas implémenté
 | **RG-RCH-035** | Le filtre **provenance Plat'AU** n'est disponible que si la fonctionnalité Plat'AU est activée dans la configuration de l'application. |
 | **RG-RCH-036** | Les plages de dates sont validées au format `JJ/MM/AAAA`. Une date invalide est ignorée. |
 | **RG-RCH-037** | Le tri par date de création décroissante n'est appliqué que si au moins un critère de filtrage personnalisé est actif. |
-| **RG-RCH-038** | La colonne « Identifiant Plat'AU » dans l'export n'est remplie que si le filtre de provenance Plat'AU est actif. |
+| **RG-RCH-038** | La colonne « Identifiant Plat'AU » dans l'export contient l'identifiant du dossier lorsqu'il est renseigné, quel que soit le filtre de provenance. Elle reste vide en son absence. |
 | **RG-RCH-039** | L'affichage du **temps restant** avant l'échéance de réponse utilise un code couleur variable selon l'urgence. |
 | **RG-RCH-040** | L'objet du dossier affiché dans la liste est **tronqué à 70 caractères** suivi de « (...) » s'il dépasse cette longueur. |
 | **RG-RCH-041** | Les filtres par date de passage en commission et par date de visite s'appliquent comme des plages inclusives aux dates correspondantes du dossier. Lorsqu'une borne est renseignée, les dossiers sans date correspondante sont exclus. Les mêmes critères s'appliquent à la liste et à l'export. |
