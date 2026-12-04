@@ -36,7 +36,7 @@
             function afficherSelectionTypes() {
                 const genre = $("#ressource_specialisee_etablissement_genre").val();
                 const mode = $('input[name="ressource_specialisee_etablissement[modeTypesActivites]"]:checked').val();
-                $('#types-activites-selection').toggle((genre === '2' || genre === '3') && mode !== 'tous');
+                $('#types-activites-selection').toggle((genre === '2' || genre === '3') && mode !== {{ constant('App\\Enum\\ModeSelectionTypesActivites::Tous').value|json_encode|raw }});
             }
 
             $('input[name="ressource_specialisee_etablissement[modeTypesActivites]"]').change(afficherSelectionTypes);

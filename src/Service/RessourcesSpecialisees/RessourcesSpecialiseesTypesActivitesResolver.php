@@ -2,6 +2,7 @@
 
 namespace App\Service\RessourcesSpecialisees;
 
+use App\Enum\ModeSelectionTypesActivites;
 use App\Repository\EtablissementActiviteRepository;
 
 /**
@@ -25,11 +26,11 @@ class RessourcesSpecialiseesTypesActivitesResolver
             return $data;
         }
 
-        $mode = $data['modeTypesActivites'] ?? 'tous';
+        $mode = ModeSelectionTypesActivites::from($data['modeTypesActivites'] ?? ModeSelectionTypesActivites::Tous->value);
         $selection = $data['typesActivites'] ?? [];
-        if ('tous' === $mode || [] === $selection) {
+        if (ModeSelectionTypesActivites::Tous === $mode || [] === $selection) {
             unset($data['typesActivites']);
-        } elseif ('exclusion' === $mode) {
+        } elseif (ModeSelectionTypesActivites::Exclusion === $mode) {
             $inclus = array_values(array_diff($this->repository->findActivityIds(), $selection));
             if ([] === $inclus) {
                 throw new \DomainException("Il n'est pas possible d'exclure tous les types d'activité.");

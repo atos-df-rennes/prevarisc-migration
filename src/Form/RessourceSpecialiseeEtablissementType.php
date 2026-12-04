@@ -8,6 +8,7 @@ use App\Entity\EtablissementCategorie;
 use App\Entity\Famille;
 use App\Entity\Genre;
 use App\Entity\IghClasse;
+use App\Enum\ModeSelectionTypesActivites;
 use App\Repository\EtablissementActiviteRepository;
 use App\Repository\GenreRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -41,11 +42,11 @@ class RessourceSpecialiseeEtablissementType extends AbstractType
                 'label' => "Périmètre des types d'activité",
                 'mapped' => false,
                 'expanded' => true,
-                'data' => 'tous',
+                'data' => ModeSelectionTypesActivites::Tous->value,
                 'choices' => [
-                    'Tous les types' => 'tous',
-                    'Uniquement les types sélectionnés' => 'inclusion',
-                    'Tous les types sauf ceux sélectionnés' => 'exclusion',
+                    'Tous les types' => ModeSelectionTypesActivites::Tous->value,
+                    'Uniquement les types sélectionnés' => ModeSelectionTypesActivites::Inclusion->value,
+                    'Tous les types sauf ceux sélectionnés' => ModeSelectionTypesActivites::Exclusion->value,
                 ],
                 'row_attr' => ['class' => 'champs champ_types'],
             ])
