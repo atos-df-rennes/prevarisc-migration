@@ -153,8 +153,10 @@ validees avant fusion.
 Le job `GitHub Actions security` analyse les definitions avec zizmor ; ses
 resultats sont visibles dans les logs et ses echecs sont bloquants pour `CI`.
 Il n'envoie pas de rapport a GitHub Advanced Security. La version de zizmor
-est figee par le SHA de son action et les empreintes des fichiers qu'elle
-telecharge ; les mises a jour de l'action peuvent modifier les controles.
+est figee par l'entree `version` de l'action ; Dependabot ne la met pas a jour,
+elle doit etre montee manuellement. L'alerte `cache-poisoning` est ignoree sur
+les etapes `actions/cache` : elles ne conservent que des caches d'analyse et
+aucun workflow ne publie d'artefact.
 
 ### Parametrage GitHub recommande
 
