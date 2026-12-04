@@ -71,10 +71,11 @@ On pull requests, PHP-CS-Fixer and Twig-CS-Fixer receive only changed files,
 except when their configuration, dependencies, or shared workflow/action
 changes, which trigger a full check.
 Deleted files are excluded from formatter arguments. Pushes run every check
-with both formatters using their full configured scopes; conflict-marker and
-Composer audit jobs always run. The `CI` job aggregates results, failing on
-failed or cancelled jobs while accepting skipped checks. The workflow has
-`contents: read`; the change-detection job additionally has `pull-requests: read`
+with both formatters using their full configured scopes; conflict-marker,
+Composer audit, and GitHub Actions security jobs always run. The `CI` job
+aggregates results, failing on failed or cancelled jobs while accepting skipped
+checks. The workflow has no default token permissions; checkout jobs have
+`contents: read` and the change-detection job has only `pull-requests: read`
 to inspect PR files. It also audits both Composer lock files.
 PHP and Composer installation is shared through
 `.github/actions/setup/action.yml`; configuration is supplied through workflow
