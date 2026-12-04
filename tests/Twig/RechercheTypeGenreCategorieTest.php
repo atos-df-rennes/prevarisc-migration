@@ -19,7 +19,7 @@ final class RechercheTypeGenreCategorieTest extends TestCase
         $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => $path));
 
         $html = $twig->render('search/results/_type_genre_categorie.html.twig', ['item' => $item]);
-        $this->assertStringNotContainsString('<br', $html);
+        $this->assertSame('' !== $expected, str_contains($html, '<br/>'));
         $html = preg_replace('/\s+/', ' ', $html);
         $html = preg_replace('/<img[^>]*>/', '[icône]', $html);
 

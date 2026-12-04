@@ -38,10 +38,7 @@
             <span class='load ui-helper-hidden'><img src='{{ asset('images/load.gif') }}' alt='Chargement ...' /></span>
         {% endif %}
 
-        {% if item.ID_TYPE or item.LIBELLE_TYPE is not empty or item.ID_CATEGORIE is not empty or item.LIBELLE_GENRE is not empty %}
-            <br/>
-            {{ include('search/results/_type_genre_categorie.html.twig', {item: item}) }}
-        {% endif %}
+        {{ include('search/results/_type_genre_categorie.html.twig', {item: item}) }}
 
         {# Calcul de la date d'avis #}
         {% set date = null %}

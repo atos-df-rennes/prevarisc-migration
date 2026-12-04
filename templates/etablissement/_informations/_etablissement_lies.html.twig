@@ -74,10 +74,7 @@
             <span class="load hidden"><img src="{{ asset('/images/load.gif') }}" alt="Chargement ..." /></span>
         {% endif %}
 
-        {% if classement.ID_TYPE or classement.LIBELLE_TYPE is not empty or classement.ID_CATEGORIE is not empty or classement.LIBELLE_GENRE is not empty %}
-            <br/>
-            {{ include('search/results/_type_genre_categorie.html.twig', {item: classement}) }}
-        {% endif %}
+        {{ include('search/results/_type_genre_categorie.html.twig', {item: classement}) }}
 
         {# Gestion de la date d'avis #}
         {% if etablissement.dossierDonnantAvis %}
