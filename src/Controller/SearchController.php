@@ -364,11 +364,9 @@ class SearchController extends AbstractController
 
                     $filename = 'Export_Dossiers_'.date('Y-m-d_H-i-s').'.ods';
                     $rows = $search['results'];
-                    /** @var string|null $provenanceForExport */
-                    $provenanceForExport = $criteresRecherche['provenance'];
 
-                    return new StreamedResponse(function () use ($rows, $provenanceForExport): void {
-                        $this->searchExport->exportDossiers($rows, $provenanceForExport);
+                    return new StreamedResponse(function () use ($rows): void {
+                        $this->searchExport->exportDossiers($rows);
                     }, Response::HTTP_OK, [
                         'Content-Type' => 'application/vnd.oasis.opendocument.spreadsheet',
                         'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),

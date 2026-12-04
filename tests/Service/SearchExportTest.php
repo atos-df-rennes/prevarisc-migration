@@ -20,7 +20,9 @@ final class SearchExportTest extends TestCase
                 'ID_PLATAU' => 'PLATAU-123',
                 'ID_PIECEJOINTE' => 1,
             ],
-        ], '1');
+            ['ID_PLATAU' => null],
+            [],
+        ]);
         $ods = (string) ob_get_clean();
 
         $temporaryFile = tempnam(sys_get_temp_dir(), 'prevarisc-export-');
@@ -38,6 +40,8 @@ final class SearchExportTest extends TestCase
             $this->assertSame('Objet du dossier', $sheet->getCell('N2')->getValue());
             $this->assertSame('Identifiant PLATAU', $sheet->getCell('W1')->getValue());
             $this->assertSame('PLATAU-123', $sheet->getCell('W2')->getValue());
+            $this->assertEmpty($sheet->getCell('W3')->getValue());
+            $this->assertEmpty($sheet->getCell('W4')->getValue());
         } finally {
             unlink($temporaryFile);
         }
