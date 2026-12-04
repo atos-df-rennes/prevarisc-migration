@@ -21,7 +21,7 @@ class RessourcesSpecialiseesErpTexter implements RessourcesSpecialiseesEtablisse
     public function generateText(array $formData): string
     {
         $this->etablissementTexter
-            ->setTypesActivites($formData['typesActivites'] ?? null)
+            ->setTypesActivites($formData['typesActivites'] ?? null, $formData['typesActivitesExclus'] ?? null)
             ->setCategories($formData['categories'] ?? null)
             ->setUseUserCommissions($formData['commissions'])
             ->setUseUserGroupements($formData['groupements'])

@@ -37,9 +37,21 @@ class RessourceSpecialiseeEtablissementType extends AbstractType
                     ->setParameter('type', 'Site'),
                 'choice_label' => 'libelle',
             ])
+            ->add('modeTypesActivites', ChoiceType::class, [
+                'label' => "Périmètre des types d'activité",
+                'mapped' => false,
+                'expanded' => true,
+                'data' => 'tous',
+                'choices' => [
+                    'Tous les types' => 'tous',
+                    'Uniquement les types sélectionnés' => 'inclusion',
+                    'Tous les types sauf ceux sélectionnés' => 'exclusion',
+                ],
+                'row_attr' => ['class' => 'champs champ_types'],
+            ])
             ->add('typesActivites', EntityType::class, [
                 'label' => "Types d'activité",
-                'help' => 'CTRL + clic pour sélectionner plusieurs.',
+                'help' => 'Sans sélection, tous les types sont pris en compte. En mode « tous sauf », seuls les types existants à la création sont pris en compte.',
                 'required' => false,
                 'mapped' => false,
                 'class' => EtablissementActivite::class,
@@ -52,7 +64,7 @@ class RessourceSpecialiseeEtablissementType extends AbstractType
                 },
                 'choice_label' => 'libelle',
                 'multiple' => true,
-                'row_attr' => ['class' => 'champs champ_types']
+                'row_attr' => ['class' => 'champs champ_types', 'id' => 'types-activites-selection']
             ])
             ->add('categories', EntityType::class, [
                 'label' => 'Catégories',

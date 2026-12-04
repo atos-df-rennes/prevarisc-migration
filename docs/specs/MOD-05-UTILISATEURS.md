@@ -245,7 +245,11 @@ Les valeurs choisies sont conservées dans le nom technique de la ressource et r
 | Types d'activité | ✅ Sérialisé | Sélection multiple au front (ex: `cell_2-5_0`) |
 | Catégories | `0` | Paramètre **invisible** au front → toujours `0` (ignorer) |
 
-Le formulaire cellule reste inchangé. Si une ressource existante contient néanmoins une liste de catégories non nulle, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les listes sont évaluées par identifiant exact ; `0` autorise toutes les valeurs, y compris une catégorie absente. Les ressources standard dont la catégorie est `0` conservent leurs droits.
+Pour les ressources ERP et Cellule, l'administrateur choisit le périmètre des types d'activité : tous les types (par défaut), uniquement les types sélectionnés, ou tous les types sauf ceux sélectionnés. Les activités sont proposées par groupe de type et peuvent être recherchées et sélectionnées en plusieurs exemplaires. Une sélection vide correspond à tous les types, quel que soit le mode choisi.
+
+En mode « tous sauf », les types non exclus présents au moment de la création sont les seuls autorisés par ce critère : un type ajouté ultérieurement n'est pas automatiquement couvert. Le libellé automatique mentionne les types exclus ; un libellé personnalisé reste prioritaire. Exclure tous les types disponibles est refusé avec un message d'erreur, sans création de ressource ni de privilège.
+
+Le formulaire cellule ne propose pas de filtre de catégorie. Si une ressource existante contient néanmoins une liste de catégories non nulle, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les listes sont évaluées par identifiant exact ; `0` autorise toutes les valeurs, y compris une catégorie absente. Les ressources standard dont la catégorie est `0` conservent leurs droits.
 
 **Habitation — Formulaire affiche :** Familles, Groupements, Commune
 
