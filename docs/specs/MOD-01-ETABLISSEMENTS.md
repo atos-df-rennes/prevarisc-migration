@@ -210,7 +210,7 @@ Site
 
 **Établissements liés :** Chaque enfant est présenté selon la mise en page des résultats d'établissements décrite dans MOD-06, section 3.2.1 : nom et commune, puis type, catégorie et genre disponibles. Les badges restent lisibles lorsque la largeur est réduite. La catégorie affichée est celle renseignée dans les informations de l'enfant.
 
-**Pictogrammes des types d'activité :** Pour les ERP et les cellules, la rubrique « Types & activités » affiche le pictogramme du type principal et de chaque type secondaire lorsqu'il est disponible, sinon le libellé du type. Le même repli s'applique aux types affichés dans la liste des établissements liés. L'en-tête affiche le pictogramme du type principal uniquement lorsqu'il est disponible. Ce comportement reprend l'affichage historique ; la version des ressources publiques ne doit pas affecter la détection des pictogrammes.
+**Pictogrammes des types d'activité :** Pour les ERP et les cellules, la rubrique « Types & activités » affiche le pictogramme du type principal et de chaque type secondaire lorsqu'il est disponible, sinon le libellé du type. Dans la liste des établissements liés, le libellé du type est affiché avec son pictogramme lorsqu'il existe ; si le pictogramme est absent, seul le libellé est affiché. L'en-tête affiche le pictogramme du type principal uniquement lorsqu'il est disponible. Ce comportement reprend l'affichage historique ; la version des ressources publiques ne doit pas affecter la détection des pictogrammes.
 
 **Accès :** Un bouton « Modifier la fiche » permet de basculer en mode édition uniquement si l'utilisateur dispose du droit de modification sur cet établissement. Un bouton de suppression est affiché si l'utilisateur dispose du droit de suppression.
 
