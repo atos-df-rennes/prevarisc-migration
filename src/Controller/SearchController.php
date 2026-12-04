@@ -115,7 +115,7 @@ class SearchController extends AbstractController
                     );
 
                     if ($search['search_metadata']['count'] > 10000) {
-                        $this->addFlash('danger', "L'export Calc est limité à 10 000 éléments. Votre sélection en contient ".$search['search_metadata']['count'].'.');
+                        $this->addFlash('danger', 'Le téléchargement des résultats est limité à 10 000 éléments. Votre sélection en contient '.$search['search_metadata']['count'].'.');
 
                         return $this->redirectToRoute('search_etablissement', $request->query->all());
                     }
@@ -357,7 +357,7 @@ class SearchController extends AbstractController
                     $search = $this->dossierSearchService->extractionDossiers($types, $objet, $num_doc_urba, null, null, $criteresRecherche);
 
                     if ($search['search_metadata']['count'] > 10000) {
-                        $this->addFlash('danger', "L'export Calc est limité à 10 000 éléments. Votre sélection en contient ".$search['search_metadata']['count'].'.');
+                        $this->addFlash('danger', 'Le téléchargement des résultats est limité à 10 000 éléments. Votre sélection en contient '.$search['search_metadata']['count'].'.');
 
                         return $this->redirectToRoute('search_dossier', $request->query->all());
                     }
