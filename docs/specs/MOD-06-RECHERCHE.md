@@ -125,7 +125,7 @@ Les établissements marqués comme **supprimés** sont systématiquement exclus 
 #### 3.3.1 Conditions d'accès
 
 - L'utilisateur doit disposer du **droit d'export des établissements** (contrôlé par son groupe)
-- Le bouton « Export Calc » n'est visible que si l'utilisateur a ce droit
+- Le bouton « Télécharger les résultats (ODS) » n'est visible que si l'utilisateur a ce droit
 - L'export est **limité à 10 000 résultats**. Au-delà, un message d'avertissement est affiché et l'export est désactivé
 
 #### 3.3.2 Comportement
@@ -281,7 +281,7 @@ Les dossiers marqués comme **supprimés** sont systématiquement exclus des ré
 #### 4.3.1 Conditions d'accès
 
 - L'utilisateur doit disposer du **droit d'export des dossiers** (contrôlé par son groupe, distinct du droit d'export des établissements)
-- Le bouton « Export Calc » est masqué si l'utilisateur n'a pas ce droit
+- Le bouton « Télécharger les résultats (ODS) » est masqué si l'utilisateur n'a pas ce droit
 - L'export est **limité à 10 000 résultats**
 
 #### 4.3.2 Comportement
