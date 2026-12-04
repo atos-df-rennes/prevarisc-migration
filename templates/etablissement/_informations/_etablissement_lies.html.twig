@@ -3,30 +3,24 @@
 {% set genre_id = derniere_information ? derniere_information.genre.id : null %}
 {% set statut_id = derniere_information ? derniere_information.statut.id : null %}
 {% set nb_enfants = etablissement.filsActifs|length %}
+{% set type = derniere_information.type|default(null) %}
+{% set categorie = derniere_information.categorie|default(null) %}
+{% set genre = derniere_information.genre|default(null) %}
+{% set type_asset_path = type ? 'images/types/b/icone-type-' ~ type.libelle ~ '.png' : null %}
+{% set classement = {
+    ID_TYPE: type and asset_exist(type_asset_path) ? type.id : null,
+    LIBELLE_TYPE: type.libelle|default(null),
+    ID_CATEGORIE: categorie.id|default(null),
+    LIBELLE_CATEGORIE: categorie.libelle|default(null),
+    LIBELLE_GENRE: genre.libelle|default(null),
+} %}
 
 <li id="{{ etablissement.id }}"
-    class="etablissement{% if nb_enfants > 0 %}slide{% endif %}"
+    class="etablissement{% if nb_enfants > 0 %} slide{% endif %}"
     {% if statut_id == 1 or statut_id == 3 %}style="opacity: 0.5;"{% endif %}
 >
 
-    <div class="pull-left">
-
-        {# Affichage du libellé du type #}
-        <small style="display: inline-block; width: 65px">
-            <strong>
-            {% if derniere_information and derniere_information.type %}
-                {% set etablissement_type_asset_path = 'images/types/b/icone-type-' ~ derniere_information.type.libelle ~ '.png' %}
-                {% if asset_exist(etablissement_type_asset_path) %}
-                    <img src="{{ asset(etablissement_type_asset_path) }}" title="{{ derniere_information.type.libelle }}" alt="Type {{ derniere_information.type.libelle }}" />&nbsp;-&nbsp;
-                {% else %}
-                    {{ derniere_information.type.libelle }}&nbsp;-&nbsp;
-                {% endif %}
-            {% endif %}
-            {% if derniere_information and derniere_information.genre %}
-                {{ derniere_information.genre.libelle|slice(0, 4)|upper }}
-            {% endif %}
-            </strong>
-        </small>
+    <div class="etablissement-informations">
 
         {# Nom de l'établissement #}
         <span class="nom-etablissement">
@@ -80,6 +74,11 @@
             <span class="load hidden"><img src="{{ asset('/images/load.gif') }}" alt="Chargement ..." /></span>
         {% endif %}
 
+        {% if classement.ID_TYPE or classement.LIBELLE_TYPE is not empty or classement.ID_CATEGORIE is not empty or classement.LIBELLE_GENRE is not empty %}
+            <br/>
+            {{ include('search/results/_type_genre_categorie.html.twig', {item: classement}) }}
+        {% endif %}
+
         {# Gestion de la date d'avis #}
         {% if etablissement.dossierDonnantAvis %}
             {% set date_visite = etablissement.dossierDonnantAvis.dateVisite %}
@@ -97,7 +96,7 @@
 
     </div>
 
-    <div class="pull-right">
+    <div class="etablissement-badges">
 
         {# Avis #}
         {% if etablissement.dossierDonnantAvis %}
@@ -141,7 +140,5 @@
         {% endif %}
 
     </div>
-
-    <div style="clear: both"></div>
 
 </li>
