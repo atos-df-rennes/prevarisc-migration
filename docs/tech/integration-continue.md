@@ -81,15 +81,13 @@ Il peut aussi etre lance manuellement depuis GitHub Actions
 le prochain lundi. Le workflow doit etre present sur la branche par defaut
 pour que ces declencheurs soient disponibles.
 
-Le job `dependencies` est uniquement informatif (`continue-on-error: true`).
-Il execute `tools/vendor/bin/swiss-knife breakpoint --limit 5` a la racine,
+Le job `dependencies` execute `tools/vendor/bin/swiss-knife breakpoint --limit 5` a la racine,
 puis `vendor/bin/swiss-knife breakpoint --limit 5` dans `tools/`.
 Il signale les dependances directes en retard de mise a jour pour les deux
 projets Composer, avec le seuil de cinq paquets utilise par la tache Castor
 `symfony:dependencies`. Le second controle s'execute meme si le premier depasse
-le seuil, a condition que l'installation ait reussi. Les echecs restent visibles
-dans les logs du job, mais ne font pas echouer le workflow. Ce controle ne
-remplace pas l'audit de securite.
+le seuil, a condition que l'installation ait reussi. Un echec du job fait
+echouer le workflow. Ce controle ne remplace pas l'audit de securite.
 
 ## Environnement
 
