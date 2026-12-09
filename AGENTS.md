@@ -30,18 +30,14 @@ Un agent est généralement lancé depuis la racine de `prevarisc-migration/`. N
 - Dans une session locale CLI, exécuter les validations applicatives depuis `prevarisc-infra/` avec les tâches Castor : `castor symfony:validate` pour la validation complète, ou la tâche ciblée appropriée.
 - Ne pas remplacer les tâches Castor par les commandes PHP/PHPUnit directement en cas d'environnement bloqué. Signaler le blocage ; une autorisation explicite est nécessaire pour un repli distant ou local direct.
 - Le skill `.agents/skills/validate-application/SKILL.md` détaille les tâches, leurs effets et le repli hors environnement infra.
-- Les tests applicatifs suivent `.github/instructions/testing.instructions.md`. Les parcours navigateur Cypress sont dans `cypress/` ; `tests/Functional/` contient les tests PHPUnit HTTP de niveau plus bas.
+- Les tests applicatifs suivent `.github/instructions/testing.instructions.md`.
 - Vérifier uniquement les documents de spécifications affectés pour les modifications fonctionnelles ; les tests unitaires, intégration ou fonctionnels suivent les conventions du dépôt.
 
 ## Spécifications fonctionnelles
 
 Toute fonctionnalité, correction ou modification de règle doit être guidée par `docs/specs/INDEX.md` et les modules concernés avant toute modification du code.
 
-- Lire les sections pertinentes, distinguer règle confirmée, spécification actuelle, comportement du code et hypothèses.
-- Si une ambiguïté change la règle métier, demander une clarification plutôt que de présenter une hypothèse comme une décision validée.
-- Mettre à jour les spécifications avant le code et les tests lorsqu'une règle observable change.
-- Suivre `.agents/skills/specifications-fonctionnelles/SKILL.md` pour le workflow détaillé et `.github/agents/functional-specialist.agent.md` pour l'analyse ou la rédaction fonctionnelle.
-- Une modification purement technique sans effet fonctionnel ne nécessite pas de mise à jour des spécifications.
+Suivre `.agents/skills/specifications-fonctionnelles/SKILL.md` pour distinguer règles confirmées et hypothèses, clarifier les ambiguïtés et mettre à jour les spécifications avant le code et les tests lorsqu'une règle observable change. Une modification purement technique sans effet fonctionnel ne nécessite pas de mise à jour des spécifications. Utiliser `.github/agents/functional-specialist.agent.md` pour l'analyse ou la rédaction fonctionnelle.
 
 ## Référence historique
 
