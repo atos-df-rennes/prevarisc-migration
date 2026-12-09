@@ -279,7 +279,7 @@ class DossierRapportOdtService
                         }
                     }
 
-                    $this->addChamp($segListeDocs, 'datedoc', $dateDc);
+                    $this->addChamp($segListeDocs, 'datedoc', $dateDc."\n");
                     $segListeDocs->merge();
                 }
 
