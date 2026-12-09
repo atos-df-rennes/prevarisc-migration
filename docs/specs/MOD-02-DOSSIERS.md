@@ -359,6 +359,8 @@ L'utilisateur peut générer un document officiel (rapport, compte-rendu de visi
 
 Pour la boucle `{listeDocs}`, un retour à la ligne suit la date de chaque document consulté standard, même si la date est absente. La boucle `{listeDocsAjout}` n'ajoute pas automatiquement ce retour à la ligne : sa présentation dépend du modèle.
 
+La balise `{localSommeil}` permet de faire apparaître un `h` après le type principal : le modèle peut utiliser `{typeLettreP}{localSommeil}`. Elle vaut `h` pour un ERP dont la dernière fiche indique des locaux à sommeil et dont le type principal renseigné ne figure pas dans la liste configurable des types nativement avec locaux à sommeil (J et O par défaut). Dans les autres cas, elle est vide. Cette règle est également utilisée dans les documents de commission (voir MOD-03).
+
 **Cas particulier des centres commerciaux :**
 Pour les visites et levées portant sur un centre commercial, les prescriptions de toutes les cellules concernées (programmées à la même date de commission) sont incluses dans le document.
 

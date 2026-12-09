@@ -266,7 +266,7 @@ carte utilise le service IGN en ligne.
 | Variable | Type | Défaut | Description |
 | --- | --- | --- | --- |
 | `PREVARISC_COMMISSION_COMMUNALE_TYPE` | Entier | `2` | Identifiant du type de commission communale. |
-| `PREVARISC_LOCAL_SOMMEIL_TYPES` | Chaîne, identifiants séparés par `;` | `7;11` | Types d'activité utilisés pour suggérer le classement en local à sommeil. |
+| `PREVARISC_LOCAL_SOMMEIL_TYPES` | Chaîne, identifiants séparés par `;` | `7;11` (J et O) | Types d'activité utilisés pour suggérer le classement en local à sommeil et exclus de la balise `{localSommeil}` des documents. Utilisé également par le tableau des périodicités. Vérifier la configuration existante avant toute modification : elle affecte ces trois usages. |
 | `PREVARISC_DESCRIPTIF_PERSONNALISE` | Booléen | `0` | Active le descriptif personnalisé de l'établissement au lieu du descriptif fixe. |
 | `PREVARISC_RISQUES_NATURELS_EXEMPLES` | Chaîne | `""` | Exemples affichés dans l'aide à la saisie des risques naturels du descriptif fixe. Vide : aucune aide affichée pour ce champ. |
 | `PREVARISC_RISQUES_TECHNOLOGIQUES_EXEMPLES` | Chaîne | `""` | Exemples affichés dans l'aide à la saisie des risques technologiques du descriptif fixe. Vide : aucune aide affichée pour ce champ. |

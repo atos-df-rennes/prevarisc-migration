@@ -22,6 +22,7 @@ use App\Service\Descriptif;
 use App\Service\Dossier\DossierVisiteConvocationService;
 use App\Service\DossierPrescriptionService;
 use App\Service\DossierRapportOdtService;
+use App\Service\Odt\LocalSommeilBalise;
 use App\Service\Odt\OdtWriter;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManager;
@@ -86,7 +87,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             $this->createStub(LoggerInterface::class),
             $this->createStub(CommuneRepository::class),
             $this->createStub(GroupementRepository::class),
-            false
+            false,
+            new LocalSommeilBalise('7;11')
         );
         $sauvegardes = 0;
         $odf = new class(function (string $fichier) use ($resultat, $chemin, &$transactionActive, &$sauvegardes): void {
@@ -174,11 +176,14 @@ final class DossierRapportOdtServiceTest extends TestCase
         }
 
         $valeurFusion = null;
+        $valeurLocalSommeil = null;
         $writer = $this->createMock(OdtWriter::class);
         $writer->expects($this->atLeastOnce())->method('setVariable')->willReturnCallback(
-            static function (Odf $odf, string $nom, ?string $valeur) use (&$valeurFusion): void {
+            static function (Odf $odf, string $nom, ?string $valeur) use (&$valeurFusion, &$valeurLocalSommeil): void {
                 if ('numDocUrba' === $nom) {
                     $valeurFusion = $valeur;
+                } elseif ('localSommeil' === $nom) {
+                    $valeurLocalSommeil = $valeur;
                 }
             }
         );
@@ -199,7 +204,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             $this->createStub(LoggerInterface::class),
             $this->createStub(CommuneRepository::class),
             $this->createStub(GroupementRepository::class),
-            false
+            false,
+            new LocalSommeilBalise('7;11')
         );
 
         new \ReflectionMethod($service, 'fillChampsEtablissement')->invoke(
@@ -215,7 +221,7 @@ final class DossierRapportOdtServiceTest extends TestCase
             },
             $dossier,
             [],
-            [],
+            ['ID_GENRE' => '2', 'ID_TYPE' => '17', 'LOCALSOMMEIL_ETABLISSEMENTINFORMATIONS' => '1'],
             [],
             ['INCOMPLET_DOSSIER' => '0'],
             1,
@@ -224,6 +230,7 @@ final class DossierRapportOdtServiceTest extends TestCase
         );
 
         $this->assertSame($attendu, $valeurFusion);
+        $this->assertSame('h', $valeurLocalSommeil);
     }
 
     /**
@@ -293,7 +300,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             $this->createStub(LoggerInterface::class),
             $communeRepository,
             $groupementRepository,
-            false
+            false,
+            new LocalSommeilBalise('7;11')
         );
         $dossier = new Dossier()
             ->setServiceInstructeur($libelle)
