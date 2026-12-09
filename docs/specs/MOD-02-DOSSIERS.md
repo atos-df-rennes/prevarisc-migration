@@ -357,6 +357,8 @@ L'utilisateur peut générer un document officiel (rapport, compte-rendu de visi
 5. Le document généré est automatiquement sauvegardé comme pièce jointe du dossier au format ODT.
 6. Un lien de téléchargement est affiché.
 
+Pour la boucle `{listeDocs}`, un retour à la ligne suit la date de chaque document consulté standard, même si la date est absente. La boucle `{listeDocsAjout}` n'ajoute pas automatiquement ce retour à la ligne : sa présentation dépend du modèle.
+
 **Cas particulier des centres commerciaux :**
 Pour les visites et levées portant sur un centre commercial, les prescriptions de toutes les cellules concernées (programmées à la même date de commission) sont incluses dans le document.
 
