@@ -24,6 +24,7 @@ use App\Repository\GroupementRepository;
 use App\Repository\ListeDocumentConsulteRepository;
 use App\Service\DataStore\DataStore;
 use App\Service\Dossier\DossierVisiteConvocationService;
+use App\Service\Odt\LocalSommeilBalise;
 use App\Service\Odt\OdtWriter;
 use App\Service\Rapport\PrescriptionArrayHelper;
 use App\Utils\DateFormatterFr;
@@ -64,7 +65,8 @@ class DossierRapportOdtService
         private readonly CommuneRepository $communeRepository,
         private readonly GroupementRepository $groupementRepository,
         #[Autowire(param: 'app.relance_periodicite_commission')]
-        private readonly bool $relancePeriodiciteCommission
+        private readonly bool $relancePeriodiciteCommission,
+        private readonly LocalSommeilBalise $localSommeilBalise
     ) {
     }
 
@@ -594,6 +596,7 @@ class DossierRapportOdtService
         $this->addChamp($odf, 'genreEtab', $rawEtabInfos['LIBELLE_GENRE'] ?? '');
         $this->addChamp($odf, 'etablissementLibelle', $rawEtabInfos['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '');
         $this->addChamp($odf, 'typeLettreP', $rawEtabInfos['LIBELLE_TYPE'] ?? '');
+        $this->addChamp($odf, 'localSommeil', $this->localSommeilBalise->resoudre($rawEtabInfos));
         $this->addChamp($odf, 'activiteP', $rawEtabInfos['LIBELLE_ACTIVITE'] ?? '');
         $this->addChamp($odf, 'numWinPrev', $rawEtab['NUMEROID_ETABLISSEMENT'] ?? '');
 

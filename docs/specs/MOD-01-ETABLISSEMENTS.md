@@ -441,7 +441,7 @@ L'accès est conditionné par une permission spécifique.
 | Périodicité (IGH) | Déterminée par la classe dans le référentiel GN4 |
 | Commission (ERP) | Commission du père si l'établissement a un père ; sinon, commission compétente déterminée par la commune + catégorie + type + locaux à sommeil |
 | Commission (IGH) | Commission du père si disponible ; sinon, commission IGH par commune + classe |
-| Locaux à sommeil | Oui par défaut si le type principal est un type concerné (par défaut : types O et U, configurable par le SDIS) |
+| Locaux à sommeil | Oui par défaut si le type principal est un type concerné (par défaut : types J et O, configurable par le SDIS) |
 | Préventionnistes | Site : préventionnistes de la commune ; cellule : préventionnistes du père ; autres genres : préventionnistes du père en priorité, sinon ceux de la commune. Pour le père, seuls les préventionnistes actifs de la dernière fiche sont proposés, sans doublon, triés par nom puis prénom. Pour la commune, les préventionnistes de tous les groupements couvrant la commune sont proposés, sans doublon, triés par type de groupement, libellé du groupement puis nom (sans filtre sur les comptes actifs). |
 
 ---
