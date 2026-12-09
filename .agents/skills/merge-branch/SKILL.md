@@ -9,9 +9,8 @@ Use this guide after a merge has already been started and conflicts need resolut
 
 ## Safety and context
 
-- Confirm the current branch and merge state before editing. Never switch or check out a branch without explicit user permission.
+- Confirm the current branch and merge state before editing. Follow the branch policy in `AGENTS.md`.
 - Work only in this repository. Keep the frozen Zend reference read-only.
-- Commits are made for completed work. If the user requests or the task requires a commit, follow `AGENTS.md`: Conventional Commits in French, without a `Co-authored-by` trailer.
 - Preserve the target branch's modern PHP/Symfony style while applying the source branch's functional fixes.
 
 ## Identify all files in the merge
