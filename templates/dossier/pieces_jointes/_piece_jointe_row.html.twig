@@ -80,7 +80,7 @@
                 <span class="glyphicon glyphicon-pencil"></span>
             </a>
         {% endif %}
-        {% if is_granted('modification_odj') and is_granted(constant('App\\Security\\Voter\\DossierPieceJointeVoter::SUPPRESSION'), dpj) %}
+        {% if is_granted(constant('App\\Security\\Voter\\DossierPieceJointeVoter::SUPPRESSION'), dpj) %}
             <button type="button" class="btn btn-default btn-xs btn-delete-pj"
                     data-pj-id="{{ pj.id }}"
                     data-url="{{ path('dossier_pieces_jointes_delete', {id: dossier.id, idpj: pj.id}) }}"

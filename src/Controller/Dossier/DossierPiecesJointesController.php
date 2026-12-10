@@ -294,7 +294,8 @@ final class DossierPiecesJointesController extends AbstractController implements
      * Modification d'une pièce jointe de dossier (nom et description).
      */
     #[Route(path: '/dossier/{id}/pieces-jointes/{idpj}/modifier', name: 'dossier_pieces_jointes_edit', methods: ['GET', 'POST'], requirements: ['idpj' => '\d+'])]
-    #[IsGranted('edit_doss', subject: 'dossier')]
+    #[IsGranted('view_doss', subject: 'dossier')]
+    #[IsGranted('modification_odj')]
     public function edit(Dossier $dossier, #[MapEntity(id: 'idpj')] PieceJointe $pj, Request $request): Response
     {
         $dpj = $this->dossierPieceJointeRepository->findOneBy([
