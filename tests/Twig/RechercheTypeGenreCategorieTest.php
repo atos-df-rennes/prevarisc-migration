@@ -67,6 +67,7 @@ final class RechercheTypeGenreCategorieTest extends TestCase
                     'categorie' => ['id' => 5, 'libelle' => '5e catégorie'],
                 ],
                 'filsActifs' => [[]],
+                'categorieEffective' => ['id' => 5, 'libelle' => '5e catégorie'],
                 'adresses' => [],
                 'dossierDonnantAvis' => null,
             ],
@@ -82,5 +83,36 @@ final class RechercheTypeGenreCategorieTest extends TestCase
     {
         yield 'pictogramme disponible' => [true];
         yield 'pictogramme absent' => [false];
+    }
+
+    #[DataProvider('categorieStockeeProvider')]
+    public function testCategorieEffectiveEtablissementLie(?array $categorieStockee): void
+    {
+        $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 2).'/templates'));
+        $twig->addFunction(new TwigFunction('path', static fn (string $route, array $parameters): string => '/etablissement/'.$parameters['id']));
+
+        $html = $twig->render('etablissement/_informations/_etablissement_lies.html.twig', [
+            'etablissement' => [
+                'id' => 42,
+                'latestInformations' => [
+                    'libelle' => 'Cellule',
+                    'genre' => ['id' => 3, 'libelle' => 'Cellule'],
+                    'statut' => ['id' => 2],
+                    'categorie' => $categorieStockee,
+                ],
+                'categorieEffective' => ['id' => 5, 'libelle' => '5e catégorie'],
+                'filsActifs' => [],
+                'parent' => null,
+                'dossierDonnantAvis' => null,
+            ],
+        ]);
+
+        $this->assertMatchesRegularExpression('/class="categorie-etablissement"[^>]*>5</', $html);
+    }
+
+    public static function categorieStockeeProvider(): iterable
+    {
+        yield 'catégorie différente' => [['id' => 1, 'libelle' => '1re catégorie']];
+        yield 'catégorie absente' => [null];
     }
 }

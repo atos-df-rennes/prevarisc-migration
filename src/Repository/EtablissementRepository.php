@@ -8,6 +8,7 @@ use App\Entity\Etablissement;
 use App\Entity\Fonction;
 use App\Entity\UtilisateurInformations;
 use App\Interfaces\HasContacts;
+use App\Service\Etablissement\CategorieEffectiveSql;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\Persistence\ManagerRegistry;
@@ -331,6 +332,7 @@ SQL;
                     AND etablissementdossier.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
                     AND dossier.DATESUPPRESSION_DOSSIER IS NULL) AS PRESENCE_ECHEANCIER_TRAVAUX,
                 etablissementinformations.*,
+                categorie.ID_CATEGORIE AS ID_CATEGORIE,
                 dossier.DATEVISITE_DOSSIER, dossier.DATECOMM_DOSSIER, dossier.DATEINSERT_DOSSIER, dossier.DIFFEREAVIS_DOSSIER,
                 avis.ID_AVIS, avis.LIBELLE_AVIS,
                 type.LIBELLE_TYPE,
@@ -358,7 +360,7 @@ SQL;
             LEFT JOIN dossier ON e.ID_DOSSIER_DONNANT_AVIS = dossier.ID_DOSSIER
             LEFT JOIN avis ON dossier.AVIS_DOSSIER_COMMISSION = avis.ID_AVIS
             LEFT JOIN type ON etablissementinformations.ID_TYPE = type.ID_TYPE
-            '.(!$getCount ? 'LEFT JOIN categorie ON categorie.ID_CATEGORIE = etablissementinformations.ID_CATEGORIE' : '').'
+            '.(!$getCount ? 'LEFT JOIN categorie ON categorie.ID_CATEGORIE = '.CategorieEffectiveSql::expression('etablissementinformations') : '').'
             JOIN genre ON etablissementinformations.ID_GENRE = genre.ID_GENRE
             LEFT JOIN etablissementlie ON e.ID_ETABLISSEMENT = etablissementlie.ID_FILS_ETABLISSEMENT
             LEFT JOIN etablissementinformationspreventionniste

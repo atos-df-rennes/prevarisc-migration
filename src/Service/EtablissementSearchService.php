@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Service\Etablissement\CategorieEffectiveSql;
 use App\Service\Search\SearchQueryHelper;
 use Doctrine\DBAL\Connection;
 use Symfony\Contracts\Cache\ItemInterface;
@@ -87,6 +88,7 @@ class EtablissementSearchService
                 AND doss2.DATESUPPRESSION_DOSSIER IS NULL
             ) AS PRESENCE_ECHEANCIER_TRAVAUX,
             etablissementinformations.*,
+            categorie.ID_CATEGORIE AS ID_CATEGORIE,
             dossier.DATEVISITE_DOSSIER, dossier.DATECOMM_DOSSIER, dossier.DATEINSERT_DOSSIER, dossier.DIFFEREAVIS_DOSSIER,
             avis.ID_AVIS, avis.LIBELLE_AVIS,
             type.LIBELLE_TYPE,
@@ -139,7 +141,7 @@ class EtablissementSearchService
 
             // Requête de données : inclut toujours adressesite/adressecell pour l'affichage
             $sqlFrom = $sqlFromBase.$sqlFromAdresseSiteCell.'
-            LEFT JOIN categorie ON categorie.ID_CATEGORIE = etablissementinformations.ID_CATEGORIE';
+            LEFT JOIN categorie ON categorie.ID_CATEGORIE = '.CategorieEffectiveSql::expression('etablissementinformations');
 
             $whereConditions = ['e.DATESUPPRESSION_ETABLISSEMENT IS NULL'];
             $hasAdditionalConditions = false;
@@ -172,7 +174,7 @@ class EtablissementSearchService
 
             // Critères : catégorie
             if (null !== $categories) {
-                $whereConditions[] = $this->queryHelper->buildCriteria('etablissementinformations.ID_CATEGORIE', $categories);
+                $whereConditions[] = $this->queryHelper->buildCriteria('('.CategorieEffectiveSql::expression('etablissementinformations').')', $categories);
                 $hasAdditionalConditions = true;
             }
 
@@ -419,6 +421,7 @@ class EtablissementSearchService
             ) AS DATE_PREMIER_AVIS_DEFAVORABLE_CONSECUTIF,
             GROUP_CONCAT(groupement.LIBELLE_GROUPEMENT) AS GROUPEMENTS,
             etablissementinformations.*,
+            categorie.ID_CATEGORIE AS ID_CATEGORIE,
             dossier.DATEVISITE_DOSSIER, dossier.DATECOMM_DOSSIER, dossier.DATEINSERT_DOSSIER, dossier.DIFFEREAVIS_DOSSIER, dossier.FACTDANGE_DOSSIER,
             avis.ID_AVIS, avis.LIBELLE_AVIS,
             categorie.LIBELLE_CATEGORIE,
@@ -447,7 +450,7 @@ class EtablissementSearchService
                 )
             LEFT JOIN dossier ON e.ID_DOSSIER_DONNANT_AVIS = dossier.ID_DOSSIER
             LEFT JOIN avis ON dossier.AVIS_DOSSIER_COMMISSION = avis.ID_AVIS
-            LEFT JOIN categorie ON etablissementinformations.ID_CATEGORIE = categorie.ID_CATEGORIE
+            LEFT JOIN categorie ON categorie.ID_CATEGORIE = '.CategorieEffectiveSql::expression('etablissementinformations').'
             LEFT JOIN type ON etablissementinformations.ID_TYPE = type.ID_TYPE
             LEFT JOIN typeactivite ON etablissementinformations.ID_TYPEACTIVITE = typeactivite.ID_TYPEACTIVITE
             LEFT JOIN commission ON etablissementinformations.ID_COMMISSION = commission.ID_COMMISSION
