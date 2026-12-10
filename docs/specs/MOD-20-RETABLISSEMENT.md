@@ -23,12 +23,14 @@ Le module ne gère pas la suppression elle-même. Il intervient uniquement en av
 | **Administrateur habilité « suppression d'établissements »** | Peut consulter et rétablir les établissements supprimés. |
 | **Utilisateur sans habilitation** | Ne peut pas accéder au module. Un message d'interdiction lui est affiché. |
 
-L'accès au module est contrôlé par deux droits distincts :
+L'accès au module nécessite le droit **Administration** (`admin`), complété par au moins l'un des deux droits distincts suivants :
 
 - Le droit de supprimer (et donc rétablir) des **dossiers**.
 - Le droit de supprimer (et donc rétablir) des **établissements**.
 
 Un utilisateur peut disposer de l'un, de l'autre, ou des deux droits.
+
+Chaque liste et chaque action de rétablissement nécessitent le droit de suppression correspondant, en plus du droit Administration.
 
 ---
 
@@ -103,6 +105,8 @@ Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
 
 **Déclencheur :** L'utilisateur clique sur le bouton « Rétablir le dossier » depuis l'écran de gestion des éléments supprimés ou depuis la fiche du dossier.
 
+Sur la fiche d'un dossier supprimé et déverrouillé, le lien et sa confirmation de rétablissement ne sont proposés qu'aux utilisateurs possédant à la fois `admin` et `delete_dossier`. Cette exigence ne change pas les conditions de suppression d'un dossier actif : le droit Administration n'est pas requis pour cette suppression.
+
 Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
 
 **Traitement :**
@@ -119,8 +123,8 @@ Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
 
 | Référence | Règle |
 |-----------|-------|
-| **RG-RET-001** | L'accès au module de rétablissement nécessite au minimum l'un des deux droits suivants : droit de suppression des dossiers ou droit de suppression des établissements. |
-| **RG-RET-002** | Un utilisateur ne possédant aucun de ces deux droits se voit afficher un message d'interdiction d'accès. Aucun onglet ne lui est présenté. |
+| **RG-RET-001** | L'accès au module de rétablissement nécessite le droit Administration (`admin`) et au moins l'un des deux droits suivants : suppression des dossiers ou suppression des établissements. Chaque rétablissement nécessite le droit de suppression correspondant. |
+| **RG-RET-002** | Un utilisateur ne possédant pas le droit Administration, ou ne possédant aucun des deux droits de suppression, se voit refuser l'accès au module. Aucun onglet ne lui est présenté. |
 | **RG-RET-003** | Un utilisateur possédant uniquement le droit de suppression des dossiers ne voit que l'onglet « Dossiers ». |
 | **RG-RET-004** | Un utilisateur possédant uniquement le droit de suppression des établissements ne voit que l'onglet « Établissements ». |
 | **RG-RET-005** | Un utilisateur possédant les deux droits voit les deux onglets. |

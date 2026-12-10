@@ -6,9 +6,12 @@ namespace App\Tests\Security;
 
 use App\Controller\Dossier\DossierPiecesJointesController;
 use App\Entity\Dossier;
+use App\Entity\DossierPieceJointe;
 use App\Entity\PieceJointe;
+use App\Entity\PieceJointeStatut;
 use App\Repository\DossierPieceJointeRepository;
 use App\Repository\PieceJointeStatutRepository;
+use App\Security\Voter\DossierPieceJointeVoter;
 use App\Service\DataStore\DataStore;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,15 +28,20 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\EventListener\IsGrantedAttributeListener;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
+use Twig\Loader\FilesystemLoader;
+use Twig\TwigFunction;
 
 final class DossierPiecesJointesAccessTest extends TestCase
 {
     #[DataProvider('accessScenarios')]
-    public function testActionsRequireBothPrivileges(string $action, bool $canView, bool $canModifyAgenda): void
+    public function testActionsRespectPrivileges(string $action, bool $canView, bool $canModifyAgenda): void
     {
         $dossier = new Dossier();
+        $requiresAgenda = 'index' !== $action;
         $checker = $this->createMock(AuthorizationCheckerInterface::class);
-        $checker->expects($this->exactly($canView ? 2 : 1))->method('isGranted')->willReturnCallback(
+        $checker->expects($this->exactly($canView && $requiresAgenda ? 2 : 1))->method('isGranted')->willReturnCallback(
             static fn (mixed $attribute, mixed $subject): bool => match ($attribute) {
                 'view_doss' => $canView && $subject === $dossier,
                 'modification_odj' => $canModifyAgenda && null === $subject,
@@ -49,7 +57,7 @@ final class DossierPiecesJointesAccessTest extends TestCase
             HttpKernelInterface::MAIN_REQUEST,
         );
 
-        if (!$canView || !$canModifyAgenda) {
+        if (!$canView || ($requiresAgenda && !$canModifyAgenda)) {
             $this->expectException(AccessDeniedException::class);
         }
 
@@ -64,6 +72,56 @@ final class DossierPiecesJointesAccessTest extends TestCase
             yield "$action : ordre du jour seul" => [$action, false, true];
             yield "$action : aucun droit" => [$action, false, false];
         }
+    }
+
+    #[DataProvider('displayScenarios')]
+    public function testListOnlyDisplaysAuthorizedActions(bool $canModifyAgenda, bool $canEdit, bool $locked): void
+    {
+        $dossier = new Dossier()->setVerrou($locked);
+        $pj = new PieceJointe()
+            ->setNom('Compte rendu')
+            ->setExtension('.pdf')
+            ->setStatut(new PieceJointeStatut()->setNomStatut('on_error'));
+        $twig = new Environment(new ChainLoader([
+            new ArrayLoader(['layouts/dossier.html.twig' => '{% block body %}{% endblock %}']),
+            new FilesystemLoader(dirname(__DIR__, 2).'/templates'),
+        ]), ['strict_variables' => true]);
+        $twig->addFunction(new TwigFunction('path', static fn (string $route): string => '/'.$route));
+        $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => '/'.$path));
+        $twig->addFunction(new TwigFunction('csrf_token', static fn (): string => 'token'));
+        $twig->addFunction(new TwigFunction('is_granted', static fn (string $attribute, mixed $subject = null): bool => match ($attribute) {
+            'modification_odj' => $canModifyAgenda,
+            'edit_doss' => $canEdit && $subject === $dossier,
+            // Le voter des pièces jointes délègue au droit de modification du dossier, refusé si verrouillé.
+            DossierPieceJointeVoter::MODIFICATION, DossierPieceJointeVoter::SUPPRESSION => $canEdit && !$locked,
+            default => false,
+        }));
+
+        $html = $twig->render('dossier/pieces_jointes/index.html.twig', [
+            'dossier' => $dossier,
+            'listePj' => [['dpj' => new DossierPieceJointe()->setPieceJointe($pj), 'isNew' => false]],
+            'isPlatau' => true,
+            'verrou' => $locked,
+            'displayDownloadButton' => true,
+        ]);
+
+        $this->assertStringContainsString('Compte rendu.pdf', $html);
+        $this->assertStringContainsString('href="/dossier_pieces_jointes_get"', $html);
+        $this->assertStringContainsString('href="/dossier_pieces_jointes_zip"', $html);
+        $this->assertSame($canModifyAgenda && !$locked, str_contains($html, 'id="btn-add-pj"'));
+        $this->assertSame($canModifyAgenda && !$locked, str_contains($html, 'id="btn-toggle-dropzone"'));
+        $this->assertSame($canModifyAgenda && $canEdit && !$locked, str_contains($html, 'btn-delete-pj'));
+        $this->assertSame($canEdit && !$locked, str_contains($html, 'btn-retry-platau'));
+    }
+
+    public static function displayScenarios(): iterable
+    {
+        yield 'lecture seule' => [false, false, false];
+        yield 'gestion sans édition du dossier' => [true, false, false];
+        yield 'édition sans gestion des pièces jointes' => [false, true, false];
+        yield 'tous les droits' => [true, true, false];
+        yield 'lecture seule sur dossier verrouillé' => [false, false, true];
+        yield 'tous les droits sur dossier verrouillé' => [true, true, true];
     }
 
     #[DataProvider('lockedActions')]

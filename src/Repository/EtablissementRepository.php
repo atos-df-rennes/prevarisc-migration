@@ -11,6 +11,7 @@ use App\Interfaces\HasContacts;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * @extends ServiceEntityRepository<Etablissement>
@@ -22,8 +23,11 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class EtablissementRepository extends ServiceEntityRepository implements HasContacts
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        #[Autowire(param: 'app.relance_periodicite_commission')]
+        private readonly bool $relancePeriodiciteCommission
+    ) {
         parent::__construct($registry, Etablissement::class);
     }
 
@@ -435,12 +439,7 @@ SQL;
     {
         $conn = $this->getEntityManager()->getConnection();
 
-        $useDateCommissionForPeriodicity = filter_var(
-            (string) getenv('PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE'),
-            FILTER_VALIDATE_BOOLEAN
-        );
-
-        if ($useDateCommissionForPeriodicity) {
+        if ($this->relancePeriodiciteCommission) {
             $periodicityCondition = 'DATE_ADD(
                 GREATEST(COALESCE(dossiers.DATECOMM_DOSSIER, dossiers.DATEVISITE_DOSSIER), dossiers.DATEVISITE_DOSSIER),
                 INTERVAL etablissementinformations.PERIODICITE_ETABLISSEMENTINFORMATIONS MONTH
@@ -580,12 +579,7 @@ SQL;
     {
         $conn = $this->getEntityManager()->getConnection();
 
-        $useDateCommissionForPeriodicity = filter_var(
-            (string) getenv('PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE'),
-            FILTER_VALIDATE_BOOLEAN
-        );
-
-        if ($useDateCommissionForPeriodicity) {
+        if ($this->relancePeriodiciteCommission) {
             // GREATEST(COALESCE()) remplace IF(DATECOMM >= DATEVISITE) — sémantique identique,
             // syntaxe plus simple et évaluée une seule fois par le moteur SQL.
             $periodicityCondition = 'DATE_ADD(

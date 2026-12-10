@@ -3,17 +3,18 @@
 namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
+use App\Entity\Etablissement;
+use App\Entity\Utilisateur;
 use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
-use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
+use App\Service\Voter\VoterUtils;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 final class EtablissementManifestationTemporaireVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly LoggerInterface $logger)
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly LoggerInterface $logger, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -34,24 +35,35 @@ final class EtablissementManifestationTemporaireVoter extends EtablissementVoter
             return false;
         }
 
-        try {
-            $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementManifestationTemporaire();
-        } catch (NoResultException) {
+        /** @var Etablissement $subject */
+        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementManifestationTemporaire();
+        if ([] === $resources) {
             $this->logger->warning("Aucune règle trouvée pour les manifestations temporaires. Il est recommandé d'en ajouter une.");
-
-            return false;
-        } catch (NonUniqueResultException) {
-            $this->logger->warning('Plusieurs règles trouvées pour les manifestations temporaires. Il est recommandé de supprimer les doublons.');
 
             return false;
         }
 
-        /** @var \Doctrine\Common\Collections\Collection<int, \App\Entity\Privileges> $userPrivileges */
+        /** @var Utilisateur $user */
+        $user = $token->getUser();
         /** @phpstan-ignore-next-line */
-        $userPrivileges = $token->getUser()->getGroupe()->getPrivileges();
+        $userPrivileges = $user->getGroupe()->getPrivileges();
 
-        $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resources]);
+        foreach ($resources as $resource) {
+            $parts = explode('_', $resource->getName() ?? '');
+            if (4 !== count($parts)) {
+                continue;
+            }
 
-        return $privilege && $userPrivileges->contains($privilege);
+            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
+            if (
+                $privilege
+                && $userPrivileges->contains($privilege)
+                && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, (int) $parts[2], (int) $parts[3])
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

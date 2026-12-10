@@ -73,7 +73,7 @@ La catégorie est fixée à une valeur neutre (zéro) et le critère locaux à s
 - **Lignes** : les catégories d'ERP (1re à 5e catégorie).
 - **Cellules** : la valeur de périodicité en mois, dans un champ de saisie.
 
-**Cas particulier — types obligatoirement avec locaux à sommeil** : certains types d'activité sont considérés comme ayant **obligatoirement** des locaux à sommeil (par défaut les types O et R, configurable par l'administrateur système). Pour ces types, la colonne « sans locaux à sommeil » est masquée (champ invisible non modifiable).
+**Cas particulier — types obligatoirement avec locaux à sommeil** : certains types d'activité sont considérés comme ayant **obligatoirement** des locaux à sommeil (par défaut les types J et O, configurable par l'administrateur système). Pour ces types, la colonne « sans locaux à sommeil » est masquée (champ invisible non modifiable).
 
 #### Tableau IGH
 
@@ -181,7 +181,7 @@ Le système identifie les ERP ouverts dont la prochaine visite périodique est *
 | **RG-PER-003** | Une valeur de périodicité à **0** signifie qu'aucune visite périodique n'est requise pour cette combinaison. |
 | **RG-PER-004** | Pour un **ERP**, la périodicité par défaut est déterminée par le croisement de sa catégorie, de son type d'activité et de la présence de locaux à sommeil. |
 | **RG-PER-005** | Pour un **IGH**, la périodicité par défaut est déterminée par sa classe. La catégorie est fixée à zéro et les locaux à sommeil ne s'appliquent pas. |
-| **RG-PER-006** | Certains types d'activité sont considérés comme **obligatoirement avec locaux à sommeil** (par défaut : O et R). Cette liste est configurable. Pour ces types, seule la périodicité « avec locaux à sommeil » est applicable. |
+| **RG-PER-006** | Certains types d'activité sont considérés comme **obligatoirement avec locaux à sommeil** (par défaut : J et O). Cette liste est configurable. Pour ces types, seule la périodicité « avec locaux à sommeil » est applicable. |
 | **RG-PER-007** | La périodicité d'un **site** est la périodicité la plus courte parmi ses établissements ERP enfants ouverts ayant une périodicité non nulle et non vide. |
 | **RG-PER-008** | La périodicité d'une **cellule** est héritée de son établissement parent. |
 | **RG-PER-009** | L'utilisateur peut **modifier manuellement** la périodicité d'un établissement individuel. Si cette valeur diffère de la matrice de référence, un indicateur visuel le signale. |
@@ -202,7 +202,7 @@ Le système identifie les ERP ouverts dont la prochaine visite périodique est *
 
 ### 7.1 Types d'activité obligatoirement avec locaux à sommeil
 
-Par défaut, les types O (hôtels) et R (établissements d'enseignement avec internat) sont considérés comme ayant obligatoirement des locaux à sommeil. Dans la matrice, la colonne « sans locaux à sommeil » est masquée pour ces types. Cette liste est configurable par l'administrateur système.
+Par défaut, les types J (structures d'accueil pour personnes âgées ou handicapées) et O (hôtels) sont considérés comme ayant obligatoirement des locaux à sommeil. Dans la matrice, la colonne « sans locaux à sommeil » est masquée pour ces types. Cette liste est configurable par l'administrateur système.
 
 ### 7.2 Établissement sans fiche d'informations récente
 

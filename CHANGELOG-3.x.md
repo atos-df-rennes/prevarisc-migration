@@ -4,6 +4,74 @@
 
 <!-- END HEADER -->
 
+## [3.0.3](https://github.com/atos-df-rennes/prevarisc-migration/compare/v3.0.2...v3.0.3) (10-12-2026)
+
+### <img src="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/bug.svg" width="20" height="20"> Corrections
+
+
+##### Alertes
+
+* Réserver le paramétrage au droit admin (#510) ([477840](https://github.com/atos-df-rennes/prevarisc-migration/commit/477840440defbe8e265c8c3558e1004475533d27))
+
+##### Authentification
+
+* éviter la réouverture tardive de la session (#518) ([a07263](https://github.com/atos-df-rennes/prevarisc-migration/commit/a07263ae435afeac0edf6976e555b83d2c238361))
+
+##### Calendrier
+
+* Unifier la lecture de la clé de sécurité (#497) ([898606](https://github.com/atos-df-rennes/prevarisc-migration/commit/898606cafc5745781dd3b739856164f741ae8c87))
+
+##### Dossier
+
+* Corrige le libellé du cahier des charges fonctionnel du SSI (#528) ([1ac02c](https://github.com/atos-df-rennes/prevarisc-migration/commit/1ac02c3ac1469907e304a35cae959810f80b3828))
+* Rétablir les sauts de ligne des documents consultés (#527) ([2bb474](https://github.com/atos-df-rennes/prevarisc-migration/commit/2bb474b688e1771b8bb1eb9380eda6d94b7918bf))
+* Aligner l'affichage des boutons d'action sur les droits (#508) ([4e1298](https://github.com/atos-df-rennes/prevarisc-migration/commit/4e12987123c883e1de9c90f5138e45b767d657ca))
+* Aligner l'affichage du rétablissement sur les droits (#507) ([2535d6](https://github.com/atos-df-rennes/prevarisc-migration/commit/2535d69fee6d4310a866648d5dd77f71881b25a6))
+* Autoriser la lecture de l'onglet pièces jointes (#505) ([3b0c3e](https://github.com/atos-df-rennes/prevarisc-migration/commit/3b0c3e893e37914b0407f4365abfe1c0003c2f7c))
+
+##### Droits
+
+* Afficher les filtres territoriaux des ressources spécialisées pour tous les genres (hors cellule) (#506) ([9c8e43](https://github.com/atos-df-rennes/prevarisc-migration/commit/9c8e4303b9aa3a27d42e5fecbe003200c4936fad))
+
+##### Etablissement
+
+* Aligner l'affichage des boutons d'actions sur les droits (#509) ([c40df6](https://github.com/atos-df-rennes/prevarisc-migration/commit/c40df68d52da7888013e1137db08829f07dca39c))
+* Purger le cache de recherche après enregistrement (#496) ([fa42ed](https://github.com/atos-df-rennes/prevarisc-migration/commit/fa42ed4073b0e47363a716e31030da1fa59e419f))
+
+##### Pieces-jointes
+
+* Supprimer les fichiers après la suppression en base (#501) ([5147ec](https://github.com/atos-df-rennes/prevarisc-migration/commit/5147ecd27891c6f2206b2d1eb4e4ac1480b96a3e))
+
+##### Rapport
+
+* Annuler la pièce jointe si le rapport ne peut être enregistré ([050727](https://github.com/atos-df-rennes/prevarisc-migration/commit/0507278aa1a7cac547cde3160e42587fb8b5173d))
+
+##### Rapports
+
+* Ajoute la balise localSommeil (#529) ([47bd5b](https://github.com/atos-df-rennes/prevarisc-migration/commit/47bd5b1f8d8e20ed10ccdaba8cdc4dbaea6e41cb))
+
+##### Recherche
+
+* Renseigner l'identifiant Plat'AU dans l'export (#520) ([324328](https://github.com/atos-df-rennes/prevarisc-migration/commit/3243287ee860d7204abaf38e495d6f617a10eff8))
+
+##### Ressources-specialisees
+
+* Faciliter la sélection des types d'activité (#524) ([d03203](https://github.com/atos-df-rennes/prevarisc-migration/commit/d032035f395ddf806a5504d854a567b8eef7a519))
+
+### <img src="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/lock.svg" width="20" height="20"> Sécurité
+
+
+##### Admin
+
+* Protéger les suppressions et rétablissements contre les attaques CSRF (#500) ([6ca3f1](https://github.com/atos-df-rennes/prevarisc-migration/commit/6ca3f1666f1e6074d49bfb37f8962024439e442a))
+
+##### Pieces-jointes
+
+* Contrôler les accès aux téléchargements et dossiers liés (#499) ([b1b284](https://github.com/atos-df-rennes/prevarisc-migration/commit/b1b284abf78e9baa3e209b101dde3032667c82f3))
+
+
+---
+
 ## [3.0.2](https://github.com/atos-df-rennes/prevarisc-migration/compare/v3.0.1...v3.0.2) (26-11-2026)
 
 ### <img src="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/bug.svg" width="20" height="20"> Corrections

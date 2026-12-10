@@ -15,19 +15,14 @@ final class PlatauGatewayConfigTest extends TestCase
 {
     private string $directory;
 
-    private string|false $previousPlatauPath;
-
     protected function setUp(): void
     {
-        $this->previousPlatauPath = getenv('PREVARISC_PLATAU_PATH');
         $this->directory = sys_get_temp_dir().'/prevarisc-platau-config-'.uniqid('', true);
         mkdir($this->directory.'/src/Service', 0777, true);
-        putenv('PREVARISC_PLATAU_PATH='.$this->directory);
     }
 
     protected function tearDown(): void
     {
-        putenv(false === $this->previousPlatauPath ? 'PREVARISC_PLATAU_PATH' : 'PREVARISC_PLATAU_PATH='.$this->previousPlatauPath);
         foreach ([$this->directory.'/config.json', $this->directory.'/src/Service/PlatauAbstract.php'] as $file) {
             if (file_exists($file)) {
                 unlink($file);
@@ -39,14 +34,36 @@ final class PlatauGatewayConfigTest extends TestCase
         rmdir($this->directory);
     }
 
-    private function buildConfig(?LoggerInterface $logger = null): PlatauGatewayConfig
+    private function buildConfig(?LoggerInterface $logger = null, ?string $platauPath = null): PlatauGatewayConfig
     {
         return new PlatauGatewayConfig(
             'config.json',
             $this->directory,
             $logger ?? new NullLogger(),
-            new ProxyConfigurationService(false, 'HTTP', 0, '', '', '')
+            new ProxyConfigurationService(false, 'HTTP', 0, '', '', ''),
+            $platauPath ?? $this->directory
         );
+    }
+
+    #[DataProvider('platauPathProvider')]
+    public function testUsesInjectedPlatauPath(string $platauPath, string $expectedDirectory): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with("Le fichier de configuration Plat'AU est introuvable : {path}", ['path' => $expectedDirectory.DIRECTORY_SEPARATOR.'config.json']);
+
+        $this->buildConfig($logger, $platauPath)->getPisteClientId();
+    }
+
+    public static function platauPathProvider(): \Iterator
+    {
+        $defaultDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'prevarisc-passerelle-platau';
+        $customDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'prevarisc-test-passerelle-inexistante';
+
+        yield 'configured' => [$customDirectory, $customDirectory];
+        yield 'empty' => ['', $defaultDirectory];
+        yield 'zero' => ['0', $defaultDirectory];
     }
 
     public function testConfigurationIsReadLazilyAndOnlyOnce(): void

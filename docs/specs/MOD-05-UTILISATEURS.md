@@ -257,9 +257,24 @@ L'administrateur peut définir des règles d'accès selon le genre de l'établis
 | Zone | Classement |
 | BUP, camping, manifestation temporaire et IOP | Aucun critère de classement supplémentaire |
 
-Le formulaire cellule reste inchangé et ne propose pas de critère de catégorie. Si une règle d'accès existante contient néanmoins une liste de catégories, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les identifiants sont comparés exactement ; la valeur `0` autorise toutes les valeurs, y compris une catégorie absente. Les règles standard dont la catégorie est `0` conservent leurs droits.
+Pour les règles ERP et Cellule, l'administrateur choisit le périmètre des types d'activité : tous les types (par défaut), uniquement les types sélectionnés, ou tous les types sauf ceux sélectionnés. Les activités sont proposées par groupe de type et peuvent être recherchées et sélectionnées en plusieurs exemplaires. Une sélection vide correspond à tous les types, quel que soit le mode choisi.
 
-Les règles peuvent aussi tenir compte des commissions, groupements ou communes auxquels l'utilisateur est rattaché. Deux utilisateurs d'un même groupe peuvent ainsi avoir accès à des établissements différents selon leur périmètre.
+En mode « tous sauf », seuls les types non exclus existant au moment de la création sont autorisés par ce critère : un type ajouté ultérieurement n'est pas automatiquement couvert. Le libellé automatique mentionne les types exclus ; un libellé personnalisé reste prioritaire. Exclure tous les types disponibles est refusé avec un message d'erreur, sans création de règle ni de droit.
+
+Le formulaire cellule ne propose pas de critère de catégorie. Si une règle d'accès existante contient néanmoins une liste de catégories, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les identifiants sont comparés exactement ; la valeur `0` autorise toutes les valeurs, y compris une catégorie absente. Les règles standard dont la catégorie est `0` conservent leurs droits.
+
+Les règles peuvent aussi tenir compte des rattachements de l'utilisateur :
+
+- **Commissions** : pour les ERP et les IGH ;
+- **Groupements** et **Commune** : pour tous les genres sauf la cellule.
+
+Chacun de ces critères peut être ignoré (par défaut) ou limité aux rattachements de l'utilisateur ; il ne s'agit pas de sélectionner des territoires fixes. Pour le critère Groupements, au moins une adresse de l'établissement doit appartenir à une commune d'un groupement de l'utilisateur. Pour le critère Commune, au moins une adresse doit appartenir à sa commune de rattachement. Sans rattachement utilisateur ou sans adresse correspondante, un critère activé refuse l'accès. Les deux critères territoriaux peuvent être satisfaits par des adresses différentes.
+
+Les critères activés d'une même règle sont **cumulatifs (ET)**. L'accès en consultation ou en modification est accordé si **au moins une règle (OU)** satisfait tous ses critères et porte le droit correspondant dans le groupe de l'utilisateur. Deux utilisateurs d'un même groupe peuvent ainsi avoir accès à des établissements différents selon leur périmètre.
+
+Ces règles s'appliquent aussi aux règles personnalisées déjà enregistrées, sans renommage ni réattribution automatique des droits. Une règle dont les deux critères territoriaux sont ignorés conserve son périmètre non territorial. Les règles Cellule et les critères de commission ne sont pas modifiés par cette évolution.
+
+Les critères choisis sont résumés dans le libellé automatique de la règle ; un libellé personnalisé ne change pas les critères appliqués. Aucune règle dédiée aux sites n'est proposée : leur accès dépend des droits accordés sur les établissements qui les composent (voir §5.2.2).
 
 Chaque règle distingue les droits de consultation et de modification.
 

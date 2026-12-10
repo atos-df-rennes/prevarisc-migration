@@ -37,20 +37,6 @@ Adapter les noms et dossiers au sujet analysé. Pour chaque action pertinente, r
 - vues/partials et interactions JavaScript qui déterminent le résultat visible;
 - formulaires, contraintes et comportement en cas d'erreur.
 
-Les équivalences de syntaxe Zend/Symfony peuvent aider à naviguer dans les deux implémentations :
-
-| Comportement Zend | Équivalent courant dans Symfony |
-|---|---|
-| `$this->_getParam('id')` | Paramètre de requête ou d'attribut `Request` |
-| `$this->view->x = $value` | Variables passées au rendu Twig |
-| `$this->_redirect('/path')` | Redirection vers une route |
-| Flash messenger Zend | Flash message Symfony |
-| ACL/helper Zend | Autorisation Symfony |
-| `Zend_Session_Namespace` | Session Symfony |
-| `echo json_encode(...)` | Réponse JSON Symfony |
-| `.phtml` partials | Templates Twig et `include` |
-| `Zend_Form` | Form Type Symfony |
-
 Ne pas supposer qu'une différence de syntaxe implique une différence fonctionnelle. Comparer les entrées, sorties, contrôles d'accès, requêtes et effets observables.
 
 ## Conclusion attendue

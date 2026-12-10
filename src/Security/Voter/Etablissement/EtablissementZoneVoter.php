@@ -4,14 +4,16 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
+use App\Entity\Utilisateur;
 use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 final class EtablissementZoneVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository)
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -35,14 +37,24 @@ final class EtablissementZoneVoter extends EtablissementVoter
             return false;
         }
 
-        /** @var \Doctrine\Common\Collections\Collection<int, \App\Entity\Privileges> $userPrivileges */
+        /** @var Utilisateur $user */
+        $user = $token->getUser();
         /** @phpstan-ignore-next-line */
-        $userPrivileges = $token->getUser()->getGroupe()->getPrivileges();
+        $userPrivileges = $user->getGroupe()->getPrivileges();
 
         foreach ($resources as $resource) {
+            $parts = explode('_', $resource->getName() ?? '');
+            if (5 !== count($parts)) {
+                continue;
+            }
+
             $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
 
-            if ($privilege && $userPrivileges->contains($privilege)) {
+            if (
+                $privilege
+                && $userPrivileges->contains($privilege)
+                && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, (int) $parts[3], (int) $parts[4])
+            ) {
                 return true;
             }
         }

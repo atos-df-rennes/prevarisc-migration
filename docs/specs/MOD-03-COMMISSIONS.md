@@ -311,6 +311,8 @@ Quatre types de documents peuvent être générés :
 
 En mode horaire, la génération est bloquée si des dossiers prévus n'ont pas encore été placés dans le calendrier ; un toast avertit l'utilisateur. Le lancement d'une génération affiche une notification temporaire de traitement, puis des **toasts de résultat** avec les succès, erreurs ou avertissements par membre. Les documents produits sont enregistrés parmi les pièces jointes de la séance. Un modèle absent n'empêche pas de traiter les autres membres.
 
+Dans les informations de chaque dossier des convocations, ordres du jour, procès-verbaux et comptes-rendus, la balise `{localSommeil}` suit la même règle que pour les rapports de dossier (voir MOD-02, §4.4). Elle peut être placée après la balise du type principal.
+
 #### 4.6.1 Convocations
 
 La génération produit un document par membre de la commission.

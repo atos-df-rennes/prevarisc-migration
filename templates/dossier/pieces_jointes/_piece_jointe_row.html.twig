@@ -58,7 +58,7 @@
                 {% elseif statut_enum == statuts.Erreur %}
                     <span class="label label-danger js-statut-platau" title="{{ pj.messageErreur }}">{{ pj.statut.nomLisible }}</span>
                     <span class="glyphicon glyphicon-info-sign" style="cursor:pointer" title="Erreur" data-toggle="popover" data-content="{{ pj.messageErreur }}" data-placement="left"></span>
-                    {% if not verrou %}
+                    {% if not verrou and is_granted('edit_doss', dossier) %}
                         <button type="button" class="btn btn-xs btn-link btn-retry-platau"
                                 data-url="{{ path('dossier_pieces_jointes_retry_platau', {id: dossier.id, idpj: pj.id}) }}"
                                 data-token="{{ csrf_token('dossier_pj_retry_' ~ pj.id) }}">
@@ -80,7 +80,7 @@
                 <span class="glyphicon glyphicon-pencil"></span>
             </a>
         {% endif %}
-        {% if is_granted(constant('App\\Security\\Voter\\DossierPieceJointeVoter::SUPPRESSION'), dpj) %}
+        {% if is_granted('modification_odj') and is_granted(constant('App\\Security\\Voter\\DossierPieceJointeVoter::SUPPRESSION'), dpj) %}
             <button type="button" class="btn btn-default btn-xs btn-delete-pj"
                     data-pj-id="{{ pj.id }}"
                     data-url="{{ path('dossier_pieces_jointes_delete', {id: dossier.id, idpj: pj.id}) }}"

@@ -327,11 +327,23 @@ final class EtablissementController extends AbstractController implements Etabli
     {
         $historiqueAvisDerogations = $this->etablissementService->getAvisDerogations($etablissement);
         $derogationsOriginales = $etablissement->getDescriptifDerogation();
+        $canEditAvisDerogations = [];
+        foreach ($historiqueAvisDerogations as $avisDerogation) {
+            $idDossier = $avisDerogation->idDossier();
+            if (isset($canEditAvisDerogations[$idDossier])) {
+                continue;
+            }
+
+            // Les dossiers sont déjà hydratés par la requête d'historique.
+            $dossier = $this->dossierRepository->find($idDossier);
+            $canEditAvisDerogations[$idDossier] = null !== $dossier && $this->isGranted('edit_doss_ignore_verrou', $dossier);
+        }
 
         return $this->render('etablissement/avis_derogations.html.twig', [
             'etablissement' => $etablissement,
             'historiqueAvisDerogations' => $historiqueAvisDerogations,
             'derogationsOriginales' => $derogationsOriginales,
+            'can_edit_avis_derogations' => $canEditAvisDerogations,
         ]);
     }
 

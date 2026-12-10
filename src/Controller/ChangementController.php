@@ -7,13 +7,12 @@ use App\Repository\ChangementRepository;
 use App\Service\Changement;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted(new Expression("is_granted('alerte_statut') or is_granted('alerte_avis') or is_granted('alerte_classement')"))]
+#[IsGranted('admin')]
 final class ChangementController extends AbstractController
 {
     public function __construct(private readonly EntityManagerInterface $entityManager, private readonly ChangementRepository $changementRepository, private readonly Changement $changement)

@@ -129,9 +129,8 @@ final class SearchExport
      * Exporte une liste de dossiers au format ODS sur php://output.
      *
      * @param array<int, array<string, mixed>> $rows
-     * @param string|null                      $provenance Filtre de provenance (ex: '1' pour PLATAU)
      */
-    public function exportDossiers(array $rows, ?string $provenance): void
+    public function exportDossiers(array $rows): void
     {
         $spreadsheet = new Spreadsheet();
         $spreadsheet->setActiveSheetIndex(0);
@@ -204,9 +203,7 @@ final class SearchExport
 
             $sheet->setCellValue('V'.$ligne, '' !== ($row['ID_PIECEJOINTE'] ?? '') ? 'Oui' : 'Non');
 
-            if ('1' === $provenance) {
-                $this->writeTextCell($sheet, 'W'.$ligne, $row['ID_PLATAU'] ?? '');
-            }
+            $this->writeTextCell($sheet, 'W'.$ligne, $row['ID_PLATAU'] ?? '');
 
             ++$ligne;
         }

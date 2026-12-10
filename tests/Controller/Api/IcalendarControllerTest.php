@@ -20,7 +20,7 @@ final class IcalendarControllerTest extends TestCase
     {
         $controller = new IcalendarController(
             $this->createStub(UtilisateurRepository::class),
-            new IcalendarSyncService($this->createStub(DateCommissionRepository::class), new IcsVTimezoneBuilder()),
+            new IcalendarSyncService($this->createStub(DateCommissionRepository::class), new IcsVTimezoneBuilder(), 'PT5M'),
             $configuredKey,
         );
 

@@ -223,6 +223,8 @@ Pour chaque prescription, sont affichés :
 
 **Accès** : Si le dossier est verrouillé, les prescriptions sont consultables mais non modifiables (pas de boutons d'action).
 
+Les actions « Ajouter une prescription type », « Ajouter une prescription » et « Reprendre les prescriptions d'autres dossiers » sont affichées uniquement si l'utilisateur dispose du droit `edit_doss` sur le dossier et que celui-ci n'est pas verrouillé. Un lecteur ne voit pas ces trois actions. Pour un utilisateur autorisé, la reprise reste désactivée si le dossier n'est pas lié à un seul établissement.
+
 ### 5.2 Ajouter une prescription à un dossier
 
 Le préventionniste dispose de **trois modes d'ajout** :

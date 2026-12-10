@@ -17,8 +17,10 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * @phpstan-type FormData array{
  *     text: string,
- *     genre: int,
+ *     genre: int|string,
  *     typesActivites?: array<int, string>,
+ *     typesActivitesExclus?: array<int, string>,
+ *     modeTypesActivites?: string,
  *     categories?: array<int, string>,
  *     familles?: array<int, string>,
  *     classes?: array<int, string>,
@@ -44,7 +46,7 @@ final readonly class RessourcesSpecialiseesEtablissementTextGenerator
             return $formText;
         }
 
-        return $this->createTexter($formData['genre'])->generateText($formData);
+        return $this->createTexter((int) $formData['genre'])->generateText($formData);
     }
 
     private function createTexter(int $genreId): RessourcesSpecialiseesEtablissementTexter

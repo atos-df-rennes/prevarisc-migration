@@ -5,27 +5,7 @@
 <li class="etablissement {% if item.NB_ENFANTS > 0 %}slide{% endif %}" id="{{ item.ID_ETABLISSEMENT }}"
     {% if item.ID_STATUT == 1 or item.ID_STATUT == 3 %}style="opacity: 0.5;"{% endif %}>
 
-    <div class='pull-left'>
-
-        {# Affichage du libellé du type #}
-        <small style='display: inline-block'>
-            <strong>
-            {% if item.ID_TYPE %}
-                <img src='{{ asset('images/types/b/icone-type-' ~ item.LIBELLE_TYPE ~ '.png') }}' title='{{ item.LIBELLE_TYPE|e('html_attr') }}' />
-            {% endif %}
-            {% if item.LIBELLE_TYPE is not empty %}
-                <span class="lettre-type">{{ item.LIBELLE_TYPE }}</span>
-            {% endif %}
-            {% if item.LIBELLE_GENRE is not empty %}
-                {% if item.LIBELLE_TYPE is not empty or item.ID_TYPE %}&nbsp;-&nbsp;{% endif %}
-                <span class="genre-etablissement">{{ item.LIBELLE_GENRE|upper|slice(0, 4) }}</span>
-            {% endif %}
-            {% if item.ID_CATEGORIE is not empty %}
-                {% if item.LIBELLE_GENRE is not empty or item.LIBELLE_TYPE is not empty or item.ID_TYPE %}&nbsp;-&nbsp;{% endif %}
-                <span class="categorie-etablissement" title="{{ item.LIBELLE_CATEGORIE|default('')|e('html_attr') }}">{{ item.ID_CATEGORIE }}</span>
-            {% endif %}
-            </strong>
-        </small>
+    <div class="etablissement-informations">
 
         {# Nom de l'établissement #}
         <span class="nom-etablissement">
@@ -58,6 +38,8 @@
             <span class='load ui-helper-hidden'><img src='{{ asset('images/load.gif') }}' alt='Chargement ...' /></span>
         {% endif %}
 
+        {{ include('search/results/_type_genre_categorie.html.twig', {item: item}) }}
+
         {# Calcul de la date d'avis #}
         {% set date = null %}
         {% if item.DATEVISITE_DOSSIER is not empty %}
@@ -72,7 +54,7 @@
 
     </div>
 
-    <div class='pull-right'>
+    <div class="etablissement-badges">
 
         {# Avis #}
         {% if item.DIFFEREAVIS_DOSSIER == 1 %}
@@ -91,7 +73,5 @@
         {% endif %}
 
     </div>
-
-    <div style='clear: both'></div>
 
 </li>

@@ -15,6 +15,10 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $parameters->set('app.platau_config_file', '%env(string:PLATAU_CONFIG_FILE)%');
 
+    $parameters->set('env(PREVARISC_PLATAU_PATH)', '');
+
+    $parameters->set('app.platau_path', '%env(string:PREVARISC_PLATAU_PATH)%');
+
     $parameters->set('env(PREVARISC_PLATAU_NO_HEALTHCHECK)', 0);
 
     $parameters->set('app.platau_no_healthcheck', '%env(bool:PREVARISC_PLATAU_NO_HEALTHCHECK)%');
