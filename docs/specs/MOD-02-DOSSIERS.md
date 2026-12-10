@@ -358,6 +358,10 @@ L'utilisateur peut générer un document officiel (rapport, compte-rendu de visi
 5. Le document généré est automatiquement ajouté aux pièces jointes du dossier sous forme de document texte (ODT).
 6. Un lien de téléchargement est affiché.
 
+Pour la boucle `{listeDocs}`, un retour à la ligne suit la date de chaque document consulté standard, même si la date est absente. La boucle `{listeDocsAjout}` n'ajoute pas automatiquement ce retour à la ligne : sa présentation dépend du modèle.
+
+La balise `{localSommeil}` permet de faire apparaître un `h` après le type principal : le modèle peut utiliser `{typeLettreP}{localSommeil}`. Elle vaut `h` pour un ERP dont la dernière fiche indique des locaux à sommeil et dont le type principal renseigné ne figure pas dans la liste configurable des types nativement avec locaux à sommeil (J et O par défaut). Dans les autres cas, elle est vide. Cette règle est également utilisée dans les documents de commission (voir MOD-03).
+
 **Cas particulier des centres commerciaux :**
 Pour les visites et levées portant sur un centre commercial, les prescriptions de toutes les cellules concernées (programmées à la même date de commission) sont incluses dans le document.
 
@@ -478,7 +482,11 @@ Un dossier supprimé peut être **rétabli** par un utilisateur ayant les droits
 
 **RG-DOS-021bis** — Même verrouillé, un dossier peut encore être complété avec ses textes applicables, ses vérifications techniques, ses effectifs et dégagements, ses avis et dérogations. Un rapport peut également être généré.
 
-**RG-DOS-021ter** — Lorsque le dossier est verrouillé, les actions qui ne sont plus autorisées ne sont pas proposées et ne peuvent pas être réalisées.
+**RG-DOS-021ter** — Les commandes de modification sont proposées uniquement si l'utilisateur possède le droit de modification sur le dossier concerné, selon sa nature et les restrictions d'accès aux établissements liés. Cette règle couvre les informations générales, le descriptif (même vide), les contacts (ajout d'un contact nouveau ou existant, modification et suppression), les documents consultés et ajoutés, les liaisons et les prescriptions (y compris le réordonnancement). Lorsque le dossier est verrouillé, les actions qui ne sont plus autorisées ne sont pas proposées et ne peuvent pas être réalisées.
+
+**RG-DOS-021quater** — Les commandes des rubriques autorisées malgré le verrou (RG-DOS-021bis) exigent elles aussi le droit de modification sur le dossier, indépendamment du verrouillage : textes applicables (y compris la liste vide), vérifications techniques, effectifs et dégagements (modification et reprises de données), avis et dérogations (ajout, modification, suppression) et génération de rapports. Les droits propres aux rubriques restent requis. La consultation reste accessible avec le droit de lecture. La gestion des pièces jointes conserve ses droits spécifiques (voir RG-PJ-026), tout comme la suppression/rétablissement et le verrouillage/déverrouillage du dossier.
+
+L'alignement du descriptif et des contacts sur le droit de modification est demandé explicitement ; il ne reproduit pas leur ancien affichage fondé uniquement sur le verrouillage dans Zend.
 
 **RG-DOS-022** — Le verrouillage enregistre l'identité de l'utilisateur ayant verrouillé. Le déverrouillage efface cette information.
 

@@ -9,9 +9,8 @@ Use this guide after a merge has already been started and conflicts need resolut
 
 ## Safety and context
 
-- Confirm the current branch and merge state before editing. Never switch or check out a branch without explicit user permission.
+- Confirm the current branch and merge state before editing. Follow the branch policy in `AGENTS.md`.
 - Work only in this repository. Keep the frozen Zend reference read-only.
-- Do not commit unless requested.
 - Preserve the target branch's modern PHP/Symfony style while applying the source branch's functional fixes.
 
 ## Identify all files in the merge
@@ -42,4 +41,4 @@ grep -rl "^<<<<<<<\|^=======\|^>>>>>>>" --include="*.php" --include="*.twig" --i
 
 In local CLI sessions and local subagents, run `castor symfony:validate` from the infrastructure repository root. Report local environment blockers instead of substituting direct commands. Follow `validate-application` for the remote/cloud delegated fallback. Distinguish failures introduced by the merge from known baseline failures and report any validation that could not be run.
 
-If the user requests a commit, follow the repository's Conventional Commit format and include its required Copilot co-author trailer.
+If the user requests a commit or the task requires one, follow `AGENTS.md` and `GIT_FLOW.md` in the infrastructure repository: French Conventional Commit messages, without a `Co-authored-by` trailer.

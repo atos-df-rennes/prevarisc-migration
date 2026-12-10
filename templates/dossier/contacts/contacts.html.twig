@@ -1,11 +1,13 @@
 {% extends 'layouts/dossier.html.twig' %}
 
+{% set can_edit_dossier = not dossier.verrou and is_granted('edit_doss', dossier) %}
+
 {% block title %}{{ parent() }} / Contacts{% endblock %}
 
 {% block body %}
     <h3>Liste des contacts</h3>
 
-    {% if not dossier.verrou %}
+    {% if can_edit_dossier %}
         <div class="btn-group pull-right" role="group">
             <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#ajout-contact-existant">Ajouter un contact existant</button>
             <button type="button" class="btn btn-default" id="ajout-contact-bouton" data-toggle="modal" data-target="#ajout-contact">Ajouter un nouveau contact</button>
@@ -21,13 +23,14 @@
             <div class="col-xs-12">
                 <div class="panel-list">
                     {% for contact in contacts %}
-                        {{ include('contact/_fiche.html.twig', {can_edit: not dossier.verrou, contact: contact}) }}
+                        {{ include('contact/_fiche.html.twig', {can_edit: can_edit_dossier, contact: contact}) }}
                     {% endfor %}
                 </div>
             </div>
         </div>
     {% endif %}
 
+    {% if can_edit_dossier %}
     {# Modale ajout nouveau contact #}
     {{ include('contact/_modal_ajout.html.twig') }}
 
@@ -39,11 +42,13 @@
 
     {# Modale suppression contact #}
     {{ include('contact/_modal_suppression.html.twig') }}
+    {% endif %}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
 
+    {% if can_edit_dossier %}
     <script type="text/javascript">
         $(document).ready(function() {
             $('#ajout-contact-bouton').click(function () {
@@ -124,4 +129,5 @@
             })
         })
     </script>
+    {% endif %}
 {% endblock %}

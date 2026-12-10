@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f83eff8929fccfbd6417f872ec4f7d35",
+    "content-hash": "3d5adb1158cc86c2db351f573a621468",
     "packages": [
         {
             "name": "apereo/phpcas",

@@ -115,7 +115,7 @@ final class SearchController extends AbstractController
                     );
 
                     if ($search['search_metadata']['count'] > 10000) {
-                        $this->addFlash('danger', "L'export Calc est limité à 10 000 éléments. Votre sélection en contient ".$search['search_metadata']['count'].'.');
+                        $this->addFlash('danger', 'Le téléchargement des résultats est limité à 10 000 éléments. Votre sélection en contient '.$search['search_metadata']['count'].'.');
 
                         return $this->redirectToRoute('search_etablissement', $request->query->all());
                     }
@@ -357,18 +357,16 @@ final class SearchController extends AbstractController
                     $search = $this->dossierSearchService->extractionDossiers($types, $objet, $num_doc_urba, null, null, $criteresRecherche);
 
                     if ($search['search_metadata']['count'] > 10000) {
-                        $this->addFlash('danger', "L'export Calc est limité à 10 000 éléments. Votre sélection en contient ".$search['search_metadata']['count'].'.');
+                        $this->addFlash('danger', 'Le téléchargement des résultats est limité à 10 000 éléments. Votre sélection en contient '.$search['search_metadata']['count'].'.');
 
                         return $this->redirectToRoute('search_dossier', $request->query->all());
                     }
 
                     $filename = 'Export_Dossiers_'.date('Y-m-d_H-i-s').'.ods';
                     $rows = $search['results'];
-                    /** @var string|null $provenanceForExport */
-                    $provenanceForExport = $criteresRecherche['provenance'];
 
-                    return new StreamedResponse(function () use ($rows, $provenanceForExport): void {
-                        $this->searchExport->exportDossiers($rows, $provenanceForExport);
+                    return new StreamedResponse(function () use ($rows): void {
+                        $this->searchExport->exportDossiers($rows);
                     }, Response::HTTP_OK, [
                         'Content-Type' => 'application/vnd.oasis.opendocument.spreadsheet',
                         'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),

@@ -24,6 +24,7 @@ use App\Repository\GroupementRepository;
 use App\Repository\ListeDocumentConsulteRepository;
 use App\Service\DataStore\DataStore;
 use App\Service\Dossier\DossierVisiteConvocationService;
+use App\Service\Odt\LocalSommeilBalise;
 use App\Service\Odt\OdtWriter;
 use App\Service\Rapport\PrescriptionArrayHelper;
 use App\Utils\DateFormatterFr;
@@ -35,6 +36,7 @@ use Odtphp\Exceptions\OdfException;
 use Odtphp\Odf;
 use Odtphp\Segment;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -45,8 +47,27 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 final readonly class DossierRapportOdtService
 {
-    public function __construct(private EntityManagerInterface $em, private Connection $conn, private DataStore $dataStore, private DossierPrescriptionService $prescriptionService, private DossierAffectationRepository $dossierAffectationRepository, private EtablissementAdresseRepository $etablissementAdresseRepository, private DateCommissionRepository $dateCommissionRepository, private Descriptif $descriptifService, private ListeDocumentConsulteRepository $listeDocRepository, private UrlGeneratorInterface $urlGenerator, private OdtWriter $odtWriter, private DossierVisiteConvocationService $visiteConvocationService, private string $realDataPath, private LoggerInterface $rapportLogger, private CommuneRepository $communeRepository, private GroupementRepository $groupementRepository)
-    {
+    public function __construct(
+        private EntityManagerInterface $em,
+        private Connection $conn,
+        private DataStore $dataStore,
+        private DossierPrescriptionService $prescriptionService,
+        private DossierAffectationRepository $dossierAffectationRepository,
+        private EtablissementAdresseRepository $etablissementAdresseRepository,
+        private DateCommissionRepository $dateCommissionRepository,
+        private Descriptif $descriptifService,
+        private ListeDocumentConsulteRepository $listeDocRepository,
+        private UrlGeneratorInterface $urlGenerator,
+        private OdtWriter $odtWriter,
+        private DossierVisiteConvocationService $visiteConvocationService,
+        private string $realDataPath,
+        private LoggerInterface $rapportLogger,
+        private CommuneRepository $communeRepository,
+        private GroupementRepository $groupementRepository,
+        #[Autowire(param: 'app.relance_periodicite_commission')]
+        private bool $relancePeriodiciteCommission,
+        private LocalSommeilBalise $localSommeilBalise
+    ) {
     }
 
     /**
@@ -260,7 +281,7 @@ final readonly class DossierRapportOdtService
                         }
                     }
 
-                    $this->addChamp($segListeDocs, 'datedoc', $dateDc);
+                    $this->addChamp($segListeDocs, 'datedoc', $dateDc."\n");
                     $segListeDocs->merge();
                 }
 
@@ -575,6 +596,7 @@ final readonly class DossierRapportOdtService
         $this->addChamp($odf, 'genreEtab', $rawEtabInfos['LIBELLE_GENRE'] ?? '');
         $this->addChamp($odf, 'etablissementLibelle', $rawEtabInfos['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '');
         $this->addChamp($odf, 'typeLettreP', $rawEtabInfos['LIBELLE_TYPE'] ?? '');
+        $this->addChamp($odf, 'localSommeil', $this->localSommeilBalise->resoudre($rawEtabInfos));
         $this->addChamp($odf, 'activiteP', $rawEtabInfos['LIBELLE_ACTIVITE'] ?? '');
         $this->addChamp($odf, 'numWinPrev', $rawEtab['NUMEROID_ETABLISSEMENT'] ?? '');
 
@@ -673,11 +695,7 @@ final readonly class DossierRapportOdtService
         $prochaineVisite = '';
         $periodicite = (int) ($rawEtabInfos['PERIODICITE_ETABLISSEMENTINFORMATIONS'] ?? 0);
         if ($periodicite > 0) {
-            $useDateCommission = filter_var(
-                getenv('PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE'),
-                FILTER_VALIDATE_BOOLEAN
-            );
-            if ($useDateCommission) {
+            if ($this->relancePeriodiciteCommission) {
                 /** @var array<string, string|null>|false $lastVpRowFetch */
                 $lastVpRowFetch = $this->conn->fetchAssociative(
                     'SELECT CASE

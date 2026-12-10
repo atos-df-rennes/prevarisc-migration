@@ -102,9 +102,6 @@ ou dans les fichiers `.env*` décrits dans le [README](../README.md#installation
 Après modification, si la configuration a été compilée avec
 `composer dump-env prod`, relancer cette commande. Une directive Apache
 `SetEnv` ne configure que les requêtes web concernées, pas les commandes CLI.
-Les variables signalées comme lues par **`getenv()`** doivent être disponibles
-dans l'environnement PHP réel (serveur web/PHP-FPM et, si nécessaire, CLI) :
-les définir uniquement dans `.env.local` ne suffit pas pour ces lectures.
 
 ### Symfony et connexion à la base de données
 
@@ -221,7 +218,7 @@ sur `develop` ; vérifier leur présence dans la version déployée.
 | `PREVARISC_PLATAU_NO_HEALTHCHECK` | Booléen | `0` | `1` masque le healthcheck de la page d'accueil sans masquer les autres affichages Plat'AU. |
 | `PREVARISC_PLATAU_HEALTHCHECK_CACHE_TTL` | Entier (secondes) | `300` | Durée de conservation du résultat du healthcheck Plat'AU affiché dans l'en-tête. |
 | `PLATAU_CONFIG_FILE` | Chaîne (nom ou chemin relatif) | `config.json` | Fichier JSON de configuration de la passerelle, **relatif à `PREVARISC_PLATAU_PATH`**. Utilisé par le healthcheck pour lire `PISTE_CLIENT_ID` et `PISTE_CLIENT_SECRET` dans `platau.options`. Ne pas fournir un chemin absolu. |
-| `PREVARISC_PLATAU_PATH` | Chaîne (chemin de répertoire) | `<répertoire parent de Prevarisc>/prevarisc-passerelle-platau` | Lu par **`getenv()`** dans le service de healthcheck, hors de `config/`. Répertoire de la passerelle contenant le fichier JSON et `src/Service/PlatauAbstract.php`. Absente ou vide : chemin par défaut. |
+| `PREVARISC_PLATAU_PATH` | Chaîne (chemin de répertoire) | `<répertoire parent de Prevarisc>/prevarisc-passerelle-platau` | Répertoire de la passerelle contenant le fichier JSON et `src/Service/PlatauAbstract.php`, injecté dans le service de healthcheck via le paramètre Symfony `app.platau_path`. Absente ou vide : chemin par défaut. |
 
 Pour une passerelle installée dans `/opt/prevarisc-passerelle-platau` dont le
 fichier s'appelle `config-sdis.json`, la configuration Apache correspondante est :
@@ -310,26 +307,28 @@ carte utilise le service IGN en ligne.
 | Variable | Type | Défaut | Description |
 | --- | --- | --- | --- |
 | `PREVARISC_COMMISSION_COMMUNALE_TYPE` | Entier | `2` | Identifiant du type de commission communale. |
-| `PREVARISC_LOCAL_SOMMEIL_TYPES` | Chaîne, identifiants séparés par `;` | `7;11` | Types d'activité utilisés pour suggérer le classement en local à sommeil. |
+| `PREVARISC_LOCAL_SOMMEIL_TYPES` | Chaîne, identifiants séparés par `;` | `7;11` (J et O) | Types d'activité utilisés pour suggérer le classement en local à sommeil et exclus de la balise `{localSommeil}` des documents. Utilisé également par le tableau des périodicités. Vérifier la configuration existante avant toute modification : elle affecte ces trois usages. |
 | `PREVARISC_DESCRIPTIF_PERSONNALISE` | Booléen | `0` | Active le descriptif personnalisé de l'établissement au lieu du descriptif fixe. |
 | `PREVARISC_RISQUES_NATURELS_EXEMPLES` | Chaîne | `""` | Exemples affichés dans l'aide à la saisie des risques naturels du descriptif fixe. Vide : aucune aide affichée pour ce champ. |
 | `PREVARISC_RISQUES_TECHNOLOGIQUES_EXEMPLES` | Chaîne | `""` | Exemples affichés dans l'aide à la saisie des risques technologiques du descriptif fixe. Vide : aucune aide affichée pour ce champ. |
 | `PREVARISC_UNITE_PERIODICITE_ANNEES` | Booléen | `0` | Affiche la périodicité en années sur la fiche récapitulative de l'établissement. |
-| `PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE` | Booléen | `0` | Utilise la date de commission pour relancer la périodicité lorsque le dernier dossier donnant avis est un groupe de visite. Également lue par **`getenv()`** dans les calculs de périodicité et les rapports. |
+| `PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE` | Booléen | `0` | Utilise la date de commission pour relancer la périodicité lorsque le dernier dossier donnant avis est un groupe de visite. Le paramètre Symfony `app.relance_periodicite_commission` est partagé par les calculs de périodicité et les rapports. |
 | `PREVARISC_DOSSIERS_MAX_A_AFFICHER` | Entier | `5` | Nombre de dossiers du même type affichés dans la liste des dossiers d'un établissement. |
 | `PREVARISC_DASHBOARD_NEXT_COMMISSIONS_DAYS` | Entier (jours) | `15` | Horizon des prochaines commissions dans le tableau de bord. |
 | `PREVARISC_DASHBOARD_DOSSIERS_SANS_AVIS_DAYS` | Entier (jours) | `15` | Délai utilisé pour identifier les dossiers sans avis de commission après la date de commission. |
 | `PREVARISC_DASHBOARD_COURRIER_SANS_REPONSE_DAYS` | Entier (jours) | `10` | Délai utilisé pour identifier les courriers sans réponse. |
 
-### Calendriers et version affichée (hors de `config/`)
+### Calendriers et version affichée
 
-Ces variables sont toujours utilisées, mais lues directement par **`getenv()`**.
+Ces variables, comme celles de Plat'AU et de périodicité ci-dessus, sont résolues
+par Symfony puis injectées dans les services. Les valeurs des fichiers `.env`,
+`.env.local` et du cache `.env.local.php` sont donc également prises en compte.
 
 | Variable | Type | Défaut | Description |
 | --- | --- | --- | --- |
 | `PREVARISC_CALENDAR_REFRESH_TIME` | Chaîne (durée ISO 8601) | `PT5M` | Intervalle de rafraîchissement annoncé dans les flux iCalendar (5 minutes). Absente ou vide : défaut. |
-| `PREVARISC_BRANCH` | Chaîne | Absente : version déterminée depuis Git | Si définie, sélectionne la version fournie par l'environnement, construite comme `v<PREVARISC_BRANCH>.<PREVARISC_REVISION>`. Exemple : `3.0` avec une révision `0` donne `v3.0.0`. Ce n'est pas une commande de changement de branche. |
-| `PREVARISC_REVISION` | Chaîne | Aucun repli propre | Complément de version, utilisé uniquement si `PREVARISC_BRANCH` est définie. Renseigner les deux variables ensemble ; ce n'est pas un hash de commit. |
+| `PREVARISC_BRANCH` | Chaîne | Absente ou vide : version déterminée depuis Git | Si non vide, sélectionne la version fournie par l'environnement, construite comme `v<PREVARISC_BRANCH>.<PREVARISC_REVISION>`. Exemple : `3.0` avec une révision `0` donne `v3.0.0`. Ce n'est pas une commande de changement de branche. |
+| `PREVARISC_REVISION` | Chaîne | `""` | Complément de version, utilisé uniquement si `PREVARISC_BRANCH` est non vide. Renseigner les deux variables ensemble ; ce n'est pas un hash de commit. |
 
 ### Paramètres conservés pour compatibilité
 

@@ -182,6 +182,8 @@ L'écran d'édition du champ affiche :
 - Pour un type « Parent » : la case « Afficher comme tableau ».
 - Pour un type « Liste » : l'interface de gestion des valeurs (cf. § 4.3).
 
+Pour un champ autre que « Parent », lorsque son nom de fusion est affiché, l'administrateur peut le copier avec ses accolades au moyen de l'icône de copie. Une icône de confirmation apparaît brièvement lorsque la copie réussit. Si le presse-papier n'est pas disponible dans le navigateur, l'icône de copie est masquée et le nom reste visible. La copie des éléments d'un champ « Parent » en tableau n'est pas proposée.
+
 À la sauvegarde, les modifications sont enregistrées et l'utilisateur est redirigé vers l'écran parent (rubrique ou champ parent).
 
 **Supprimer un champ**

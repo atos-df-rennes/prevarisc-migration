@@ -4,6 +4,7 @@ namespace App\Service\Platau;
 
 use App\Service\ProxyConfigurationService;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Configuration de connexion à Plat'AU, lue à la demande dans la passerelle.
@@ -30,9 +31,11 @@ class PlatauGatewayConfig
         string $platauConfigFile,
         string $projectDir,
         private readonly LoggerInterface $logger,
-        private readonly ProxyConfigurationService $proxyConfiguration
+        private readonly ProxyConfigurationService $proxyConfiguration,
+        #[Autowire(param: 'app.platau_path')]
+        string $platauPath
     ) {
-        $platauPath = (string) (getenv('PREVARISC_PLATAU_PATH') ?: dirname($projectDir).DIRECTORY_SEPARATOR.'prevarisc-passerelle-platau');
+        $platauPath = $platauPath ?: dirname($projectDir).DIRECTORY_SEPARATOR.'prevarisc-passerelle-platau';
         $this->configFilePath = $platauPath.DIRECTORY_SEPARATOR.$platauConfigFile;
         $this->serviceFilePath = $platauPath.DIRECTORY_SEPARATOR.implode(DIRECTORY_SEPARATOR, ['src', 'Service', 'PlatauAbstract.php']);
     }

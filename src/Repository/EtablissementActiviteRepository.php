@@ -48,6 +48,21 @@ class EtablissementActiviteRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return list<string>
+     */
+    public function findActivityIds(): array
+    {
+        $rows = $this->createQueryBuilder('a')
+            ->select('a.id')
+            ->orderBy('a.id', 'ASC')
+            ->getQuery()
+            ->getScalarResult()
+        ;
+
+        return array_map(static fn (array $row): string => (string) $row['id'], $rows);
+    }
+
+    /**
      * Retourne toutes les activités avec leur type (eager load), triées par type puis libellé.
      *
      * @return EtablissementActivite[]

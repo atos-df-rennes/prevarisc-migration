@@ -12,7 +12,7 @@
 {% block title %}{{ parent() }} / {{ nom_capsule }}{% endblock %}
 
 {% block body %}
-    {% if is_granted('ecriture_verifications_techniques') %}
+    {% if is_granted('ecriture_verifications_techniques') and is_granted('edit_doss_ignore_verrou', dossier) %}
         <div class="pull-right">
             <a class="btn btn-default" href="{{ path('dossier_verifications_techniques_edit', {id: dossier.id}) }}">Modifier les {{ nom_capsule|lower }}</a>
         </div>

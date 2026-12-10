@@ -11,16 +11,18 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class EnvironmentType implements VersionType
 {
-    public function __construct(private HttpClientInterface $client, private SerializerInterface $serializer, private LoggerInterface $logger)
-    {
+    public function __construct(
+        private HttpClientInterface $client,
+        private SerializerInterface $serializer,
+        private LoggerInterface $logger,
+        private string $branch,
+        private string $revision
+    ) {
     }
 
     public function version(): string
     {
-        $branch = getenv('PREVARISC_BRANCH');
-        $revision = getenv('PREVARISC_REVISION');
-
-        return 'v'.$branch.'.'.$revision;
+        return 'v'.$this->branch.'.'.$this->revision;
     }
 
     public function link(): string

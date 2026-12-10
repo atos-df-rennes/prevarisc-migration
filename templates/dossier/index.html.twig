@@ -5,7 +5,7 @@
 
 {% block body %}
     <div id='dossierInfos'>
-        {% if not dossier.verrou %}
+        {% if not dossier.verrou and is_granted('edit_doss', dossier) %}
             <div class='pull-right'>
                 <a class='btn btn-default' href="{{ path('dossier_edit', {id: dossier.id}) }}">Modifier le dossier</a>
             </div>
@@ -316,7 +316,7 @@
         </div>
     </div>
 
-    {% if dossier.dateSuppression is not null and not dossier.verrou and is_granted('delete_dossier') %}
+    {% if dossier.dateSuppression is not null and not dossier.verrou and is_granted('admin') and is_granted('delete_dossier') %}
         <div id="confirm-restore-dossier" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="confirm-restore-dossier-title">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">

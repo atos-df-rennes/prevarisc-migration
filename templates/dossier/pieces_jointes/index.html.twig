@@ -14,7 +14,7 @@
 
     <h3>
         Liste de pièces jointes
-        {% if not verrou %}
+        {% if not verrou and is_granted('modification_odj') %}
             <button type="button" class="btn btn-default" id="btn-add-pj">
                 <span class="glyphicon glyphicon-paperclip"></span> Ajouter une pièce jointe
             </button>

@@ -38,7 +38,8 @@ final class PlatauHealthcheckServiceTest extends TestCase
             'platau.config.json',
             sys_get_temp_dir().DIRECTORY_SEPARATOR.'prevarisc-test-inexistant',
             $logger,
-            $proxy
+            $proxy,
+            ''
         );
 
         return new PlatauHealthcheckService(

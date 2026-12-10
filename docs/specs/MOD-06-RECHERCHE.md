@@ -88,11 +88,13 @@ Chaque résultat affiché comporte :
 
 | Information | Détail |
 |-------------|--------|
-| Type, genre et catégorie | Icône du type (si disponible), libellé du type en texte, 4 premières lettres du genre en majuscules et numéro de catégorie. Le numéro de catégorie est affiché uniquement s'il est renseigné ; son libellé complet est accessible au survol. Les éléments absents et leurs séparateurs sont masqués. |
+| Type, genre et catégorie | Sous le nom : icône du type (si disponible), libellé du type, catégorie précédée de « Cat. » et 4 premières lettres du genre en majuscules, dans cet ordre. Exemple : « icône M - Cat. 5 - ÉTAB ». La catégorie n'est affichée que si elle est renseignée ; son libellé complet reste accessible au survol. Les éléments absents et leurs séparateurs sont masqués. |
 | Libellé | Nom de l'établissement (lien vers la fiche). Si vide : « Libellé non renseigné » |
 | Commune | Affichée selon le genre : commune du site (pour un site), commune de la cellule (pour une cellule), commune de l'adresse directe (sinon) |
 | Avis d'exploitation | Favorable / Défavorable / Avis différé / Avis d'exploitation indisponible, avec date de l'avis (date de visite ou date de passage en commission) |
 | Échéancier de travaux | Badge affiché si un échéancier de travaux est lié à l'établissement |
+
+Lorsque la largeur disponible est insuffisante, le nom et les informations restent lisibles sur plusieurs lignes et les badges passent sous les informations ; leur texte peut également revenir à la ligne.
 
 #### 3.2.2 Établissements liés
 
@@ -117,7 +119,7 @@ Les établissements marqués comme **supprimés** sont systématiquement exclus 
 #### 3.3.1 Conditions d'accès
 
 - L'utilisateur doit disposer du **droit d'export des établissements** (contrôlé par son groupe)
-- Le bouton « Export Calc » n'est visible que si l'utilisateur a ce droit
+- Le bouton « Télécharger les résultats (ODS) » n'est visible que si l'utilisateur a ce droit
 - L'export est **limité à 10 000 résultats**. Au-delà, un message d'avertissement est affiché et l'export est désactivé
 
 #### 3.3.2 Comportement
@@ -226,7 +228,7 @@ Les résultats sont affichés sous forme de tableau à 5 colonnes :
 
 | Colonne | Contenu |
 |---------|---------|
-| **Établissement** | Libellé de l'établissement lié (lien vers sa fiche), pictogramme du type (si disponible), libellé du type en texte, genre abrégé (4 premières lettres en majuscules) et numéro de catégorie. Le libellé complet de la catégorie est accessible au survol. Les éléments absents et leurs séparateurs sont masqués. |
+| **Établissement** | Libellé de l'établissement lié (lien vers sa fiche), puis le type, la catégorie et le genre selon la présentation décrite pour les résultats d'établissements (section 3.2.1). |
 | **Objet** | Type + nature + objet du dossier + numéro d'urbanisme. Comprend également : date significative (commission, visite ou création), avis (favorable / défavorable / différé / incomplet / répondu / réponse à faire), alertes (réception de travaux, échéancier de travaux), badges Plat'AU, temps restant avant échéance de réponse |
 | **Date** | Trois dates empilées : date de création, date de réception, date de réponse |
 | **Préventionnistes** | Noms des préventionnistes affectés au dossier |
@@ -273,7 +275,7 @@ Les dossiers marqués comme **supprimés** sont systématiquement exclus des ré
 #### 4.3.1 Conditions d'accès
 
 - L'utilisateur doit disposer du **droit d'export des dossiers** (contrôlé par son groupe, distinct du droit d'export des établissements)
-- Le bouton « Export Calc » est masqué si l'utilisateur n'a pas ce droit
+- Le bouton « Télécharger les résultats (ODS) » est masqué si l'utilisateur n'a pas ce droit
 - L'export est **limité à 10 000 résultats**
 
 #### 4.3.2 Comportement
@@ -311,7 +313,7 @@ L'export contient 23 colonnes :
 | 20 | Avis commission | Avis de la commission (favorable / défavorable) |
 | 21 | Préventionniste en charge du dossier | Nom et prénom |
 | 22 | Pièces jointes ? | « Oui » ou « Non » |
-| 23 | Identifiant Plat'AU | Affiché uniquement si le filtre de provenance Plat'AU est actif |
+| 23 | Identifiant Plat'AU | Identifiant du dossier lorsqu'il est renseigné, quel que soit le filtre de provenance |
 
 ---
 
@@ -395,7 +397,7 @@ Les établissements liés à un dossier sont affichés avec les informations les
 | **RG-RCH-035** | Le filtre **provenance Plat'AU** n'est disponible que si la fonctionnalité Plat'AU est activée dans la configuration de l'application. |
 | **RG-RCH-036** | Les plages de dates sont validées au format `JJ/MM/AAAA`. Une date invalide est ignorée. |
 | **RG-RCH-037** | Le tri par date de création décroissante n'est appliqué que si au moins un critère de filtrage personnalisé est actif. |
-| **RG-RCH-038** | La colonne « Identifiant Plat'AU » dans l'export n'est remplie que si le filtre de provenance Plat'AU est actif. |
+| **RG-RCH-038** | La colonne « Identifiant Plat'AU » dans l'export contient l'identifiant du dossier lorsqu'il est renseigné, quel que soit le filtre de provenance. Elle reste vide en son absence. |
 | **RG-RCH-039** | L'affichage du **temps restant** avant l'échéance de réponse utilise un code couleur variable selon l'urgence. |
 | **RG-RCH-040** | L'objet du dossier affiché dans la liste est **tronqué à 70 caractères** suivi de « (...) » s'il dépasse cette longueur. |
 | **RG-RCH-041** | Les filtres par date de passage en commission et par date de visite s'appliquent comme des plages inclusives aux dates correspondantes du dossier. Lorsqu'une borne est renseignée, les dossiers sans date correspondante sont exclus. Les mêmes critères s'appliquent à la liste et à l'export. |

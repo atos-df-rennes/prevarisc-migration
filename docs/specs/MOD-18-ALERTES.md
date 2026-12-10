@@ -80,6 +80,8 @@ Les modèles de messages d'alerte peuvent contenir des codes entre accolades. Lo
 
 L'administrateur accède à l'écran de configuration via le menu **Administration > Messages des alertes**.
 
+L'accès à cet écran et à la liste des balises nécessite une authentification et le privilège `admin`, sans exiger les privilèges `alerte_statut`, `alerte_avis` ou `alerte_classement`. Les contrôles des privilèges d'alerte pour les destinataires et l'affichage du lien « Alerter » restent inchangés.
+
 - Un **modèle de message** est défini pour chaque type d'alerte (statut, avis, classement).
 - L'éditeur de texte prend en charge le **format riche** (gras, italique, listes, liens, etc.).
 - L'administrateur peut consulter la **liste des informations pouvant être insérées dans le courriel**. Un tableau en présente les libellés.
@@ -143,7 +145,7 @@ Le bouton « Envoyer » est alors remplacé par « Fermer ».
 | **RG-ALT-013** | Le code `{etablissementAvis}` est remplacé par « Présence d'un dossier avec avis différé » si un tel dossier existe. Sinon, il reprend le libellé de l'avis disponible ; pour une cellule, la mention « à l'exploitation » est retirée. Si aucun avis n'est disponible, il est remplacé par « Avis d'exploitation indisponible ». |
 | **RG-ALT-014** | L'objet et le message sont **modifiables** par l'utilisateur avant envoi. Les valeurs pré-remplies servent de proposition par défaut. |
 | **RG-ALT-015** | La sauvegarde des modèles en administration met à jour **tous les modèles affichés** en une seule opération. |
-| **RG-ALT-016** | L'accès à la configuration des modèles d'alerte est réservé au **périmètre d'administration** de l'application. |
+| **RG-ALT-016** | La configuration des modèles d'alerte est accessible depuis le menu **Administration** aux utilisateurs authentifiés disposant du privilège `admin`, sans exigence des privilèges `alerte_statut`, `alerte_avis` ou `alerte_classement`. Cette règle s'applique également à la consultation des balises disponibles. |
 
 ---
 

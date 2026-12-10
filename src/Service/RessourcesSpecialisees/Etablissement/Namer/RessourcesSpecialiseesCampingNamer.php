@@ -15,6 +15,6 @@ final class RessourcesSpecialiseesCampingNamer implements RessourcesSpecialisees
      */
     public function generateName(array $formData): string
     {
-        return 'camp_0_0';
+        return 'camp_'.$formData['groupements'].'_'.$formData['commune'];
     }
 }

@@ -25,7 +25,7 @@ final class RessourcesSpecialiseesEtablissementNameGenerator
         $formData = $request->request->all('ressource_specialisee_etablissement');
 
         $name = 'etablissement_';
-        $namer = self::createNamer($formData['genre']);
+        $namer = self::createNamer((int) $formData['genre']);
 
         return $name.$namer->generateName($formData);
     }

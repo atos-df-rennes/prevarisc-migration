@@ -4,17 +4,27 @@ namespace App\Service\RessourcesSpecialisees\Etablissement\Texter;
 
 use App\Interfaces\RessourcesSpecialiseesEtablissementTexter;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementTextGenerator;
+use App\ValueObject\EtablissementTexter;
 
 /**
  * @phpstan-import-type FormData from RessourcesSpecialiseesEtablissementTextGenerator
  */
 class RessourcesSpecialiseesCampingTexter implements RessourcesSpecialiseesEtablissementTexter
 {
+    public function __construct(private readonly EtablissementTexter $etablissementTexter)
+    {
+    }
+
     /**
      * @param FormData $formData
      */
     public function generateText(array $formData): string
     {
-        return 'Camping (Ignorer les groupements - Ignorer la commune)';
+        $this->etablissementTexter
+            ->setUseUserGroupements($formData['groupements'])
+            ->setUseUserCommune($formData['commune'])
+        ;
+
+        return 'Camping ('.$this->etablissementTexter->getText().')';
     }
 }

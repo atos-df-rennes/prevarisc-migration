@@ -21,7 +21,7 @@ class RessourcesSpecialiseesCelluleTexter implements RessourcesSpecialiseesEtabl
     public function generateText(array $formData): string
     {
         $this->etablissementTexter
-            ->setTypesActivites($formData['typesActivites'] ?? null)
+            ->setTypesActivites($formData['typesActivites'] ?? null, $formData['typesActivitesExclus'] ?? null)
         ;
 
         return 'Cellule ('.$this->etablissementTexter->getText().' - Toutes les catégories)';

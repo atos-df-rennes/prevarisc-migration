@@ -662,10 +662,16 @@ peut indiquer le chemin de l'installation de la passerelle. Si cette dernière
 n'est pas fournie, 3.0 recherche par défaut le répertoire frère
 `prevarisc-passerelle-platau`.
 
-`PLATAU_CONFIG_FILE` se configure dans `.env`. `PREVARISC_PLATAU_PATH` doit
-être fourni dans l'environnement du processus qui en a besoin (par exemple via
-`SetEnv` dans le VirtualHost pour les requêtes Apache, ou dans l'environnement
-de la tâche planifiée concernée) :
+`PLATAU_CONFIG_FILE` et `PREVARISC_PLATAU_PATH` peuvent être configurées dans
+`.env.local` :
+
+```dotenv
+PLATAU_CONFIG_FILE=config.json
+PREVARISC_PLATAU_PATH=/chemin/vers/prevarisc-passerelle-platau
+```
+
+Il est également possible de fournir ces variables dans l'environnement du
+processus, par exemple via `SetEnv` dans le VirtualHost pour les requêtes Apache :
 
 ```apache
 SetEnv PREVARISC_PLATAU_PATH "/chemin/vers/prevarisc-passerelle-platau"

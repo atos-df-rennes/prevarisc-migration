@@ -22,8 +22,10 @@ class RessourcesSpecialiseesZoneTexter implements RessourcesSpecialiseesEtabliss
     {
         $this->etablissementTexter
             ->setClassements($formData['classements'] ?? null)
+            ->setUseUserGroupements($formData['groupements'])
+            ->setUseUserCommune($formData['commune'])
         ;
 
-        return 'Zone ('.$this->etablissementTexter->getText().' - Ignorer les groupements - Ignorer la commune)';
+        return 'Zone ('.$this->etablissementTexter->getText().')';
     }
 }

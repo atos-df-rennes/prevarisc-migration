@@ -16,6 +16,7 @@ use App\Repository\DateCommissionRepository;
 use App\Service\DataStore\DataStore;
 use App\Service\Descriptif;
 use App\Service\DossierPrescriptionService;
+use App\Service\Odt\LocalSommeilBalise;
 use App\Service\Odt\OdtWriter;
 use App\Service\Rapport\PrescriptionArrayHelper;
 use App\Utils\DateFormatterFr;
@@ -36,7 +37,7 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class CommissionDocumentGenerationService
 {
-    public function __construct(private EntityManagerInterface $em, private DataStore $dataStore, private LoggerInterface $logger, private CommissionMembreEligibilityChecker $eligibilityChecker, private Descriptif $descriptif, private DateCommissionRepository $dateCommissionRepo, private OdtWriter $odtWriter, private DossierPrescriptionService $prescriptionService, private CommissionDataProvider $dataProvider, private string $courriersMembresRealDataPath, private string $documentsCommissionRealDataPath)
+    public function __construct(private EntityManagerInterface $em, private DataStore $dataStore, private LoggerInterface $logger, private CommissionMembreEligibilityChecker $eligibilityChecker, private Descriptif $descriptif, private DateCommissionRepository $dateCommissionRepo, private OdtWriter $odtWriter, private DossierPrescriptionService $prescriptionService, private CommissionDataProvider $dataProvider, private string $courriersMembresRealDataPath, private string $documentsCommissionRealDataPath, private LocalSommeilBalise $localSommeilBalise)
     {
     }
 
@@ -1070,6 +1071,7 @@ final readonly class CommissionDocumentGenerationService
 
         $this->addChamp($segment, 'categorieEtab', $informations['LIBELLE_CATEGORIE'] ?? '');
         $this->addChamp($segment, 'typeLettreP', $informations['LIBELLE_TYPE_PRINCIPAL'] ?? '');
+        $this->addChamp($segment, 'localSommeil', $this->localSommeilBalise->resoudre($informations));
         $this->addChamp($segment, 'natureDossier', $dossierInfos['LIBELLE_DOSSIERNATURE'] ?? '');
         $this->addChamp($segment, 'referenceCourrier', $dossierInfos['REFCOURRIER_DOSSIER'] ?? '');
         $this->addChamp($segment, 'objetDossier', $dossierInfos['OBJET_DOSSIER'] ?? '');
@@ -1418,6 +1420,7 @@ final readonly class CommissionDocumentGenerationService
         $this->addChamp($infosDoss, 'dateVisite', $dateVisite);
         $this->addChamp($infosDoss, 'categorieEtab', $informations['LIBELLE_CATEGORIE'] ?? '');
         $this->addChamp($infosDoss, 'typeLettreP', $informations['LIBELLE_TYPE_PRINCIPAL'] ?? '');
+        $this->addChamp($infosDoss, 'localSommeil', $this->localSommeilBalise->resoudre($informations));
         $this->addChamp($infosDoss, 'natureDossier', $dossierInfos['LIBELLE_DOSSIERNATURE'] ?? '');
         $this->addChamp($infosDoss, 'referenceCourrier', $dossierInfos['REFCOURRIER_DOSSIER'] ?? '');
         $this->addChamp($infosDoss, 'objetDossier', $dossierInfos['OBJET_DOSSIER'] ?? '');
@@ -1602,6 +1605,7 @@ final readonly class CommissionDocumentGenerationService
                 $this->addChamp($dossInfos, 'nomEtab', $pvInformations['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '');
                 $this->addChamp($dossInfos, 'categorieEtab', $pvInformations['LIBELLE_CATEGORIE'] ?? '');
                 $this->addChamp($dossInfos, 'typeEtab', $pvInformations['LIBELLE_TYPE_PRINCIPAL'] ?? '');
+                $this->addChamp($dossInfos, 'localSommeil', $this->localSommeilBalise->resoudre($pvInformations));
 
                 // Avis
                 /** @var int|string|null $avisDossierPvRaw */
@@ -1770,6 +1774,7 @@ final readonly class CommissionDocumentGenerationService
                 $this->addChamp($dossInfos, 'nomEtab', $crInformations['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '');
                 $this->addChamp($dossInfos, 'categorieEtab', $crInformations['LIBELLE_CATEGORIE'] ?? '');
                 $this->addChamp($dossInfos, 'typeEtab', $crInformations['LIBELLE_TYPE_PRINCIPAL'] ?? '');
+                $this->addChamp($dossInfos, 'localSommeil', $this->localSommeilBalise->resoudre($crInformations));
 
                 // Avis
                 /** @var int|string|null $avisDossierCrRaw */

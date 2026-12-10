@@ -15,6 +15,8 @@
 {% set libelle_descriptif = app.request.attributes.get('libelle_descriptif')|default('Descriptif') %}
 {% set libelle_effectifs_degagements = app.request.attributes.get('libelle_effectifs_degagements')|default('Effectifs et Dégagements') %}
 {% set has_avis_derogations = app.request.attributes.get('has_avis_derogations') ?? false %}
+{% set can_edit_etablissement = etablissement is defined and etablissement is not null and is_granted('edit_ets', etablissement) %}
+{% set can_add_dossier = is_granted('add_dossier') %}
 
 {% block lateral_navigation %}
     {% if etablissement is defined and etablissement is not null %}
@@ -91,12 +93,14 @@
                 </a>
             </li>
             <li class="nav-header">Actions</li>
-            <li>
-                <a href="{{ path('dossier_new', {etablissement: etablissement.id}) }}">
-                    <span class="glyphicon glyphicon-plus" aria-hidden="true"></span>
-                    Ajouter un dossier
-                </a>
-            </li>
+            {% if can_add_dossier %}
+                <li>
+                    <a href="{{ path('dossier_new', {etablissement: etablissement.id}) }}">
+                        <span class="glyphicon glyphicon-plus" aria-hidden="true"></span>
+                        Ajouter un dossier
+                    </a>
+                </li>
+            {% endif %}
 
             {% if is_granted('delete_etablissement') and app.current_route is same as('etablissement_informations') %}
                 <li>

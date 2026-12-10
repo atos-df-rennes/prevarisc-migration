@@ -24,11 +24,8 @@ final class PlatauHealthcheckHttpTest extends TestCase
 {
     private string $projectDir;
 
-    private string|false $previousPlatauPath;
-
     protected function setUp(): void
     {
-        $this->previousPlatauPath = getenv('PREVARISC_PLATAU_PATH');
         $this->projectDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'prevarisc-platau-'.uniqid('', true);
         mkdir($this->projectDir.DIRECTORY_SEPARATOR.'var', 0777, true);
         mkdir($this->projectDir.DIRECTORY_SEPARATOR.'platau', 0777, true);
@@ -36,7 +33,6 @@ final class PlatauHealthcheckHttpTest extends TestCase
 
     protected function tearDown(): void
     {
-        putenv(false === $this->previousPlatauPath ? 'PREVARISC_PLATAU_PATH' : 'PREVARISC_PLATAU_PATH='.$this->previousPlatauPath);
         foreach (glob($this->projectDir.'/var/*') ?: [] as $file) {
             unlink($file);
         }
@@ -59,14 +55,13 @@ final class PlatauHealthcheckHttpTest extends TestCase
         $config = ['platau.options' => ['PISTE_CLIENT_ID' => 'id', 'PISTE_CLIENT_SECRET' => 'secret'] + $options];
         file_put_contents($platauDir.'/config.json', json_encode($config));
 
-        putenv('PREVARISC_PLATAU_PATH='.$platauDir);
-
         $logger = new NullLogger();
         $config = new PlatauGatewayConfig(
             'config.json',
             $this->projectDir,
             $logger,
-            $proxy ?? new ProxyConfigurationService(false, '0', 0, '', '', '')
+            $proxy ?? new ProxyConfigurationService(false, '0', 0, '', '', ''),
+            $platauDir
         );
 
         return new PlatauHealthcheckService(
