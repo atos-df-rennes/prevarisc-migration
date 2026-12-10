@@ -8,9 +8,9 @@ use App\Repository\EtablissementActiviteRepository;
 /**
  * @phpstan-import-type FormData from RessourcesSpecialiseesEtablissementTextGenerator
  */
-class RessourcesSpecialiseesTypesActivitesResolver
+final readonly class RessourcesSpecialiseesTypesActivitesResolver
 {
-    public function __construct(private readonly EtablissementActiviteRepository $repository)
+    public function __construct(private EtablissementActiviteRepository $repository)
     {
     }
 
