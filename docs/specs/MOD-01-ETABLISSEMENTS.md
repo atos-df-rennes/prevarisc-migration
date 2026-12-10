@@ -514,6 +514,7 @@ Les cellules sont des sous-entités d'un ERP ou d'un IGH. Elles :
 - Héritent de la **périodicité** de leur parent via la hiérarchie.
 - N'ont **pas d'adresse propre** (adresse remontée depuis le site racine).
 - N'ont **pas de commission** propre.
+- Sont soumises, pour leur lecture et leur modification, aux droits sur leur parent direct non supprimé en plus des droits propres aux cellules (MOD-05, section 5.2.1).
 
 ### Sites
 
