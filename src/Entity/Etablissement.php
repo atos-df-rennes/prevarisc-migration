@@ -416,18 +416,26 @@ class Etablissement
         return $latest;
     }
 
+    public function getParentActif(): ?self
+    {
+        foreach ($this->getParents() as $parent) {
+            if (null === $parent->getDateSuppression()) {
+                return $parent;
+            }
+        }
+
+        return null;
+    }
+
     public function getCategorieEffective(): ?EtablissementCategorie
     {
         $informations = $this->getLatestInformations();
         $genre = $informations->getGenre();
 
         if ($genre instanceof Genre && GenreEtablissement::CELLULE === $genre->getId()) {
-            foreach ($this->getParents() as $parent) {
-                if (null === $parent->getDateSuppression()) {
-                    $parentInformations = $parent->getLatestInformationsOrNull();
-
-                    return $parentInformations?->getCategorie();
-                }
+            $parent = $this->getParentActif();
+            if ($parent instanceof self) {
+                return $parent->getLatestInformationsOrNull()?->getCategorie();
             }
         }
 

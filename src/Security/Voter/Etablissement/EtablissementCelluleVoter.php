@@ -8,6 +8,7 @@ use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementCelluleVoter extends EtablissementVoter
@@ -16,6 +17,7 @@ class EtablissementCelluleVoter extends EtablissementVoter
         private readonly ResourcesRepository $resourcesRepository,
         private readonly PrivilegesRepository $privilegesRepository,
         private readonly VoterUtils $voterUtils,
+        private readonly AccessDecisionManagerInterface $accessDecisionManager,
     ) {
     }
 
@@ -59,7 +61,15 @@ class EtablissementCelluleVoter extends EtablissementVoter
             if ($privilege && $userPrivileges->contains($privilege)
                 && $this->voterUtils->isTypeActiviteAndCategorieAllowed($subject, $typesActivites, $categories)
             ) {
-                return true;
+                $parent = $subject->getParentActif();
+                if (null === $parent) {
+                    return true;
+                }
+
+                $parentGenre = $parent->getLatestInformationsOrNull()?->getGenre()?->getId();
+
+                return in_array($parentGenre, [GenreEtablissement::ERP, GenreEtablissement::IGH], true)
+                    && $this->accessDecisionManager->decide($token, [$attribute], $parent);
             }
         }
 

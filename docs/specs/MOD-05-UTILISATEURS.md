@@ -249,7 +249,9 @@ Pour les ressources ERP et Cellule, l'administrateur choisit le périmètre des 
 
 En mode « tous sauf », les types non exclus présents au moment de la création sont les seuls autorisés par ce critère : un type ajouté ultérieurement n'est pas automatiquement couvert. Le libellé automatique mentionne les types exclus ; un libellé personnalisé reste prioritaire. Exclure tous les types disponibles est refusé avec un message d'erreur, sans création de ressource ni de privilège.
 
-Le formulaire cellule ne propose pas de filtre de catégorie. Si une ressource existante contient néanmoins une liste de catégories non nulle, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les listes sont évaluées par identifiant exact ; `0` autorise toutes les valeurs, y compris une catégorie absente. Les ressources standard dont la catégorie est `0` conservent leurs droits.
+Le formulaire cellule ne propose pas de filtre de catégorie. Si une ressource existante contient néanmoins une liste de catégories non nulle, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité propre à la cellule. Les listes sont évaluées par identifiant exact ; `0` autorise toutes les valeurs, y compris une catégorie absente.
+
+Pour lire ou modifier une cellule, l'utilisateur doit disposer à la fois d'une ressource Cellule correspondante portant le privilège demandé et du même privilège sur son parent direct non supprimé. Les critères de la ressource du parent, notamment la commission et les restrictions territoriales lorsqu'ils sont activés, s'appliquent ainsi à l'accès à la cellule. Si aucun parent direct non supprimé n'existe, seule la ressource Cellule est vérifiée. Si le parent actif n'a pas de fiche ou n'est ni un ERP ni un IGH, l'accès est refusé. Ces règles s'appliquent également aux ressources existantes, sans changement de leur nom ni des privilèges attribués.
 
 **Habitation — Formulaire affiche :** Familles, Groupements, Commune
 
@@ -290,9 +292,9 @@ Le formulaire cellule ne propose pas de filtre de catégorie. Si une ressource e
 
 Pour le filtre Groupements, au moins une adresse de l'établissement doit appartenir à une commune d'un groupement de l'utilisateur. Pour le filtre Commune, au moins une adresse doit appartenir à sa commune de rattachement. Sans rattachement utilisateur correspondant ou sans adresse correspondante, un filtre activé refuse l'accès.
 
-Les critères activés d'une même ressource sont **cumulatifs (ET)**, y compris les critères techniques et de commission déjà applicables. Les deux critères territoriaux peuvent être satisfaits par des adresses différentes. L'accès en lecture ou modification est accordé si **au moins une ressource (OU)** satisfait tous ses critères et porte le privilège correspondant dans le groupe de l'utilisateur.
+Les critères activés d'une même ressource sont **cumulatifs (ET)**, y compris les critères techniques et de commission déjà applicables. Les deux critères territoriaux peuvent être satisfaits par des adresses différentes. L'accès en lecture ou modification exige qu'**au moins une ressource (OU)** satisfasse tous ses critères et porte le privilège correspondant dans le groupe de l'utilisateur ; pour une cellule ayant un parent actif, l'accès au parent est également requis comme indiqué ci-dessus.
 
-Ces règles s'appliquent aussi aux ressources personnalisées déjà enregistrées, sans renommage ni réattribution automatique des privilèges. Une ressource dont les deux filtres territoriaux valent `0` conserve son périmètre non territorial. Les ressources Cellule et les critères de commission ne sont pas modifiés par cette évolution.
+Ces règles s'appliquent aussi aux ressources personnalisées déjà enregistrées, sans renommage ni réattribution automatique des privilèges. Une ressource dont les deux filtres territoriaux valent `0` conserve son périmètre non territorial. Les critères de commission restent inchangés.
 
 Ainsi, **deux utilisateurs du même groupe peuvent avoir accès à des établissements différents** en fonction de leurs domaines de compétences respectifs.
 
