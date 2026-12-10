@@ -299,8 +299,8 @@ L'export contient 23 colonnes :
 
 | # | Colonne | Description |
 |---|---------|-------------|
-| 1 | Groupement | Groupement territorial |
-| 2 | Commune | Commune de l'établissement lié |
+| 1 | Groupement | Groupement territorial de l'adresse de rattachement (RG-RCH-042) |
+| 2 | Commune | Commune de l'adresse de rattachement (RG-RCH-042) |
 | 3 | Catégorie | Catégorie effective de l'établissement lié (RG-ETB-062) |
 | 4 | Type | Type réglementaire de l'établissement lié |
 | 5 | Activité | Activité de l'établissement lié |
@@ -408,6 +408,7 @@ Le chargement des **dossiers liés** à un dossier parent n'est pas implémenté
 | **RG-RCH-039** | L'affichage du **temps restant** avant l'échéance de réponse utilise un code couleur variable selon l'urgence. |
 | **RG-RCH-040** | L'objet du dossier affiché dans la liste est **tronqué à 70 caractères** suivi de « (...) » s'il dépasse cette longueur. |
 | **RG-RCH-041** | Les filtres par date de passage en commission et par date de visite s'appliquent comme des plages inclusives aux dates correspondantes du dossier. Lorsqu'une borne est renseignée, les dossiers sans date correspondante sont exclus. Les mêmes critères s'appliquent à la liste et à l'export. |
+| **RG-RCH-042** | Les filtres commune, voie, numéro et groupement territorial portent sur l'adresse de rattachement de l'établissement lié au dossier, dans la liste comme dans l'export. Pour une cellule, il s'agit de son adresse propre si elle existe, sinon de celle de son parent direct. Pour un site, il s'agit de l'adresse de l'enfant ayant le plus grand effectif total (public et personnel) ; à égalité, l'enfant ayant le plus petit identifiant est retenu. Pour les autres genres, il s'agit de l'adresse propre. Si l'adresse retenue n'existe pas, le dossier ne correspond pas à ces filtres et les colonnes géographiques de l'export restent vides. Le legacy ne recherchait que sur l'adresse propre. |
 
 ---
 

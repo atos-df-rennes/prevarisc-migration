@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Dto\Repository\DossierSearchResultDto;
+use App\Service\Etablissement\AdresseRattachementSql;
 use App\Service\Etablissement\CategorieEffectiveSql;
 use App\Service\Search\SearchQueryHelper;
 use Doctrine\DBAL\Connection;
@@ -113,7 +114,7 @@ class DossierSearchService
             LEFT JOIN genre ON genre.ID_GENRE = eia.ID_GENRE
             LEFT JOIN avis ON d.AVIS_DOSSIER_COMMISSION = avis.ID_AVIS
             LEFT JOIN dossierdocurba ON dossierdocurba.ID_DOSSIER = d.ID_DOSSIER
-            LEFT JOIN etablissementadresse ea ON ea.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
+            LEFT JOIN etablissementadresse ea ON ea.ID_ETABLISSEMENT = '.AdresseRattachementSql::expression('e', 'eia').'
             LEFT JOIN adressecommune ON ea.NUMINSEE_COMMUNE = adressecommune.NUMINSEE_COMMUNE
             LEFT JOIN platauconsultation ON d.ID_PLATAU = platauconsultation.ID_PLATAU';
 
@@ -373,7 +374,8 @@ class DossierSearchService
             INNER JOIN dossiertype ON dossiertype.ID_DOSSIERTYPE = dossiernatureliste.ID_DOSSIERTYPE';
             $sqlFromCountAdresse = '
             LEFT JOIN etablissementdossier e ON d.ID_DOSSIER = e.ID_DOSSIER
-            LEFT JOIN etablissementadresse ea ON ea.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
+            LEFT JOIN etablissementinformationsactuel eia ON e.ID_ETABLISSEMENT = eia.ID_ETABLISSEMENT
+            LEFT JOIN etablissementadresse ea ON ea.ID_ETABLISSEMENT = '.AdresseRattachementSql::expression('e', 'eia').'
             LEFT JOIN adressecommune ON ea.NUMINSEE_COMMUNE = adressecommune.NUMINSEE_COMMUNE';
             $sqlFromCountDocUrba = '
             LEFT JOIN dossierdocurba ON dossierdocurba.ID_DOSSIER = d.ID_DOSSIER';
@@ -572,7 +574,7 @@ class DossierSearchService
             LEFT JOIN dossierpreventionniste ON dossierpreventionniste.ID_DOSSIER = d.ID_DOSSIER
             LEFT JOIN utilisateur ON dossierpreventionniste.ID_PREVENTIONNISTE = utilisateur.ID_UTILISATEUR
             LEFT JOIN utilisateurinformations ON utilisateurinformations.ID_UTILISATEURINFORMATIONS = utilisateur.ID_UTILISATEURINFORMATIONS
-            LEFT JOIN etablissementadresse ea ON ea.ID_ETABLISSEMENT = ei.ID_ETABLISSEMENT
+            LEFT JOIN etablissementadresse ea ON ea.ID_ETABLISSEMENT = '.AdresseRattachementSql::expression('e', 'ei').'
             LEFT JOIN adressecommune ON ea.NUMINSEE_COMMUNE = adressecommune.NUMINSEE_COMMUNE
             LEFT JOIN groupementcommune ON groupementcommune.NUMINSEE_COMMUNE = adressecommune.NUMINSEE_COMMUNE
             LEFT JOIN groupement ON groupement.ID_GROUPEMENT = groupementcommune.ID_GROUPEMENT
