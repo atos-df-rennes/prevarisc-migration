@@ -4,7 +4,7 @@
 {% set statut_id = derniere_information ? derniere_information.statut.id : null %}
 {% set nb_enfants = etablissement.filsActifs|length %}
 {% set type = derniere_information.type|default(null) %}
-{% set categorie = derniere_information.categorie|default(null) %}
+{% set categorie = etablissement.categorieEffective %}
 {% set genre = derniere_information.genre|default(null) %}
 {% set type_asset_path = type ? 'images/types/b/icone-type-' ~ type.libelle ~ '.png' : null %}
 {% set classement = {
