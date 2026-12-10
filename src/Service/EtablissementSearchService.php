@@ -57,7 +57,7 @@ class EtablissementSearchService
         int $count = 50,
         int $page = 1
     ): array {
-        $searchId = 'search_etablissements_v2_'.md5(serialize(func_get_args()));
+        $searchId = 'search_etablissements_'.md5(serialize(func_get_args()));
 
         /** @var array{results: array<int|string, array<string, mixed>>, search_metadata: array{count: int, current_page: int}} $cached */
         $cached = $this->searchCache->get($searchId, function (ItemInterface $item) use (

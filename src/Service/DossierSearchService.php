@@ -59,7 +59,7 @@ class DossierSearchService
         int $page = 1,
         ?array $criterias = null
     ): array {
-        $searchId = 'search_dossiers_v2_'.md5(serialize(func_get_args()));
+        $searchId = 'search_dossiers_'.md5(serialize(func_get_args()));
 
         /** @var array{results: array<string, DossierSearchResultDto>, search_metadata: array{count: int, current_page: int}} $cached */
         $cached = $this->searchCache->get($searchId, function (ItemInterface $item) use (
