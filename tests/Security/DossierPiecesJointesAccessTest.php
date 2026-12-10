@@ -66,7 +66,7 @@ final class DossierPiecesJointesAccessTest extends TestCase
 
     public static function accessScenarios(): iterable
     {
-        foreach (['index', 'form', 'add', 'delete', 'check'] as $action) {
+        foreach (['index', 'form', 'add', 'edit', 'delete', 'check'] as $action) {
             yield "$action : les deux droits" => [$action, true, true];
             yield "$action : lecture seule" => [$action, true, false];
             yield "$action : ordre du jour seul" => [$action, false, true];
@@ -92,8 +92,8 @@ final class DossierPiecesJointesAccessTest extends TestCase
         $twig->addFunction(new TwigFunction('is_granted', static fn (string $attribute, mixed $subject = null): bool => match ($attribute) {
             'modification_odj' => $canModifyAgenda,
             'edit_doss' => $canEdit && $subject === $dossier,
-            // Le voter des pièces jointes délègue au droit de modification du dossier, refusé si verrouillé.
-            DossierPieceJointeVoter::MODIFICATION, DossierPieceJointeVoter::SUPPRESSION => $canEdit && !$locked,
+            // Le voter des pièces jointes exige modification_odj sur un dossier non verrouillé.
+            DossierPieceJointeVoter::MODIFICATION, DossierPieceJointeVoter::SUPPRESSION => $canModifyAgenda && !$locked,
             default => false,
         }));
 
@@ -110,7 +110,8 @@ final class DossierPiecesJointesAccessTest extends TestCase
         $this->assertStringContainsString('href="/dossier_pieces_jointes_zip"', $html);
         $this->assertSame($canModifyAgenda && !$locked, str_contains($html, 'id="btn-add-pj"'));
         $this->assertSame($canModifyAgenda && !$locked, str_contains($html, 'id="btn-toggle-dropzone"'));
-        $this->assertSame($canModifyAgenda && $canEdit && !$locked, str_contains($html, 'btn-delete-pj'));
+        $this->assertSame($canModifyAgenda && !$locked, str_contains($html, 'btn-delete-pj'));
+        $this->assertSame($canModifyAgenda && !$locked, str_contains($html, 'href="/dossier_pieces_jointes_edit"'));
         $this->assertSame($canEdit && !$locked, str_contains($html, 'btn-retry-platau'));
     }
 
