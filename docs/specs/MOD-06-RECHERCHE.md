@@ -53,7 +53,7 @@ Tous les filtres suivants sont combinables entre eux (conditions cumulatives en 
 | 3 | **Avis d'exploitation** | Sélection multiple | « Favorable » / « Défavorable » | Tous les avis |
 | 4 | **Commission compétente** | Sélection multiple | Liste des commissions de sécurité du référentiel | Toutes les commissions |
 | 5 | **Genre** | Sélection multiple | Liste des genres du référentiel (site, établissement, cellule, IGH, habitation…) | Tous les genres |
-| 6 | **Catégorie** | Sélection multiple | Liste des catégories (1ʳᵉ à 5ᵉ) | Toutes les catégories |
+| 6 | **Catégorie** | Sélection multiple | Liste des catégories effectives (1ʳᵉ à 5ᵉ ; RG-ETB-062) | Toutes les catégories |
 | 7 | **Classe** | Sélection multiple | Liste des classes (pour les ERT) | Toutes les classes |
 | 8 | **Famille** | Sélection multiple | Liste des familles (pour les habitations) | Toutes les familles |
 | 9 | **Type d'activité** | Sélection multiple | Liste des types d'activité, groupée par type (J, L, M, N, O…) | Tous les types |
@@ -96,7 +96,7 @@ Chaque résultat affiché comporte :
 
 | Information | Détail |
 |-------------|--------|
-| Type, genre et catégorie | Sous le nom : icône du type (si disponible), libellé du type, catégorie précédée de « Cat. » et 4 premières lettres du genre en majuscules, dans cet ordre. Exemple : « icône M - Cat. 5 - ÉTAB ». La catégorie n'est affichée que si elle est renseignée ; son libellé complet reste accessible au survol. Les éléments absents et leurs séparateurs sont masqués. |
+| Type, genre et catégorie | Sous le nom : icône du type (si disponible), libellé du type, catégorie effective (RG-ETB-062) précédée de « Cat. » et 4 premières lettres du genre en majuscules, dans cet ordre. Exemple : « icône M - Cat. 5 - ÉTAB ». La catégorie n'est affichée que si elle est renseignée ; son libellé complet reste accessible au survol. Les éléments absents et leurs séparateurs sont masqués. |
 | Libellé | Nom de l'établissement (lien vers la fiche). Si vide : « Libellé non renseigné » |
 | Commune | Affichée selon le genre : commune du site (pour un site), commune de la cellule (pour une cellule), commune de l'adresse directe (sinon) |
 | Avis d'exploitation | Favorable / Défavorable / Avis différé / Avis d'exploitation indisponible, avec date de l'avis (date de visite ou date de passage en commission) |
@@ -144,7 +144,7 @@ L'export contient les 24 colonnes suivantes :
 | # | Colonne | Description |
 |---|---------|-------------|
 | 1 | Commune | Commune de l'adresse de l'établissement |
-| 2 | Catégorie | Catégorie ERP (1ʳᵉ, 2ᵉ…) |
+| 2 | Catégorie | Catégorie effective ERP ou cellule (1ʳᵉ, 2ᵉ… ; RG-ETB-062) |
 | 3 | Type | Type réglementaire (J, L, M…) |
 | 4 | Activité | Libellé de l'activité |
 | 5 | Commission compétente | Nom de la commission |
@@ -301,7 +301,7 @@ L'export contient 23 colonnes :
 |---|---------|-------------|
 | 1 | Groupement | Groupement territorial |
 | 2 | Commune | Commune de l'établissement lié |
-| 3 | Catégorie | Catégorie de l'établissement lié |
+| 3 | Catégorie | Catégorie effective de l'établissement lié (RG-ETB-062) |
 | 4 | Type | Type réglementaire de l'établissement lié |
 | 5 | Activité | Activité de l'établissement lié |
 | 6 | Code/identifiant établissement | Identifiant de l'établissement lié |

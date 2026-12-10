@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Dto\Repository\DossierSearchResultDto;
+use App\Service\Etablissement\CategorieEffectiveSql;
 use App\Service\Search\SearchQueryHelper;
 use Doctrine\DBAL\Connection;
 use Symfony\Contracts\Cache\ItemInterface;
@@ -58,7 +59,7 @@ class DossierSearchService
         int $page = 1,
         ?array $criterias = null
     ): array {
-        $searchId = 'search_dossiers_'.md5(serialize(func_get_args()));
+        $searchId = 'search_dossiers_v2_'.md5(serialize(func_get_args()));
 
         /** @var array{results: array<string, DossierSearchResultDto>, search_metadata: array{count: int, current_page: int}} $cached */
         $cached = $this->searchCache->get($searchId, function (ItemInterface $item) use (
@@ -92,7 +93,7 @@ class DossierSearchService
             ) AS ECHEANCIER_TRAVAUX,
             dossiernatureliste.LIBELLE_DOSSIERNATURE, dossiernatureliste.ID_DOSSIERNATURE,
             dossiertype.LIBELLE_DOSSIERTYPE,
-            eia.LIBELLE_ETABLISSEMENTINFORMATIONS, eia.ID_ETABLISSEMENT, eia.ID_CATEGORIE,
+            eia.LIBELLE_ETABLISSEMENTINFORMATIONS, eia.ID_ETABLISSEMENT, categorie.ID_CATEGORIE,
             type.ID_TYPE, type.LIBELLE_TYPE,
             categorie.LIBELLE_CATEGORIE,
             genre.LIBELLE_GENRE,
@@ -108,7 +109,7 @@ class DossierSearchService
             LEFT JOIN etablissementdossier e ON d.ID_DOSSIER = e.ID_DOSSIER
             LEFT JOIN etablissementinformationsactuel eia ON e.ID_ETABLISSEMENT = eia.ID_ETABLISSEMENT
             LEFT JOIN type ON type.ID_TYPE = eia.ID_TYPE
-            LEFT JOIN categorie ON categorie.ID_CATEGORIE = eia.ID_CATEGORIE
+            LEFT JOIN categorie ON categorie.ID_CATEGORIE = '.CategorieEffectiveSql::expression('eia').'
             LEFT JOIN genre ON genre.ID_GENRE = eia.ID_GENRE
             LEFT JOIN avis ON d.AVIS_DOSSIER_COMMISSION = avis.ID_AVIS
             LEFT JOIN dossierdocurba ON dossierdocurba.ID_DOSSIER = d.ID_DOSSIER
@@ -529,7 +530,7 @@ class DossierSearchService
             dossiernatureliste.LIBELLE_DOSSIERNATURE, dossiernatureliste.ID_DOSSIERNATURE,
             dossiertype.LIBELLE_DOSSIERTYPE,
             commission.LIBELLE_COMMISSION,
-            ei.LIBELLE_ETABLISSEMENTINFORMATIONS, ei.ID_ETABLISSEMENT, ei.ID_CATEGORIE,
+            ei.LIBELLE_ETABLISSEMENTINFORMATIONS, ei.ID_ETABLISSEMENT, categorie.ID_CATEGORIE,
             e.NUMEROID_ETABLISSEMENT,
             categorie.LIBELLE_CATEGORIE,
             type.ID_TYPE, type.LIBELLE_TYPE AS LIBELLE_TYPE_ETABLISSEMENT,
@@ -558,7 +559,7 @@ class DossierSearchService
                     FROM etablissementinformations etablissementinformations2
                     WHERE etablissementinformations2.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
                 )
-            LEFT JOIN categorie ON categorie.ID_CATEGORIE = ei.ID_CATEGORIE
+            LEFT JOIN categorie ON categorie.ID_CATEGORIE = '.CategorieEffectiveSql::expression('ei').'
             LEFT JOIN type ON type.ID_TYPE = ei.ID_TYPE
             LEFT JOIN typeactivite ON ei.ID_TYPEACTIVITE = typeactivite.ID_TYPEACTIVITE
             LEFT JOIN statut ON ei.ID_STATUT = statut.ID_STATUT
