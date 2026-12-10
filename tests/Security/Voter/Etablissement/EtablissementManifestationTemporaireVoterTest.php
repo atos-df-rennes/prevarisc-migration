@@ -16,9 +16,8 @@ use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementManifestationTemporaireVoter;
 use App\Security\Voter\Etablissement\EtablissementVoter;
+use App\Service\Voter\VoterUtils;
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,7 +49,8 @@ final class EtablissementManifestationTemporaireVoterTest extends TestCase
         $this->voter = new EtablissementManifestationTemporaireVoter(
             $this->resourcesRepository,
             $this->privilegesRepository,
-            $this->logger
+            $this->logger,
+            new VoterUtils()
         );
     }
 
@@ -77,33 +77,12 @@ final class EtablissementManifestationTemporaireVoterTest extends TestCase
     {
         $this->resourcesRepository
             ->method('findRessourcesSpecialiseesEtablissementManifestationTemporaire')
-            ->willThrowException(new NoResultException());
+            ->willReturn([]);
 
         $this->logger
             ->expects($this->once())
             ->method('warning')
             ->with("Aucune règle trouvée pour les manifestations temporaires. Il est recommandé d'en ajouter une.");
-
-        $this->token->method('getUser')->willReturn($this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $this->createStub(Groupe::class)]));
-
-        $etablissement = $this->createEtablissementMock();
-
-        $this->assertSame(
-            VoterInterface::ACCESS_DENIED,
-            $this->voter->vote($this->token, $etablissement, [EtablissementVoter::LECTURE])
-        );
-    }
-
-    public function testDenyIfMultipleResourcesFound(): void
-    {
-        $this->resourcesRepository
-            ->method('findRessourcesSpecialiseesEtablissementManifestationTemporaire')
-            ->willThrowException(new NonUniqueResultException());
-
-        $this->logger
-            ->expects($this->once())
-            ->method('warning')
-            ->with('Plusieurs règles trouvées pour les manifestations temporaires. Il est recommandé de supprimer les doublons.');
 
         $this->token->method('getUser')->willReturn($this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $this->createStub(Groupe::class)]));
 
@@ -122,7 +101,7 @@ final class EtablissementManifestationTemporaireVoterTest extends TestCase
 
         $this->resourcesRepository
             ->method('findRessourcesSpecialiseesEtablissementManifestationTemporaire')
-            ->willReturn($resource);
+            ->willReturn([$resource]);
 
         $this->token->method('getUser')->willReturn(null);
 
@@ -141,7 +120,7 @@ final class EtablissementManifestationTemporaireVoterTest extends TestCase
 
         $this->resourcesRepository
             ->method('findRessourcesSpecialiseesEtablissementManifestationTemporaire')
-            ->willReturn($resource);
+            ->willReturn([$resource]);
 
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => null]);
         $this->token->method('getUser')->willReturn($user);
@@ -161,7 +140,7 @@ final class EtablissementManifestationTemporaireVoterTest extends TestCase
 
         $this->resourcesRepository
             ->method('findRessourcesSpecialiseesEtablissementManifestationTemporaire')
-            ->willReturn($resource);
+            ->willReturn([$resource]);
 
         $privilege = $this->createStub(Privileges::class);
         $this->privilegesRepository

@@ -15,6 +15,6 @@ class RessourcesSpecialiseesIopNamer implements RessourcesSpecialiseesEtablissem
      */
     public function generateName(array $formData): string
     {
-        return 'iop_0_0';
+        return 'iop_'.$formData['groupements'].'_'.$formData['commune'];
     }
 }

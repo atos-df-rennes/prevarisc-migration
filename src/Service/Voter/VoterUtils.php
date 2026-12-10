@@ -2,6 +2,7 @@
 
 namespace App\Service\Voter;
 
+use App\Entity\Commune;
 use App\Entity\Etablissement;
 use App\Entity\EtablissementActivite;
 use App\Entity\EtablissementCategorie;
@@ -41,7 +42,7 @@ class VoterUtils
             foreach ($bupAdresses as $bupAdresse) {
                 $commune = $bupAdresse->getCommune();
 
-                if ($commune === $userCommune) {
+                if ($userCommune instanceof Commune && $commune === $userCommune) {
                     $checkCommune = true;
                     break;
                 }

@@ -81,6 +81,7 @@ class EtablissementController extends AbstractController implements Etablissemen
                 /** @var Utilisateur|null $user */
                 $user = $this->getUser();
                 $idEtablissement = $this->etablissementService->save($idGenre, $post, $user);
+                $this->searchCache->invalidateTags(['search']);
 
                 // Cas particulier : site sans aucun établissement fils → rediriger vers édition
                 // (les droits d'accès au site dépendent de ceux de ses fils, un site sans fils
@@ -151,6 +152,7 @@ class EtablissementController extends AbstractController implements Etablissemen
                 /** @var Utilisateur|null $user */
                 $user = $this->getUser();
                 $this->etablissementService->update($idGenre, $post, $etablissement->getId(), $user);
+                $this->searchCache->invalidateTags(['search']);
 
                 // Gestion des alertes
                 $lienAlerte = '';
@@ -321,11 +323,23 @@ class EtablissementController extends AbstractController implements Etablissemen
     {
         $historiqueAvisDerogations = $this->etablissementService->getAvisDerogations($etablissement);
         $derogationsOriginales = $etablissement->getDescriptifDerogation();
+        $canEditAvisDerogations = [];
+        foreach ($historiqueAvisDerogations as $avisDerogation) {
+            $idDossier = $avisDerogation->idDossier();
+            if (isset($canEditAvisDerogations[$idDossier])) {
+                continue;
+            }
+
+            // Les dossiers sont déjà hydratés par la requête d'historique.
+            $dossier = $this->dossierRepository->find($idDossier);
+            $canEditAvisDerogations[$idDossier] = null !== $dossier && $this->isGranted('edit_doss_ignore_verrou', $dossier);
+        }
 
         return $this->render('etablissement/avis_derogations.html.twig', [
             'etablissement' => $etablissement,
             'historiqueAvisDerogations' => $historiqueAvisDerogations,
             'derogationsOriginales' => $derogationsOriginales,
+            'can_edit_avis_derogations' => $canEditAvisDerogations,
         ]);
     }
 

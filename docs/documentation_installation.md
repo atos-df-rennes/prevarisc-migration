@@ -102,9 +102,6 @@ ou dans les fichiers `.env*` décrits dans le [README](../README.md#installation
 Après modification, si la configuration a été compilée avec
 `composer dump-env prod`, relancer cette commande. Une directive Apache
 `SetEnv` ne configure que les requêtes web concernées, pas les commandes CLI.
-Les variables signalées comme lues par **`getenv()`** doivent être disponibles
-dans l'environnement PHP réel (serveur web/PHP-FPM et, si nécessaire, CLI) :
-les définir uniquement dans `.env.local` ne suffit pas pour ces lectures.
 
 ### Symfony et connexion à la base de données
 
@@ -125,7 +122,7 @@ les définir uniquement dans `.env.local` ne suffit pas pour ces lectures.
 | `PREVARISC_DEBUG_ENABLED` | Booléen | `0` | Active les diagnostics applicatifs, notamment les journaux de génération des rapports. N'active pas le débogage Symfony. |
 | `PREVARISC_SECURITY_SALT` | Chaîne | `""` | Sel global utilisé pour vérifier les anciens mots de passe MD5 avant leur migration vers le hachage moderne. **Conserver la valeur de l'installation 2.x** ; il n'y a plus de sel prédéfini ni de contrainte de longueur de 32 caractères dans cette configuration. |
 | `PREVARISC_ENFORCE_SECURITY` | Booléen | `0` | Active les contrôles renforcés sur les mots de passe locaux : au moins 8 caractères, avec minuscule, majuscule, chiffre et caractère spécial. |
-| `PREVARISC_SECURITY_KEY` | Chaîne secrète | `""` | Clé d'accès à la synchronisation iCalendar. Vide : accès refusé. Également lue par **`getenv()`** pour produire et contrôler les liens de synchronisation. |
+| `PREVARISC_SECURITY_KEY` | Chaîne secrète | `""` | Clé d'accès à la synchronisation iCalendar. Vide : accès refusé. |
 
 ### Courriels
 
@@ -147,13 +144,35 @@ les définir uniquement dans `.env.local` ne suffit pas pour ces lectures.
 | --- | --- | --- | --- |
 | `PREVARISC_LDAP_ENABLED` | Booléen | `0` | Active l'authentification LDAP. |
 | `PREVARISC_LDAP_HOST` | Chaîne | `""` | Adresse IP ou nom du serveur LDAP, sans préfixe `ldap://`. |
-| `PREVARISC_LDAP_PORT` | Entier | `389` | Port du serveur LDAP. |
+| `PREVARISC_LDAP_PORT` | Entier | `0` | Port du serveur LDAP. `0` ou variable absente : `389` en LDAP, `636` en LDAPS. Un port non nul est utilisé tel quel. |
+| `PREVARISC_LDAP_ENCRYPTION` | Chaîne | `none` | `none` : LDAP en clair ; `ssl` : LDAPS, chiffré dès la connexion. StartTLS n'est pas pris en charge. |
+| `PREVARISC_LDAP_CA_CERT_FILE` | Chemin | `""` | Fichier de CA à utiliser pour LDAPS, par exemple `/etc/ssl/certs/ldap-ca.crt`. Vide : configuration LDAP du système. Ignoré en LDAP en clair. |
 | `PREVARISC_LDAP_USERNAME` | Chaîne | `""` | DN ou UPN du compte de service utilisé pour rechercher le DN de l'utilisateur. Pour Active Directory : `svc-prevarisc@sdisxx.fr` ou `CN=Svc Prevarisc,CN=Users,DC=sdisxx,DC=fr`. Vide : bind direct. |
 | `PREVARISC_LDAP_PASSWORD` | Chaîne secrète | `""` | Mot de passe du compte de service LDAP. |
 | `PREVARISC_LDAP_BASEDN` | Chaîne | `""` | Base de recherche, par exemple `DC=sdisxx,DC=fr`. |
 | `PREVARISC_LDAP_FILTER` | Chaîne | `(sAMAccountName=%s)` | Filtre de recherche ; `%s` représente le login. Pour OpenLDAP : `(uid=%s)`. |
 | `PREVARISC_LDAP_ACCOUNT_FORM` | Chaîne | `""` | Format `sprintf` pour le bind direct, notamment en repli de la recherche : `%s@sdisxx.fr` ou `DOMAIN\%s`. Vide : login utilisé tel quel. |
 | `PREVARISC_NTLM_ENABLED` | Booléen | `0` | Active l'authentification à partir de `REMOTE_USER`, fourni par le serveur web. |
+
+Pour utiliser LDAPS, renseigner `PREVARISC_LDAP_ENCRYPTION=ssl` et, si nécessaire,
+le port LDAPS dans `PREVARISC_LDAP_PORT`. Le nom `PREVARISC_LDAP_HOST` doit
+correspondre au certificat du serveur. L'autorité de certification qui l'a signé
+doit être approuvée par la bibliothèque LDAP du serveur applicatif. Pour un fichier
+de CA spécifique, renseigner `PREVARISC_LDAP_CA_CERT_FILE` avec son chemin absolu.
+Sinon, utiliser la configuration système : par exemple, configurer
+`TLS_CACERT /chemin/vers/ca.pem` dans `/etc/ldap/ldap.conf` ou installer la CA
+dans le magasin système utilisé par cette bibliothèque.
+Le fichier doit être lisible par le processus PHP ; en conteneur, il doit être
+disponible et configuré **dans le conteneur applicatif**. La validation du
+certificat est obligatoire et une connexion LDAPS en échec ne revient pas en LDAP
+en clair. Ne pas désactiver la vérification des certificats.
+
+Après modification de la configuration, si `.env.local.php` est utilisé,
+le régénérer avec `composer dump-env prod`, puis vider le cache Symfony avec
+`php bin/console cache:clear --env=prod` et recharger le processus web.
+En cas d'échec de connexion,
+vérifier le port, le nom du serveur, la chaîne de certificats et la CA configurée
+pour PHP, puis consulter le journal d'authentification.
 
 ### Authentification CAS
 
@@ -190,7 +209,7 @@ le healthcheck Plat'AU ; il ne s'agit pas de la configuration du reverse proxy e
 | `PREVARISC_DEACTIVATE_PLATAU` | Booléen | `0` | `1` masque les affichages liés à Plat'AU dans Prevarisc ; ne désactive pas la passerelle externe. |
 | `PREVARISC_PLATAU_NO_HEALTHCHECK` | Booléen | `0` | `1` masque le healthcheck de la page d'accueil sans masquer les autres affichages Plat'AU. |
 | `PLATAU_CONFIG_FILE` | Chaîne (nom ou chemin relatif) | `config.json` | Fichier JSON de configuration de la passerelle, **relatif à `PREVARISC_PLATAU_PATH`**. Utilisé par le healthcheck pour lire `PISTE_CLIENT_ID` et `PISTE_CLIENT_SECRET` dans `platau.options`. Ne pas fournir un chemin absolu. |
-| `PREVARISC_PLATAU_PATH` | Chaîne (chemin de répertoire) | `<répertoire parent de Prevarisc>/prevarisc-passerelle-platau` | Lu par **`getenv()`** dans le service de healthcheck, hors de `config/`. Répertoire de la passerelle contenant le fichier JSON et `src/Service/PlatauAbstract.php`. Absente ou vide : chemin par défaut. |
+| `PREVARISC_PLATAU_PATH` | Chaîne (chemin de répertoire) | `<répertoire parent de Prevarisc>/prevarisc-passerelle-platau` | Répertoire de la passerelle contenant le fichier JSON et `src/Service/PlatauAbstract.php`, injecté dans le service de healthcheck via le paramètre Symfony `app.platau_path`. Absente ou vide : chemin par défaut. |
 
 Pour une passerelle installée dans `/opt/prevarisc-passerelle-platau` dont le
 fichier s'appelle `config-sdis.json`, la configuration Apache correspondante est :
@@ -247,26 +266,28 @@ carte utilise le service IGN en ligne.
 | Variable | Type | Défaut | Description |
 | --- | --- | --- | --- |
 | `PREVARISC_COMMISSION_COMMUNALE_TYPE` | Entier | `2` | Identifiant du type de commission communale. |
-| `PREVARISC_LOCAL_SOMMEIL_TYPES` | Chaîne, identifiants séparés par `;` | `7;11` | Types d'activité utilisés pour suggérer le classement en local à sommeil. |
+| `PREVARISC_LOCAL_SOMMEIL_TYPES` | Chaîne, identifiants séparés par `;` | `7;11` (J et O) | Types d'activité utilisés pour suggérer le classement en local à sommeil et exclus de la balise `{localSommeil}` des documents. Utilisé également par le tableau des périodicités. Vérifier la configuration existante avant toute modification : elle affecte ces trois usages. |
 | `PREVARISC_DESCRIPTIF_PERSONNALISE` | Booléen | `0` | Active le descriptif personnalisé de l'établissement au lieu du descriptif fixe. |
 | `PREVARISC_RISQUES_NATURELS_EXEMPLES` | Chaîne | `""` | Exemples affichés dans l'aide à la saisie des risques naturels du descriptif fixe. Vide : aucune aide affichée pour ce champ. |
 | `PREVARISC_RISQUES_TECHNOLOGIQUES_EXEMPLES` | Chaîne | `""` | Exemples affichés dans l'aide à la saisie des risques technologiques du descriptif fixe. Vide : aucune aide affichée pour ce champ. |
 | `PREVARISC_UNITE_PERIODICITE_ANNEES` | Booléen | `0` | Affiche la périodicité en années sur la fiche récapitulative de l'établissement. |
-| `PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE` | Booléen | `0` | Utilise la date de commission pour relancer la périodicité lorsque le dernier dossier donnant avis est un groupe de visite. Également lue par **`getenv()`** dans les calculs de périodicité et les rapports. |
+| `PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE` | Booléen | `0` | Utilise la date de commission pour relancer la périodicité lorsque le dernier dossier donnant avis est un groupe de visite. Le paramètre Symfony `app.relance_periodicite_commission` est partagé par les calculs de périodicité et les rapports. |
 | `PREVARISC_DOSSIERS_MAX_A_AFFICHER` | Entier | `5` | Nombre de dossiers du même type affichés dans la liste des dossiers d'un établissement. |
 | `PREVARISC_DASHBOARD_NEXT_COMMISSIONS_DAYS` | Entier (jours) | `15` | Horizon des prochaines commissions dans le tableau de bord. |
 | `PREVARISC_DASHBOARD_DOSSIERS_SANS_AVIS_DAYS` | Entier (jours) | `15` | Délai utilisé pour identifier les dossiers sans avis de commission après la date de commission. |
 | `PREVARISC_DASHBOARD_COURRIER_SANS_REPONSE_DAYS` | Entier (jours) | `10` | Délai utilisé pour identifier les courriers sans réponse. |
 
-### Calendriers et version affichée (hors de `config/`)
+### Calendriers et version affichée
 
-Ces variables sont toujours utilisées, mais lues directement par **`getenv()`**.
+Ces variables, comme celles de Plat'AU et de périodicité ci-dessus, sont résolues
+par Symfony puis injectées dans les services. Les valeurs des fichiers `.env`,
+`.env.local` et du cache `.env.local.php` sont donc également prises en compte.
 
 | Variable | Type | Défaut | Description |
 | --- | --- | --- | --- |
 | `PREVARISC_CALENDAR_REFRESH_TIME` | Chaîne (durée ISO 8601) | `PT5M` | Intervalle de rafraîchissement annoncé dans les flux iCalendar (5 minutes). Absente ou vide : défaut. |
-| `PREVARISC_BRANCH` | Chaîne | Absente : version déterminée depuis Git | Si définie, sélectionne la version fournie par l'environnement, construite comme `v<PREVARISC_BRANCH>.<PREVARISC_REVISION>`. Exemple : `3.0` avec une révision `0` donne `v3.0.0`. Ce n'est pas une commande de changement de branche. |
-| `PREVARISC_REVISION` | Chaîne | Aucun repli propre | Complément de version, utilisé uniquement si `PREVARISC_BRANCH` est définie. Renseigner les deux variables ensemble ; ce n'est pas un hash de commit. |
+| `PREVARISC_BRANCH` | Chaîne | Absente ou vide : version déterminée depuis Git | Si non vide, sélectionne la version fournie par l'environnement, construite comme `v<PREVARISC_BRANCH>.<PREVARISC_REVISION>`. Exemple : `3.0` avec une révision `0` donne `v3.0.0`. Ce n'est pas une commande de changement de branche. |
+| `PREVARISC_REVISION` | Chaîne | `""` | Complément de version, utilisé uniquement si `PREVARISC_BRANCH` est non vide. Renseigner les deux variables ensemble ; ce n'est pas un hash de commit. |
 
 ### Paramètres conservés pour compatibilité
 

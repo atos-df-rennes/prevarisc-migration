@@ -37,12 +37,14 @@ final class EtablissementTexter
 
     /**
      * @param ?array<int, string> $typesActivites
+     * @param ?array<int, string> $typesActivitesExclus
      */
-    public function setTypesActivites(?array $typesActivites): EtablissementTexter
+    public function setTypesActivites(?array $typesActivites, ?array $typesActivitesExclus = null): EtablissementTexter
     {
-        if (null === $typesActivites) {
+        if (null === $typesActivites && null === $typesActivitesExclus) {
             $this->typesActivites = 'Tous les types';
         } else {
+            $typesActivites = $typesActivitesExclus ?? $typesActivites ?? [];
             /** @var array<int, ?EtablissementActivite> $typesEntities */
             $typesEntities = array_map(fn (string $typeId) => $this->etablissementActiviteRepository->find($typeId), $typesActivites);
             /** @var array<int, EtablissementActivite> $typesEntities */
@@ -53,7 +55,7 @@ final class EtablissementTexter
             /** @var array<int, string> $typesLibelles */
             $typesLibelles = array_filter($typesLibelles);
 
-            $this->typesActivites = implode('-', $typesLibelles);
+            $this->typesActivites = (null !== $typesActivitesExclus ? 'Tous les types sauf ' : '').implode('-', $typesLibelles);
         }
 
         return $this;

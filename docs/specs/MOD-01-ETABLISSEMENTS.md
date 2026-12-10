@@ -208,9 +208,11 @@ Site
 - Données prévention : commission compétente, préventionnistes affectés, dates de dernière et prochaine visite périodique, date du PC initial, présence d'un DUS, données pratiques (nombre de préventionnistes par visite, durée de visite).
 - Avis d'exploitation courant (favorable / défavorable / avis différé).
 
-**Pictogrammes des types d'activité :** Pour les ERP et les cellules, la rubrique « Types & activités » affiche le pictogramme du type principal et de chaque type secondaire lorsqu'il est disponible, sinon le libellé du type. Le même repli s'applique aux types affichés dans la liste des établissements liés. L'en-tête affiche le pictogramme du type principal uniquement lorsqu'il est disponible. Ce comportement reprend l'affichage historique ; la version des ressources publiques ne doit pas affecter la détection des pictogrammes.
+**Établissements liés :** Chaque enfant est présenté selon la mise en page des résultats d'établissements décrite dans MOD-06, section 3.2.1 : nom et commune, puis type, catégorie et genre disponibles. Les badges restent lisibles lorsque la largeur est réduite. La catégorie affichée est celle renseignée dans les informations de l'enfant.
 
-**Accès :** Un bouton « Modifier la fiche » permet de basculer en mode édition. Un bouton de suppression est affiché si l'utilisateur dispose du droit de suppression.
+**Pictogrammes des types d'activité :** Pour les ERP et les cellules, la rubrique « Types & activités » affiche le pictogramme du type principal et de chaque type secondaire lorsqu'il est disponible, sinon le libellé du type. Dans la liste des établissements liés, le libellé du type est affiché avec son pictogramme lorsqu'il existe ; si le pictogramme est absent, seul le libellé est affiché. L'en-tête affiche le pictogramme du type principal uniquement lorsqu'il est disponible. Ce comportement reprend l'affichage historique ; la version des ressources publiques ne doit pas affecter la détection des pictogrammes.
+
+**Accès :** Un bouton « Modifier la fiche » permet de basculer en mode édition uniquement si l'utilisateur dispose du droit de modification sur cet établissement. Un bouton de suppression est affiché si l'utilisateur dispose du droit de suppression.
 
 ### 4.2 Créer un établissement
 
@@ -222,6 +224,7 @@ Site
 - Le formulaire propose des **valeurs conseillées** (commission, périodicité, locaux à sommeil, préventionnistes) calculées dynamiquement en fonction du genre, de la commune, du type, de la catégorie et de l'établissement père.
 - Les champs affichés varient dynamiquement selon le genre sélectionné.
 - À la validation, le système enregistre l'établissement et sa fiche d'informations initiale datée du jour.
+- Après création réussie, le cache de recherche est invalidé afin que les recherches suivantes tiennent compte du nouvel établissement.
 - Si l'établissement créé est un site avec un seul enfant, un avertissement invite l'utilisateur à ajouter des établissements enfants pour garantir les droits d'accès.
 
 ### 4.3 Modifier un établissement
@@ -233,6 +236,7 @@ Site
 - Avant la sauvegarde, une **boîte de confirmation** compare les valeurs saisies (commission, périodicité, locaux à sommeil, préventionnistes) aux valeurs conseillées par le système.
 - Une ligne de la boîte de confirmation est masquée lorsque la valeur saisie est égale à la valeur conseillée. Pour les préventionnistes, l'égalité correspond au même ensemble d'utilisateurs, quel que soit l'ordre. La boîte n'apparaît pas si toutes ses lignes sont masquées. Accepter la suggestion de préventionnistes remplace les préventionnistes affectés.
 - Si l'envoi de courriels est activé, le système détecte les changements de **statut** ou de **classement** (catégorie, type, activités) et propose d'envoyer une alerte par courriel.
+- Après modification réussie, le cache de recherche est invalidé afin que les recherches suivantes tiennent compte des nouvelles informations.
 - Après sauvegarde, l'utilisateur est redirigé et un message de succès est affiché.
 
 ### 4.4 Supprimer un établissement
@@ -437,7 +441,7 @@ L'accès est conditionné par une permission spécifique.
 | Périodicité (IGH) | Déterminée par la classe dans le référentiel GN4 |
 | Commission (ERP) | Commission du père si l'établissement a un père ; sinon, commission compétente déterminée par la commune + catégorie + type + locaux à sommeil |
 | Commission (IGH) | Commission du père si disponible ; sinon, commission IGH par commune + classe |
-| Locaux à sommeil | Oui par défaut si le type principal est un type concerné (par défaut : types O et U, configurable par le SDIS) |
+| Locaux à sommeil | Oui par défaut si le type principal est un type concerné (par défaut : types J et O, configurable par le SDIS) |
 | Préventionnistes | Site : préventionnistes de la commune ; cellule : préventionnistes du père ; autres genres : préventionnistes du père en priorité, sinon ceux de la commune. Pour le père, seuls les préventionnistes actifs de la dernière fiche sont proposés, sans doublon, triés par nom puis prénom. Pour la commune, les préventionnistes de tous les groupements couvrant la commune sont proposés, sans doublon, triés par type de groupement, libellé du groupement puis nom (sans filtre sur les comptes actifs). |
 
 ---
@@ -482,6 +486,14 @@ L'accès est conditionné par une permission spécifique.
 **RG-ETB-061** — ~~Lors de la modification d'un ERP parent, la **périodicité** de ses cellules enfants est mise à jour pour correspondre à celle du parent.~~ **Non implémenté** : identique à RG-ETB-028, la fonction `recalcEnfants()` du legacy prévoyait cette propagation mais n'est jamais appelée. La périodicité des cellules n'est donc pas recalculée automatiquement lors de la modification d'un ERP parent.
 
 **RG-ETB-062** — **Catégorie effective d'une cellule (parité legacy confirmée pour ce correctif)** : une cellule ayant un parent direct non supprimé utilise la catégorie de la dernière fiche de ce parent. Si le parent n'a pas de catégorie ou de fiche, le résultat est vide, même si la cellule possède une catégorie stockée. Sans parent non supprimé, la catégorie propre est conservée. Les autres genres conservent leur catégorie propre. Cette résolution s'applique à la catégorie affichée sur la fiche et au bloc « Justifiant le classement » (affiché si la catégorie effective est la 5e), aux rapports et documents de commission, au filtrage des membres lors de leur génération, aux ressources spécialisées cellule et à la balise d'alerte `{categorieEtablissement}`. Elle ne modifie pas les données stockées, la recherche ni les exports.
+
+### Affichage des commandes selon les droits
+
+**RG-ETB-063** — Les commandes de modification sont affichées uniquement avec le droit `edit_ets` sur l'établissement consulté, selon son genre et les ressources spécialisées applicables. Cette règle couvre la fiche générale, les descriptifs original et personnalisé, les effectifs et dégagements, les textes applicables (y compris la liste vide), la gestion et l'ajout de pièces jointes (y compris la liste vide), et les contacts propres (ajout d'un contact nouveau ou existant, modification et suppression). Les contacts hérités des parents restent en lecture seule. La consultation, les téléchargements et le bouton de consultation du descriptif original restent accessibles avec les droits de lecture correspondants. Les droits propres aux rubriques, notamment `effectifs_degagements_ets`, restent requis.
+
+**RG-ETB-064** — Les autres actions conservent leurs autorisations propres : `add_dossier` pour les liens « Ajouter un dossier » du menu et de la liste des dossiers, `add_etablissement` pour « Créer un établissement enfant », et `delete_etablissement` pour supprimer l'établissement. Elles ne sont pas conditionnées à `edit_ets` en remplacement de leur droit spécifique. Dans l'historique des avis et dérogations, un lien d'édition est proposé uniquement avec `edit_doss_ignore_verrou` sur le dossier auquel appartient l'avis ; sinon, le titre reste affiché sans commande d'édition. Le droit de modification de l'établissement ne suffit pas pour modifier un avis de dossier.
+
+Cet alignement de l'affichage sur les contrôles serveur actuels est demandé explicitement. Les vues Zend affichaient plusieurs de ces commandes sans contrôle de modification ; ce comportement historique n'est pas conservé.
 
 ---
 

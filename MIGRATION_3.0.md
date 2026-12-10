@@ -662,10 +662,16 @@ peut indiquer le chemin de l'installation de la passerelle. Si cette dernière
 n'est pas fournie, 3.0 recherche par défaut le répertoire frère
 `prevarisc-passerelle-platau`.
 
-`PLATAU_CONFIG_FILE` se configure dans `.env`. `PREVARISC_PLATAU_PATH` doit
-être fourni dans l'environnement du processus qui en a besoin (par exemple via
-`SetEnv` dans le VirtualHost pour les requêtes Apache, ou dans l'environnement
-de la tâche planifiée concernée) :
+`PLATAU_CONFIG_FILE` et `PREVARISC_PLATAU_PATH` peuvent être configurées dans
+`.env.local` :
+
+```dotenv
+PLATAU_CONFIG_FILE=config.json
+PREVARISC_PLATAU_PATH=/chemin/vers/prevarisc-passerelle-platau
+```
+
+Il est également possible de fournir ces variables dans l'environnement du
+processus, par exemple via `SetEnv` dans le VirtualHost pour les requêtes Apache :
 
 ```apache
 SetEnv PREVARISC_PLATAU_PATH "/chemin/vers/prevarisc-passerelle-platau"
@@ -704,6 +710,14 @@ Avant de remettre Prevarisc à disposition :
 - [ ] Un compte local existant peut se connecter avec son mot de passe
       habituel ; une pièce jointe antérieure peut être téléchargée et une
       nouvelle pièce peut être ajoutée.
+- [ ] Le mode SSO des comptes a été vérifié après la reprise automatique :
+      comptes à login renseigné sans mot de passe local → SSO ; fiches mairie
+      sans login → non SSO si la valeur était NULL. Les connexions LDAP et
+      locales sont vérifiées séparément, sans fallback, selon la
+      [procédure de correction des comptes SSO](docs/guide/admin/utilisateurs/correction-authentification-sso.md).
+      Prévenir les administrateurs qu'un compte LDAP encore classé local peut
+      nécessiter de cocher la case SSO ; contrôler les journaux
+      `var/log/authentication-AAAA-MM-JJ.log`.
 - [ ] Les ressources CSS/JavaScript se chargent sans erreur et les écrans
       utilisant les routes JavaScript fonctionnent.
 - [ ] Les tâches planifiées, mails, LDAP/SSO, IGN, plugins et Plat'AU sont

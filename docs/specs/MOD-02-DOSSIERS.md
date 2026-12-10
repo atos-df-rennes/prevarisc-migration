@@ -232,6 +232,8 @@ L'avis de la commission peut être masqué dans certaines situations (voir RG-DO
 
 Des pièces jointes peuvent être associées au dossier (documents numérisés, rapports générés, photos, etc.). Chaque pièce jointe comporte un nom, une extension, une description et une date.
 
+L'accès à la liste et la gestion des pièces jointes sont soumis aux droits précisés dans [MOD-09](MOD-09-PIECES-JOINTES.md#7-règles-de-gestion).
+
 Certaines pièces jointes peuvent être marquées comme « pièces jointes de commission » (pour être intégrées aux documents de la commission).
 
 Un compteur de nouvelles pièces jointes est affiché sur l'onglet correspondant.
@@ -261,6 +263,8 @@ Les contacts associés à un dossier sont des personnes jouant un rôle spécifi
 Deux dossiers peuvent être liés entre eux de manière bidirectionnelle. Le lien est symétrique : si le dossier A est lié au dossier B, le dossier B est automatiquement lié au dossier A.
 
 La liaison se fait à partir de la liste des dossiers des établissements concernés. Les dossiers déjà liés sont signalés pour éviter les doublons.
+
+Depuis cette liste, l'affichage des dossiers liés exige le droit `view_doss` sur le dossier sélectionné. Si ce droit est refusé, la requête renvoie une erreur 403 ; si le dossier parent est absent ou inexistant, elle renvoie une erreur 404. Les dossiers liés ne sont pas filtrés individuellement. Ce contrôle renforce la sécurité par rapport au comportement historique.
 
 Un lien entre deux dossiers peut être supprimé.
 
@@ -352,6 +356,10 @@ L'utilisateur peut générer un document officiel (rapport, compte-rendu de visi
 4. Le système injecte dans le modèle l'ensemble des données du dossier et de l'établissement : informations générales, adresse, catégorie, types et activités, contacts, prescriptions (actuelles et antérieures, hors levées), documents consultés, textes applicables, avis, dates, vérifications techniques, effectifs et dégagements.
 5. Le document généré est automatiquement sauvegardé comme pièce jointe du dossier au format ODT.
 6. Un lien de téléchargement est affiché.
+
+Pour la boucle `{listeDocs}`, un retour à la ligne suit la date de chaque document consulté standard, même si la date est absente. La boucle `{listeDocsAjout}` n'ajoute pas automatiquement ce retour à la ligne : sa présentation dépend du modèle.
+
+La balise `{localSommeil}` permet de faire apparaître un `h` après le type principal : le modèle peut utiliser `{typeLettreP}{localSommeil}`. Elle vaut `h` pour un ERP dont la dernière fiche indique des locaux à sommeil et dont le type principal renseigné ne figure pas dans la liste configurable des types nativement avec locaux à sommeil (J et O par défaut). Dans les autres cas, elle est vide. Cette règle est également utilisée dans les documents de commission (voir MOD-03).
 
 **Cas particulier des centres commerciaux :**
 Pour les visites et levées portant sur un centre commercial, les prescriptions de toutes les cellules concernées (programmées à la même date de commission) sont incluses dans le document.
@@ -474,7 +482,11 @@ Un dossier supprimé peut être **rétabli** par un utilisateur ayant les droits
 
 **RG-DOS-021bis** — Les actions suivantes restent autorisées sur un dossier verrouillé (comportement iso-legacy) : textes applicables, vérifications techniques, effectifs et dégagements, avis et dérogations (ajout, modification, suppression), génération de rapports.
 
-**RG-DOS-021ter** — Côté interface, les boutons d'action des fonctionnalités interdites (RG-DOS-021) sont masqués lorsque le dossier est verrouillé. Côté serveur, le `DossierVoter` refuse l'attribut `edit_doss` pour tout dossier verrouillé. Les actions autorisées malgré le verrou (RG-DOS-021bis) utilisent l'attribut `edit_doss_ignore_verrou` qui vérifie le privilège sans condition de verrouillage.
+**RG-DOS-021ter** — Côté interface, les commandes de modification sont affichées uniquement si l'utilisateur possède le droit de modification sur le dossier cible, selon sa nature et les restrictions d'accès aux établissements liés. Cette règle couvre les informations générales, le descriptif (même vide), les contacts (ajout d'un contact nouveau ou existant, modification et suppression), les documents consultés et ajoutés, les liaisons et les prescriptions (y compris le réordonnancement). Elles sont également masquées lorsque le dossier est verrouillé (RG-DOS-021). Côté serveur, le `DossierVoter` refuse l'attribut `edit_doss` pour tout dossier verrouillé.
+
+**RG-DOS-021quater** — Les commandes des rubriques autorisées malgré le verrou (RG-DOS-021bis) exigent elles aussi le droit de modification sur le dossier : textes applicables (y compris la liste vide), vérifications techniques, effectifs et dégagements (modification et reprises de données), avis et dérogations (ajout, modification, suppression) et génération de rapports. Elles utilisent `edit_doss_ignore_verrou`, sans condition de verrouillage. Les droits propres aux rubriques restent requis. La consultation reste accessible avec le droit de lecture. La gestion des pièces jointes conserve ses droits spécifiques (`modification_odj`, voir RG-PJ-024), tout comme la suppression/rétablissement et le verrouillage/déverrouillage du dossier.
+
+L'alignement du descriptif et des contacts sur le droit de modification est demandé explicitement ; il ne reproduit pas leur ancien affichage fondé uniquement sur le verrouillage dans Zend.
 
 **RG-DOS-022** — Le verrouillage enregistre l'identité de l'utilisateur ayant verrouillé. Le déverrouillage efface cette information.
 

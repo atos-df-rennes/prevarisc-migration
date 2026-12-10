@@ -7,6 +7,18 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 return static function (ContainerConfigurator $containerConfigurator): void {
     $parameters = $containerConfigurator->parameters();
 
+    $parameters->set('env(PREVARISC_BRANCH)', '');
+
+    $parameters->set('app.version_branch', '%env(string:PREVARISC_BRANCH)%');
+
+    $parameters->set('env(PREVARISC_REVISION)', '');
+
+    $parameters->set('app.version_revision', '%env(string:PREVARISC_REVISION)%');
+
+    $parameters->set('env(PREVARISC_CALENDAR_REFRESH_TIME)', 'PT5M');
+
+    $parameters->set('app.calendar_refresh_time', '%env(string:PREVARISC_CALENDAR_REFRESH_TIME)%');
+
     $parameters->set('env(PREVARISC_DEBUG_ENABLED)', 0);
 
     $parameters->set('app.debug', '%env(bool:PREVARISC_DEBUG_ENABLED)%');
@@ -79,9 +91,17 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $parameters->set('app.ldap_host', '%env(string:PREVARISC_LDAP_HOST)%');
 
-    $parameters->set('env(PREVARISC_LDAP_PORT)', 389);
+    $parameters->set('env(PREVARISC_LDAP_PORT)', 0);
 
     $parameters->set('app.ldap_port', '%env(int:PREVARISC_LDAP_PORT)%');
+
+    $parameters->set('env(PREVARISC_LDAP_ENCRYPTION)', 'none');
+
+    $parameters->set('app.ldap_encryption', '%env(enum:App\Enum\LdapEncryption:PREVARISC_LDAP_ENCRYPTION)%');
+
+    $parameters->set('env(PREVARISC_LDAP_CA_CERT_FILE)', '');
+
+    $parameters->set('app.ldap_ca_cert_file', '%env(string:PREVARISC_LDAP_CA_CERT_FILE)%');
 
     $parameters->set('env(PREVARISC_LDAP_USERNAME)', '');
 

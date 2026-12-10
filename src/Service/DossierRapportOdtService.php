@@ -24,6 +24,7 @@ use App\Repository\GroupementRepository;
 use App\Repository\ListeDocumentConsulteRepository;
 use App\Service\DataStore\DataStore;
 use App\Service\Dossier\DossierVisiteConvocationService;
+use App\Service\Odt\LocalSommeilBalise;
 use App\Service\Odt\OdtWriter;
 use App\Service\Rapport\PrescriptionArrayHelper;
 use App\Utils\DateFormatterFr;
@@ -35,6 +36,7 @@ use Odtphp\Exceptions\OdfException;
 use Odtphp\Odf;
 use Odtphp\Segment;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -45,8 +47,27 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 class DossierRapportOdtService
 {
-    public function __construct(private readonly EntityManagerInterface $em, private readonly Connection $conn, private readonly DataStore $dataStore, private readonly DossierPrescriptionService $prescriptionService, private readonly DossierAffectationRepository $dossierAffectationRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DateCommissionRepository $dateCommissionRepository, private readonly Descriptif $descriptifService, private readonly ListeDocumentConsulteRepository $listeDocRepository, private readonly UrlGeneratorInterface $urlGenerator, private readonly OdtWriter $odtWriter, private readonly DossierVisiteConvocationService $visiteConvocationService, private readonly string $realDataPath, private readonly LoggerInterface $rapportLogger, private readonly CommuneRepository $communeRepository, private readonly GroupementRepository $groupementRepository)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly Connection $conn,
+        private readonly DataStore $dataStore,
+        private readonly DossierPrescriptionService $prescriptionService,
+        private readonly DossierAffectationRepository $dossierAffectationRepository,
+        private readonly EtablissementAdresseRepository $etablissementAdresseRepository,
+        private readonly DateCommissionRepository $dateCommissionRepository,
+        private readonly Descriptif $descriptifService,
+        private readonly ListeDocumentConsulteRepository $listeDocRepository,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly OdtWriter $odtWriter,
+        private readonly DossierVisiteConvocationService $visiteConvocationService,
+        private readonly string $realDataPath,
+        private readonly LoggerInterface $rapportLogger,
+        private readonly CommuneRepository $communeRepository,
+        private readonly GroupementRepository $groupementRepository,
+        #[Autowire(param: 'app.relance_periodicite_commission')]
+        private readonly bool $relancePeriodiciteCommission,
+        private readonly LocalSommeilBalise $localSommeilBalise
+    ) {
     }
 
     /**
@@ -260,7 +281,7 @@ class DossierRapportOdtService
                         }
                     }
 
-                    $this->addChamp($segListeDocs, 'datedoc', $dateDc);
+                    $this->addChamp($segListeDocs, 'datedoc', $dateDc."\n");
                     $segListeDocs->merge();
                 }
 
@@ -575,6 +596,7 @@ class DossierRapportOdtService
         $this->addChamp($odf, 'genreEtab', $rawEtabInfos['LIBELLE_GENRE'] ?? '');
         $this->addChamp($odf, 'etablissementLibelle', $rawEtabInfos['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '');
         $this->addChamp($odf, 'typeLettreP', $rawEtabInfos['LIBELLE_TYPE'] ?? '');
+        $this->addChamp($odf, 'localSommeil', $this->localSommeilBalise->resoudre($rawEtabInfos));
         $this->addChamp($odf, 'activiteP', $rawEtabInfos['LIBELLE_ACTIVITE'] ?? '');
         $this->addChamp($odf, 'numWinPrev', $rawEtab['NUMEROID_ETABLISSEMENT'] ?? '');
 
@@ -673,11 +695,7 @@ class DossierRapportOdtService
         $prochaineVisite = '';
         $periodicite = (int) ($rawEtabInfos['PERIODICITE_ETABLISSEMENTINFORMATIONS'] ?? 0);
         if ($periodicite > 0) {
-            $useDateCommission = filter_var(
-                getenv('PREVARISC_DATE_COMMISSION_RELANCE_PERIODICITE'),
-                FILTER_VALIDATE_BOOLEAN
-            );
-            if ($useDateCommission) {
+            if ($this->relancePeriodiciteCommission) {
                 /** @var array<string, string|null>|false $lastVpRowFetch */
                 $lastVpRowFetch = $this->conn->fetchAssociative(
                     'SELECT CASE
@@ -1064,54 +1082,58 @@ class DossierRapportOdtService
         int $idDossier
     ): string {
         try {
-            // =====================================================================
-            // CRÉATION PIÈCE JOINTE + SAUVEGARDE ODT
-            // =====================================================================
             $pj = new PieceJointe();
-            $pj->setNom(substr(basename($fichierSelect), 0, strlen(basename($fichierSelect)) - 4));
-            $pj->setExtension('.odt');
-            $pj->setDescription(sprintf(
-                "Rapport de l'établissement %s (%s) généré le %s à %s",
-                $rawEtabInfos['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '',
-                $rawEtab['NUMEROID_ETABLISSEMENT'] ?? '',
-                new \DateTime()->format('d/m/Y'),
-                new \DateTime()->format('H:i')
-            ));
-            $pj->setDate(new \DateTime());
+            /** @var string $lien */
+            $lien = $this->em->wrapInTransaction(function () use ($pj, $odf, $dossier, $fichierSelect, $rawDossier, $rawEtabInfos, $rawEtab, $idDossier): string {
+                $pj->setNom(substr(basename($fichierSelect), 0, strlen(basename($fichierSelect)) - 4));
+                $pj->setExtension('.odt');
+                $pj->setDescription(sprintf(
+                    "Rapport de l'établissement %s (%s) généré le %s à %s",
+                    $rawEtabInfos['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '',
+                    $rawEtab['NUMEROID_ETABLISSEMENT'] ?? '',
+                    new \DateTime()->format('d/m/Y'),
+                    new \DateTime()->format('H:i')
+                ));
+                $pj->setDate(new \DateTime());
 
-            $this->em->persist($pj);
-            $this->em->flush();
+                $this->em->persist($pj);
+                $this->em->flush();
 
-            $dpj = new DossierPieceJointe();
-            $dpj->setPieceJointe($pj);
-            $dpj->setDossier($dossier);
-            $dpj->setPieceJointeCommission(false);
+                $dpj = new DossierPieceJointe();
+                $dpj->setPieceJointe($pj);
+                $dpj->setDossier($dossier);
+                $dpj->setPieceJointeCommission(false);
 
-            $this->em->persist($dpj);
-            $this->em->flush();
+                $this->em->persist($dpj);
+                $this->em->flush();
 
-            // Lien HTML construit AVANT la sauvegarde (comportement legacy)
-            $url = $this->urlGenerator->generate('dossier_pieces_jointes_get', [
-                'id' => $idDossier,
-                'idpj' => $pj->getId(),
-            ]);
-            $libelle = htmlspecialchars($rawEtabInfos['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '', ENT_QUOTES);
-            $lien = "<a href='".$url."'>Ouvrir le rapport de l'établissement : ".$libelle.'</a>';
+                $url = $this->urlGenerator->generate('dossier_pieces_jointes_get', [
+                    'id' => $idDossier,
+                    'idpj' => $pj->getId(),
+                ]);
+                $libelle = htmlspecialchars($rawEtabInfos['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '', ENT_QUOTES);
+                $lien = "<a href='".$url."'>Ouvrir le rapport de l'établissement : ".$libelle.'</a>';
 
-            // Sauvegarde ODT
-            if (!empty($rawDossier['ID_PLATAU'])) {
-                $chemin = PathNormalizer::join($this->realDataPath, 'uploads/pieces-jointes', $pj->getId().$pj->getExtension());
-            } else {
-                $chemin = $this->dataStore->getFilePath($pj, 'dossier', $idDossier, true);
-            }
+                if (!empty($rawDossier['ID_PLATAU'])) {
+                    $chemin = PathNormalizer::join($this->realDataPath, 'uploads/pieces-jointes', $pj->getId().$pj->getExtension());
+                } else {
+                    $chemin = $this->dataStore->getFilePath($pj, 'dossier', $idDossier, true);
+                }
 
-            $this->rapportLogger->debug('Sauvegarde du fichier ODT.', [
-                'dossier_id' => $idDossier,
-                'chemin' => $chemin,
-                'pj_id' => $pj->getId(),
-            ]);
+                $this->rapportLogger->debug('Sauvegarde du fichier ODT.', [
+                    'dossier_id' => $idDossier,
+                    'chemin' => $chemin,
+                    'pj_id' => $pj->getId(),
+                ]);
 
-            $odf->saveToDisk($chemin);
+                $odf->saveToDisk($chemin);
+                clearstatcache(true, $chemin);
+                if (!is_file($chemin)) {
+                    throw new \RuntimeException('Impossible de sauvegarder le rapport ODT : '.$chemin);
+                }
+
+                return $lien;
+            });
 
             $this->rapportLogger->info('Rapport ODT sauvegardé avec succès.', [
                 'dossier_id' => $idDossier,

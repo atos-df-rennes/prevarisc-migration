@@ -23,12 +23,14 @@ Le module ne gère pas la suppression elle-même. Il intervient uniquement en av
 | **Administrateur habilité « suppression d'établissements »** | Peut consulter et rétablir les établissements supprimés. |
 | **Utilisateur sans habilitation** | Ne peut pas accéder au module. Un message d'interdiction lui est affiché. |
 
-L'accès au module est contrôlé par deux privilèges distincts et indépendants :
+L'accès au module nécessite le droit **Administration** (`admin`), complété par au moins l'un des deux privilèges distincts suivants :
 
 - Le droit de supprimer (et donc rétablir) des **dossiers**.
 - Le droit de supprimer (et donc rétablir) des **établissements**.
 
 Un utilisateur peut disposer de l'un, de l'autre, ou des deux droits.
+
+Chaque liste et chaque action de rétablissement nécessitent le droit de suppression correspondant, en plus du droit Administration.
 
 ---
 
@@ -64,7 +66,7 @@ L'onglet « Dossiers » est actif par défaut.
 | Nom du dossier | Composé du type de dossier, de la nature du dossier et de l'objet du dossier, séparés par des tirets. L'objet est tronqué à 70 caractères avec la mention « (...) » si nécessaire. |
 | Établissement lié | Libellés des établissements associés au dossier, affichés sous forme de badges visuels après le nom du dossier pour meilleure lisibilité. |
 | Lien de consultation | Le nom du dossier est un lien cliquable vers la fiche du dossier. |
-| Bouton « Rétablir le dossier » | Permet de rétablir le dossier en un clic. |
+| Bouton « Rétablir le dossier » | Ouvre une demande de confirmation du rétablissement. |
 
 Le compteur total d'éléments supprimés est affiché en haut de chaque onglet.
 
@@ -77,7 +79,7 @@ La liste est triée par **date de suppression décroissante** (le plus récemmen
 | Supprimé par | Nom de l'utilisateur ayant effectué la suppression, accompagné de son avatar. Si l'auteur est inconnu, la mention « Inconnu » est affichée avec un avatar par défaut. |
 | Date de suppression | Affichée au format lisible. |
 | Nom de l'établissement | Libellé de l'établissement, suivi du nom de la commune. |
-| Bouton « Rétablir l'établissement » | Permet de rétablir l'établissement en un clic. |
+| Bouton « Rétablir l'établissement » | Ouvre une demande de confirmation du rétablissement. |
 
 La liste est triée par **date de suppression décroissante**.
 
@@ -86,6 +88,8 @@ La liste est triée par **date de suppression décroissante**.
 ### 4.2 Rétablir un établissement
 
 **Déclencheur :** L'utilisateur clique sur le bouton « Rétablir l'établissement » depuis l'écran de gestion des éléments supprimés.
+
+Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
 
 **Traitement :**
 
@@ -102,6 +106,10 @@ La liste est triée par **date de suppression décroissante**.
 
 **Déclencheur :** L'utilisateur clique sur le bouton « Rétablir le dossier » depuis l'écran de gestion des éléments supprimés ou depuis la fiche du dossier.
 
+Sur la fiche d'un dossier supprimé et déverrouillé, le lien et sa confirmation de rétablissement ne sont proposés qu'aux utilisateurs possédant à la fois `admin` et `delete_dossier`. Cette exigence ne change pas les conditions de suppression d'un dossier actif : le droit Administration n'est pas requis pour cette suppression.
+
+Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
+
 **Traitement :**
 
 1. La date de suppression du dossier est effacée.
@@ -117,8 +125,8 @@ La liste est triée par **date de suppression décroissante**.
 
 | Référence | Règle |
 |-----------|-------|
-| **RG-RET-001** | L'accès au module de rétablissement nécessite au minimum l'un des deux droits suivants : droit de suppression des dossiers ou droit de suppression des établissements. |
-| **RG-RET-002** | Un utilisateur ne possédant aucun de ces deux droits se voit afficher un message d'interdiction d'accès. Aucun onglet ne lui est présenté. |
+| **RG-RET-001** | L'accès au module de rétablissement nécessite le droit Administration (`admin`) et au moins l'un des deux droits suivants : suppression des dossiers ou suppression des établissements. Chaque rétablissement nécessite le droit de suppression correspondant. |
+| **RG-RET-002** | Un utilisateur ne possédant pas le droit Administration, ou ne possédant aucun des deux droits de suppression, se voit refuser l'accès au module. Aucun onglet ne lui est présenté. |
 | **RG-RET-003** | Un utilisateur possédant uniquement le droit de suppression des dossiers ne voit que l'onglet « Dossiers ». |
 | **RG-RET-004** | Un utilisateur possédant uniquement le droit de suppression des établissements ne voit que l'onglet « Établissements ». |
 | **RG-RET-005** | Un utilisateur possédant les deux droits voit les deux onglets. |
@@ -132,7 +140,7 @@ La liste est triée par **date de suppression décroissante**.
 | **RG-RET-013** | Lorsqu'un dossier est associé à un établissement unique, la suppression du dossier entraîne son marquage. Lorsque le dossier est partagé entre plusieurs établissements, il n'est supprimé logiquement que si la demande provient d'un contexte mono-établissement. |
 | **RG-RET-014** | La suppression d'un établissement entraîne automatiquement la suppression logique de tous ses dossiers associés. Le rétablissement de l'établissement, en revanche, **ne rétablit pas automatiquement** ses dossiers. |
 | **RG-RET-015** | Un établissement marqué comme supprimé est inaccessible. Toute tentative de consultation de sa fiche génère un message d'erreur indiquant que l'établissement n'existe pas. |
-| **RG-RET-016** | Le rétablissement est une action immédiate, sans demande de confirmation préalable. |
+| **RG-RET-016** | Le rétablissement nécessite une confirmation préalable. |
 | **RG-RET-017** | Lors de la suppression d'un dossier, sa date de passage en commission est également supprimée. Le rétablissement ne restaure pas cette date. |
 | **RG-RET-018** | Aucune pagination n'est appliquée sur les listes d'éléments supprimés. Tous les éléments sont affichés en une seule page. |
 
@@ -151,10 +159,6 @@ Lors de la suppression d'un dossier, la date de passage en commission est suppri
 ### Supprimeur inconnu
 
 Si l'utilisateur ayant effectué la suppression a été supprimé du système ou si l'information n'a pas été enregistrée (données historiques), la mention « Inconnu » est affichée à la place du nom.
-
-### Absence de confirmation
-
-Le rétablissement se déclenche en un seul clic, sans boîte de dialogue de confirmation. Une erreur de manipulation entraîne un rétablissement immédiat. L'élément peut être resupprimé depuis sa fiche, mais cela constitue une opération distincte.
 
 ### Absence de pagination
 

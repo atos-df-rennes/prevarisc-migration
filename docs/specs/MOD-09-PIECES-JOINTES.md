@@ -105,6 +105,10 @@ L'utilisateur valide. Une barre de progression s'affiche pendant le transfert. E
 
 L'utilisateur clique sur « Ajout rapide ». Une zone de glisser-déposer apparaît. L'utilisateur y dépose un ou plusieurs fichiers. Chaque fichier est envoyé automatiquement avec le nom d'origine et sans description. En cas de succès, la zone se masque et la pièce jointe apparaît dans la liste.
 
+Pour un dossier, en cas d'échec, le fichier concerné est retiré de la zone de dépôt et une notification affiche un message lisible. Les refus d'accès (HTTP 403) et les réponses serveur sans message exploitable affichent « Erreur lors de l'ajout de la pièce jointe. », sans détail technique. Les autres messages métier renvoyés par le serveur et les messages de validation locale du fichier sont conservés. Une réponse objet ou HTML ne doit jamais être affichée brute.
+
+Le libellé générique est un choix technique retenu pour cette correction, sans validation métier spécifique.
+
 ### 5.2 Consulter et télécharger une pièce jointe
 
 #### 5.2.1 Liste des pièces jointes
@@ -214,7 +218,7 @@ Les pièces jointes transmises par Plat'AU lors des notifications sont automatiq
 | **RG-PJ-006** | La mise en avant dans le diaporama ou les plans ne s'applique qu'aux images (JPG, JPEG, PNG, GIF) déposées sur un établissement. |
 | **RG-PJ-007** | Lorsqu'une image est placée dans le diaporama ou dans les plans, une miniature de 450 px de large est générée automatiquement (proportions conservées). |
 | **RG-PJ-008** | La suppression d'une pièce jointe entraîne la suppression du fichier physique, de sa miniature éventuelle et de toutes ses liaisons. |
-| **RG-PJ-009** | La suppression est interdite lorsque le dossier est verrouillé. |
+| **RG-PJ-009** | Le dépôt et la suppression sont interdits lorsque le dossier est verrouillé. |
 | **RG-PJ-010** | La suppression est interdite pour les pièces jointes dont le statut Plat'AU est « En attente d'envoi », « Envoyé » ou « Vérification du statut ». |
 | **RG-PJ-011** | Seules les pièces jointes dont le fichier physique est accessible en lecture sont affichées dans la liste. Les fichiers manquants ou illisibles sont masqués. |
 | **RG-PJ-012** | Pour un dossier, une seule pièce jointe à la fois peut être sélectionnée pour le passage en commission. |
@@ -229,6 +233,8 @@ Les pièces jointes transmises par Plat'AU lors des notifications sont automatiq
 | **RG-PJ-021** | Les pièces jointes des dossiers Plat'AU sont stockées dans un espace de stockage distinct de celui des dossiers classiques. |
 | **RG-PJ-022** | Si la taille du fichier dépasse la limite autorisée par le serveur, le système affiche un message invitant l'utilisateur à contacter son service informatique. |
 | **RG-PJ-023** | Le nom de téléchargement unitaire et les noms des entrées ZIP d'un dossier peuvent être personnalisés à l'échelle de l'installation, indépendamment du libellé affiché et du chemin de stockage, pour les adaptateurs simple et hashé. En l'absence de variable de configuration, le libellé suivi de l'extension est conservé. Une variable explicitement vide est rejetée avec une erreur de configuration. La date utilisée dans le nom est celle d'ajout ou de génération de la pièce jointe, au format `Y-m-d`. Le jeton `%NUMEROID_ETABLISSEMENT%` désigne le numéro de l'établissement parent (ou son identifiant à défaut), les numéros des établissements liés au dossier selon la règle décrite en §5.2.3, ou l'identifiant de la séance pour une pièce jointe de commission. |
+| **RG-PJ-024** | Pour un dossier, la consultation de l'onglet et de la liste ainsi que le téléchargement unitaire ou groupé exigent uniquement `view_doss` sur le dossier, y compris lorsque celui-ci est verrouillé. Le formulaire de dépôt, le dépôt, la suppression et la vérification après dépôt exigent `view_doss` sur le dossier et `modification_odj`, avec maintien du contrôle du verrouillage. Les boutons de dépôt et de suppression sont masqués sans `modification_odj` ; le bouton de relance Plat'AU est affiché uniquement avec `edit_doss` sur le dossier et lorsque celui-ci n'est pas verrouillé. La relance reste soumise à `edit_doss`. La distinction entre la lecture de l'onglet et les requêtes directes de gestion reprend le comportement historique ; le contrôle de lecture sur le dossier cible des requêtes de gestion est conservé. |
+| **RG-PJ-025** | Pour un établissement, la consultation et le téléchargement exigent `view_ets` sur cet établissement et la gestion des pièces jointes exige `edit_ets`. Les liens « Gestion des pièces jointes » et « Ajouter une pièce jointe », y compris lorsque la liste est vide, sont masqués sans `edit_ets` sur l'établissement ; les liens de téléchargement sont conservés. Pour une date de commission, le téléchargement exige `lecture_commission` et la gestion exige `modification_odj`. Le téléchargement est refusé sans le droit requis (403) ; une pièce jointe ou une entité parente inexistante, ou une pièce jointe non rattachée à l'entité indiquée, entraîne une erreur 404. Ces contrôles de téléchargement renforcent la sécurité par rapport au comportement historique. |
 
 ---
 
@@ -253,7 +259,7 @@ Lorsqu'une pièce jointe a une description textuelle, celle-ci est affichée en 
 
 ### 8.3 Dossier verrouillé
 
-Lorsque le dossier est verrouillé, le bouton de suppression n'apparaît pas. Le dépôt et la consultation restent possibles.
+Lorsque le dossier est verrouillé, les boutons de dépôt et de suppression n'apparaissent pas et ces actions sont interdites. La liste et le téléchargement restent accessibles aux utilisateurs disposant des droits correspondants.
 
 ### 8.4 Fichier physique absent
 

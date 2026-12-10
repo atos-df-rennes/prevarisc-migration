@@ -44,10 +44,8 @@ Chaque utilisateur voit uniquement les blocs d'information auxquels son profil l
 
 ### 3.2 Blocs liés aux établissements
 
-Les lignes des blocs d'établissements affichent le pictogramme du type lorsqu'il est disponible, le libellé
-du type en texte, les quatre premières lettres du genre en majuscules et le numéro de catégorie lorsqu'il
-est renseigné. Le libellé complet de la catégorie est accessible au survol. Les éléments absents et leurs
-séparateurs sont masqués.
+Les lignes des blocs d'établissements affichent le type, la catégorie et le genre sous le nom, selon la
+présentation des résultats d'établissements décrite dans MOD-06, section 3.2.1.
 
 #### 3.2.1 Établissements suivis
 

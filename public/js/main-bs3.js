@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", function() {
     bindTitlePopup();
     bindContainerSize();
-    bindEtsMarquee($(document));
     bindEtsPopup($(document));
     loadStickyButtons()
     window.onresize = loadStickyButtons
@@ -38,23 +37,6 @@ function bindContainerSize() {
             $('.ios_menu_style').show();
             $('.main-container-fluid').css("width","80%");
             $('.main-container-fluid').css("display","table-cell");
-        }
-    });
-}
-
-function bindEtsMarquee($elem) {
-    // Marquee sur les listes de recherche
-    $elem.find('ul.recherche_liste li.etablissement').each(function() {
-        var li_width = $(this).width();
-        var left_width = $(this).find('.pull-left').width();
-        var right_width = $(this).find('.pull-right').width();
-        if( (left_width + right_width) > li_width) {
-            var free_width = li_width - right_width - 20;
-            $(this).find('.pull-left').css('width', free_width + 'px').css('overflow', 'hidden').marquee({
-                duplicated: true,
-                duration: 7500,
-                pauseOnHover: true
-            });
         }
     });
 }
@@ -175,7 +157,6 @@ function loadBloc($bloc) {
             // $container est une const locale au template Twig — on retrouve
             // le conteneur Packery via le DOM plutôt que de dépendre de la portée externe.
             $bloc.closest('.dashboard').packery('fit', $bloc.get(0));
-            bindEtsMarquee($bloc);
             bindEtsPopup($bloc);
             $bloc.removeClass('loading').addClass('loaded');
         }

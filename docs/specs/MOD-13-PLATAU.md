@@ -35,6 +35,7 @@ Le module est activable ou désactivable au niveau de la configuration de l'envi
 3. Le dossier porte une **date de réponse attendue** fixée par le service instructeur.
 4. Les pièces jointes accompagnant la consultation sont stockées dans un répertoire dédié aux dossiers Plat'AU.
 5. Le dossier apparaît dans le bloc du tableau de bord **« Dossiers Plat'AU à traiter »** tant qu'il n'est pas rattaché à un établissement.
+6. Le dossier est attribué au compte de service Plat'AU configuré dans l'application.
 
 ### 3.2 Transmission d'une prise en charge (PEC)
 
@@ -198,6 +199,7 @@ La vérification peut être désactivée indépendamment du module Plat'AU via u
 |---|-------|
 | **RG-PLT-006** | Chaque consultation reçue de Plat'AU est associée à un dossier Prevarisc et porte une date de réponse attendue. |
 | **RG-PLT-007** | Le temps restant avant la date de réponse attendue est calculé et affiché dans le dossier avec un code couleur indiquant l'urgence. |
+| **RG-PLT-046** | Le compte de service Plat'AU existant est utilisé comme créateur des dossiers issus de consultations reçues. La configuration doit référencer l'identifiant de ce compte. |
 
 ### Prise en charge (PEC)
 
@@ -262,7 +264,7 @@ La vérification peut être désactivée indépendamment du module Plat'AU via u
 |---|-------|
 | **RG-PLT-038** | La recherche de dossiers propose un filtre par **provenance** : « Provenant de Plat'AU » ou « Ne provenant pas de Plat'AU ». Ce filtre n'est visible que si le module est activé. |
 | **RG-PLT-039** | La saisie d'un identifiant au format `XXX-XXX-XXX` dans le champ de recherche libre déclenche automatiquement une recherche par identifiant de consultation Plat'AU. |
-| **RG-PLT-040** | L'export tableur des résultats de recherche inclut toujours une colonne « Identifiant Plat'AU », mais elle n'est peuplée que lorsque le filtre de provenance Plat'AU est sélectionné. |
+| **RG-PLT-040** | L'export tableur des résultats de recherche inclut toujours une colonne « Identifiant Plat'AU », renseignée lorsque le dossier possède un identifiant Plat'AU, quel que soit le filtre de provenance. |
 
 ### Droits d'accès
 
@@ -317,3 +319,7 @@ Les pièces jointes transmises par Plat'AU peuvent porter des métadonnées supp
 L'état « renseigné » indique seulement la présence de l'information dans Prevarisc, pas une mise en file d'attente ni une garantie d'envoi. Selon le fonctionnement observé de la passerelle, l'avis saisi avant la transmission de la PEC peut déjà être affiché comme renseigné, alors que son envoi attend l'étape de prise en compte côté Plat'AU.
 
 La passerelle actuelle ne transmet pas automatiquement une PEC pour une consultation refusée, sauf dans les cas de renvoi ou d'erreur qu'elle prend en charge. L'état d'affichage ne lève pas cette restriction. Si la passerelle remet la PEC au statut `awaiting`, le prochain chargement recalcule son affichage selon la complétude alors enregistrée. Ces contraintes décrivent le fonctionnement actuel observé de la passerelle, sans ajouter de nouvelle règle de transmission.
+
+### 7.11 Reprise des créateurs invalides
+
+Lors de la reprise des données, un dossier dont le créateur vaut `0` et qui possède un identifiant Plat'AU est réattribué au compte de service Plat'AU. Un dossier dont le créateur vaut `0` sans identifiant Plat'AU reçoit un créateur NULL. Les autres créateurs ne sont pas modifiés.

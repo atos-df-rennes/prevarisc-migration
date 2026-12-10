@@ -171,8 +171,9 @@ La modification d'un groupe invalide le cache des droits d'accès pour tous les 
 
 1. L'administrateur accède à la modification du groupe.
 2. Il clique sur « Supprimer le groupe ».
-3. Le système transfère les utilisateurs du groupe supprimé vers le groupe par défaut.
-4. Le groupe et ses associations de privilèges sont supprimés.
+3. Une boîte de dialogue demande confirmation ; l'annulation ne modifie rien.
+4. Après confirmation, le système transfère les utilisateurs du groupe supprimé vers le groupe par défaut.
+5. Le groupe et ses associations de privilèges sont supprimés.
 
 ---
 
@@ -221,22 +222,21 @@ Une ressource spécialisée sur les établissements combine plusieurs critères 
 
 L'administrateur choisit un genre dans le formulaire d'ajout. Une demande sans genre valide (ou avec un formulaire invalide) ne crée ni ressource ni privilège ; une erreur lui est signalée.
 
-> **Principe universel de sérialisation** : Lors de la création d'une ressource spécialisée, **seuls les critères visibles dans le formulaire front** sont sérialisés dans le nom de la ressource. Les paramètres **non affichés au formulaire** sont marqués `0` (ou `1` s'il s'agit de critères dynamiques utilisateur). Cette approche permet une configuration centralisée : les champs masqués au front auront toujours la valeur `0` en base, ce qui signifie "ignorer ce filtre" ou "s'adapter au runtime selon le profil de l'utilisateur".
+Les filtres **Groupements** et **Commune** sont proposés pour tous les genres du formulaire sauf **Cellule** : ERP, habitation, IGH, BUP, camping, manifestation temporaire, IOP et zone. Chacun permet de choisir entre ignorer le critère (`0`, valeur par défaut) et le limiter aux rattachements de l'utilisateur (`1`). Il ne s'agit pas de sélectionner des territoires fixes.
 
-Par exemple :
-- Pour une **Cellule**, seul le type d'activité est sélectionnable au front → la catégorie est toujours `0`
-- Pour une **Habitation**, seule la famille est sélectionnable → commissions/groupements ne sont pas exposées, donc toujours `0` ou `1` (remplaçable)
-- Pour un **BUP**, aucun critère technique n'est sélectionnable → tous les critères (groupements, commune) sont toujours `0` ou `1`
+Le **Site** reste exclu du formulaire : aucune ressource Site dédiée n'est créée et son contrôle d'accès reste inchangé (voir section 5.2.4).
 
-**Établissement recevant du public (ERP) — Formulaire front affiche :** Types d'activité, Catégories
+Les valeurs choisies sont conservées dans le nom technique de la ressource et résumées dans son libellé automatique. Un libellé personnalisé ne change pas les critères appliqués.
+
+**Établissement recevant du public (ERP) — Formulaire affiche :** Types d'activité, Catégories, Commissions, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Types d'activité | ✅ Sérialisé | Sélection multiple au front (ex: `erp_2-5_3-7_...`) |
 | Catégories | ✅ Sérialisé | Sélection multiple au front (ex: `erp_..._0_0_0`) |
-| Commissions | `0` ou `1` | Paramètre invisible au front → toujours `0` (ignorer) ou `1` (remplaçable par profil utilisateur) |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Commissions | `0` ou `1` | Ignorer ou limiter aux commissions de l'utilisateur |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
 **Cellule — Formulaire front affiche :** Types d'activité UNIQUEMENT
 
@@ -245,46 +245,56 @@ Par exemple :
 | Types d'activité | ✅ Sérialisé | Sélection multiple au front (ex: `cell_2-5_0`) |
 | Catégories | `0` | Paramètre **invisible** au front → toujours `0` (ignorer) |
 
-Le formulaire cellule reste inchangé. Si une ressource existante contient néanmoins une liste de catégories non nulle, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les listes sont évaluées par identifiant exact ; `0` autorise toutes les valeurs, y compris une catégorie absente. Les ressources standard dont la catégorie est `0` conservent leurs droits.
+Pour les ressources ERP et Cellule, l'administrateur choisit le périmètre des types d'activité : tous les types (par défaut), uniquement les types sélectionnés, ou tous les types sauf ceux sélectionnés. Les activités sont proposées par groupe de type et peuvent être recherchées et sélectionnées en plusieurs exemplaires. Une sélection vide correspond à tous les types, quel que soit le mode choisi.
 
-**Habitation — Formulaire front affiche :** Familles UNIQUEMENT
+En mode « tous sauf », les types non exclus présents au moment de la création sont les seuls autorisés par ce critère : un type ajouté ultérieurement n'est pas automatiquement couvert. Le libellé automatique mentionne les types exclus ; un libellé personnalisé reste prioritaire. Exclure tous les types disponibles est refusé avec un message d'erreur, sans création de ressource ni de privilège.
+
+Le formulaire cellule ne propose pas de filtre de catégorie. Si une ressource existante contient néanmoins une liste de catégories non nulle, l'accès exige une correspondance avec la **catégorie effective** de la cellule (RG-ETB-062), en plus du type d'activité. Les listes sont évaluées par identifiant exact ; `0` autorise toutes les valeurs, y compris une catégorie absente. Les ressources standard dont la catégorie est `0` conservent leurs droits.
+
+**Habitation — Formulaire affiche :** Familles, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Familles | ✅ Sérialisé | Sélection multiple au front (ex: `hab_1-3_0_0`) |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
-**Immeuble de grande hauteur (IGH) — Formulaire front affiche :** Classes UNIQUEMENT
+**Immeuble de grande hauteur (IGH) — Formulaire affiche :** Classes, Commissions, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Classes | ✅ Sérialisé | Sélection multiple au front (ex: `igh_A-B_0_0_0`) |
-| Commissions | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Commissions | `0` ou `1` | Ignorer ou limiter aux commissions de l'utilisateur |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
-**Bâtiment d'Utilité Publique (BUP), Camping, Manifestation temporaire, IOP — Formulaire front affiche :** Aucun critère
+**Bâtiment d'Utilité Publique (BUP), Camping, Manifestation temporaire, IOP — Formulaire affiche :** Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
-| Groupements | `0` ou `1` | Aucun sélecteur au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Aucun sélecteur au front → toujours `0` ou `1` |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
-**Zone — Formulaire front affiche :** Classements UNIQUEMENT
+**Zone — Formulaire affiche :** Classements, Groupements, Commune
 
 | Critère | Valeur en ressource | Notes |
 |---|---|---|
 | Classements | ✅ Sérialisé | Sélection multiple au front (ex: `zone_1-3_0_0`) |
-| Groupements | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
-| Commune | `0` ou `1` | Paramètre invisible au front → toujours `0` ou `1` |
+| Groupements | `0` ou `1` | Ignorer ou limiter aux groupements de l'utilisateur |
+| Commune | `0` ou `1` | Ignorer ou limiter à la commune de l'utilisateur |
 
 **Interprétation des valeurs `0` et `1` pour les critères dynamiques :**
 
-- `0` = **Ignorer ce filtre** — tout utilisateur a accès (sans considération de son profil pour ce critère)
-- `1` = **Adapter au profil utilisateur** — seuls les utilisateurs ayant ce critère dans leur profil ont accès (ex: leurs commissions, groupements, commune)
+- `0` = **Ignorer ce filtre** — ce critère ne restreint pas l'accès ; le privilège du groupe et les autres critères restent nécessaires.
+- `1` = **Adapter au profil utilisateur** — le critère doit correspondre aux rattachements de l'utilisateur.
 
-Lorsqu'un critère est configuré sur `1`, le système injecte dynamiquement les valeurs réelles de l'utilisateur au moment du contrôle d'accès. Cela signifie que **deux utilisateurs du même groupe peuvent avoir accès à des établissements différents** en fonction de leurs domaines de compétences respectifs.
+Pour le filtre Groupements, au moins une adresse de l'établissement doit appartenir à une commune d'un groupement de l'utilisateur. Pour le filtre Commune, au moins une adresse doit appartenir à sa commune de rattachement. Sans rattachement utilisateur correspondant ou sans adresse correspondante, un filtre activé refuse l'accès.
+
+Les critères activés d'une même ressource sont **cumulatifs (ET)**, y compris les critères techniques et de commission déjà applicables. Les deux critères territoriaux peuvent être satisfaits par des adresses différentes. L'accès en lecture ou modification est accordé si **au moins une ressource (OU)** satisfait tous ses critères et porte le privilège correspondant dans le groupe de l'utilisateur.
+
+Ces règles s'appliquent aussi aux ressources personnalisées déjà enregistrées, sans renommage ni réattribution automatique des privilèges. Une ressource dont les deux filtres territoriaux valent `0` conserve son périmètre non territorial. Les ressources Cellule et les critères de commission ne sont pas modifiés par cette évolution.
+
+Ainsi, **deux utilisateurs du même groupe peuvent avoir accès à des établissements différents** en fonction de leurs domaines de compétences respectifs.
 
 Chaque ressource spécialisée pour les établissements génère automatiquement deux privilèges : **Lecture** et **Modifier**.
 
@@ -362,7 +372,7 @@ L'application supporte quatre méthodes d'authentification, activables par confi
 
 #### 6.1.1 Authentification par base de données locale
 
-- **Contexte d'utilisation :** Méthode par défaut, toujours disponible. Utilisée lorsqu'aucune authentification déléguée n'est activée.
+- **Contexte d'utilisation :** Méthode utilisée sur le formulaire pour les comptes dont la case « Connexion via LDAP/CAS/NTLM » est décochée, y compris lorsque LDAP est activé.
 - **Fonctionnement :** L'utilisateur saisit son identifiant et son mot de passe dans un formulaire de connexion. Le mot de passe est comparé à celui stocké dans l'application (haché avec un sel de sécurité propre à l'instance).
 - **Cas d'usage :** SDIS de petite taille ou environnements sans annuaire centralisé.
 
@@ -383,7 +393,8 @@ L'application supporte quatre méthodes d'authentification, activables par confi
 #### 6.1.4 Authentification LDAP (Annuaire d'entreprise)
 
 - **Contexte d'utilisation :** Environnements disposant d'un annuaire LDAP. Peut être activée en complément de l'authentification locale.
-- **Fonctionnement :** L'utilisateur saisit son identifiant et son mot de passe dans le formulaire standard. Le système tente d'abord l'authentification locale, puis, en cas d'échec, l'authentification auprès de l'annuaire LDAP.
+- **Fonctionnement :** L'utilisateur saisit son identifiant et son mot de passe dans le formulaire standard. Pour un compte dont la case « Connexion via LDAP/CAS/NTLM » est cochée, le système vérifie uniquement le mot de passe auprès de LDAP. Un échec LDAP ne déclenche jamais une vérification locale.
+- **Transport :** La liaison avec l'annuaire utilise LDAP en clair par défaut. L'exploitant peut choisir LDAPS pour chiffrer les échanges dès la connexion ; le certificat du serveur doit être approuvé. L'exploitant peut préciser un fichier d'autorité de certification ; sinon, la configuration système est utilisée. Si la connexion sécurisée échoue, l'authentification est refusée sans repli vers LDAP en clair.
 - **Cas d'usage :** SDIS souhaitant centraliser la gestion des mots de passe dans un annuaire existant tout en conservant une possibilité d'authentification locale.
 
 #### 6.1.5 Ordre d'évaluation des méthodes
@@ -391,11 +402,11 @@ L'application supporte quatre méthodes d'authentification, activables par confi
 Lorsque plusieurs méthodes sont activées simultanément :
 
 1. Si CAS est activé : seul CAS est utilisé (pas de formulaire de saisie de mot de passe).
-2. Si NTLM est activé : l'identifiant Windows est capturé automatiquement (pas de formulaire de saisie de mot de passe).
-3. Si LDAP est activé : le formulaire est présenté, et le mot de passe est vérifié d'abord localement, puis auprès de l'annuaire LDAP.
-4. Sinon : authentification locale uniquement.
+2. Sinon, si NTLM est activé et que l'identité Windows est fournie (`REMOTE_USER`) : cette identité est utilisée sans mot de passe local.
+3. Sinon, le formulaire est utilisé : case cochée et LDAP activé → LDAP uniquement ; case décochée → base locale uniquement, même si LDAP est activé.
+4. Si la case est cochée mais LDAP désactivé, la connexion par formulaire est refusée.
 
-Le système essaie les adaptateurs d'authentification dans l'ordre. Dès qu'un adaptateur valide les identifiants, la connexion est accordée.
+Dans tous les cas, le compte doit exister dans Prevarisc et être actif. CAS et NTLM conservent leur priorité indépendamment de la case du compte. Aucun échec ne provoque un basculement entre LDAP et la base locale.
 
 **Indication dans le formulaire de création d'utilisateur :** Lorsqu'au moins un mode d'authentification déléguée (CAS, NTLM, LDAP) est activé, une case à cocher « Connexion via LDAP/CAS/NTLM » apparaît dans le formulaire de création/modification de l'utilisateur. Si cette case est cochée, aucun mot de passe local n'est défini.
 
@@ -405,7 +416,7 @@ Un mécanisme de protection est disponible lorsque le mode de sécurité renforc
 
 **Fonctionnement :**
 
-1. À chaque tentative de connexion échouée, le compteur de tentatives échouées de l'utilisateur est incrémenté.
+1. À chaque tentative de connexion échouée pour un compte identifié, le compteur de tentatives échouées de l'utilisateur est incrémenté. Un formulaire contenant un identifiant ou un mot de passe vide est refusé avant la recherche du compte, sans incrémenter de compteur.
 2. Lorsque le compteur atteint le seuil de **2 tentatives échouées**, le système active une restriction par adresse réseau.
 3. Seule l'adresse réseau ayant réussi la dernière connexion légitime est autorisée à poursuivre les tentatives. Toute tentative depuis une autre adresse est rejetée silencieusement.
 4. En cas de connexion réussie, le compteur est remis à zéro et la dernière adresse réseau authentifiée est mise à jour.
@@ -448,7 +459,7 @@ Un mécanisme de protection est disponible lorsque le mode de sécurité renforc
 | **RG-USR-009** | Lorsqu'un utilisateur accède à un dossier, le système vérifie à la fois les droits sur la nature du dossier et les droits sur les établissements rattachés au dossier. L'accès n'est accordé que si les deux conditions sont remplies. |
 | **RG-USR-010** | En mode de sécurité renforcée, le mot de passe doit contenir au minimum 8 caractères, dont au moins 1 minuscule, 1 majuscule, 1 chiffre et 1 caractère spécial. |
 | **RG-USR-011** | Après 2 tentatives de connexion échouées en mode de sécurité renforcée, seule l'adresse réseau de la dernière connexion réussie peut continuer à tenter de s'authentifier. |
-| **RG-USR-012** | Lorsqu'un utilisateur créé avec authentification déléguée (CAS, NTLM, LDAP) se connecte, aucun mot de passe local n'est vérifié. |
+| **RG-USR-012** | CAS et NTLM restent prioritaires lorsqu'ils prennent en charge la requête. Sinon, la case d'authentification déléguée enregistrée sur le compte sélectionne LDAP (si activé) ou, lorsqu'elle est décochée, la base locale. Aucun mot de passe local n'est vérifié pour un compte SSO. |
 | **RG-USR-013** | Un message d'erreur générique « Authentification invalide » est affiché en cas d'échec, que la cause soit un identifiant inconnu, un compte inactif ou un mot de passe erroné. |
 | **RG-USR-014** | L'enregistrement de la matrice des droits invalide immédiatement le cache de contrôle d'accès. Les nouveaux droits s'appliquent sans nécessité de reconnexion. |
 | **RG-USR-015** | La création d'une ressource spécialisée sur les établissements génère automatiquement deux privilèges : Lecture et Modifier. |
@@ -461,6 +472,8 @@ Un mécanisme de protection est disponible lorsque le mode de sécurité renforc
 | **RG-USR-022** | Les utilisateurs ayant le privilège d'alerte approprié et dont les domaines de compétences (commune ou groupements de communes) correspondent à l'adresse de l'établissement concerné reçoivent une notification en cas de changement de statut, d'avis ou de classement d'un établissement. |
 | **RG-USR-023** | L'accès à un établissement de type « site » nécessite que l'utilisateur ait les droits sur au moins un des établissements enfants du site, ou le droit de création d'établissement. |
 | **RG-USR-024** | Le filtrage de la liste des utilisateurs par groupe est possible via la barre latérale du panneau d'administration. |
+| **RG-USR-025** | Il n'existe aucun fallback entre LDAP et la base locale. L'échec du mécanisme sélectionné termine la tentative, avec un message générique et une trace de diagnostic indiquant le mécanisme concerné, sans mot de passe ni hachage. Un échec local ne prouve pas que le compte relève de LDAP. |
+| **RG-USR-026** | Le formulaire de connexion refuse un identifiant ou un mot de passe vide avant toute recherche de compte ou vérification LDAP/locale. Ce refus est journalisé sans incrémenter de compteur d'échecs. |
 
 ---
 
@@ -468,11 +481,15 @@ Un mécanisme de protection est disponible lorsque le mode de sécurité renforc
 
 ### 8.1 Utilisateur sans mot de passe local
 
-Lorsqu'un utilisateur est créé avec la case « Connexion via LDAP/CAS/NTLM » cochée, son mot de passe local est vide. Cet utilisateur ne peut se connecter qu'avec la méthode d'authentification déléguée activée. Si cette méthode est désactivée ultérieurement, l'utilisateur ne pourra plus se connecter tant qu'un administrateur ne lui aura pas défini un mot de passe local.
+Lorsqu'un utilisateur est créé avec la case « Connexion via LDAP/CAS/NTLM » cochée, son mot de passe local est vide. Cet utilisateur ne peut se connecter qu'avec la méthode d'authentification déléguée activée. Si cette méthode est désactivée ultérieurement, un administrateur doit décocher la case et définir un mot de passe local pour permettre la connexion par formulaire.
+
+Lors de la reprise des données, les comptes à login renseigné et mot de passe NULL passent à SSO si leur valeur était NULL ou fausse. Les autres valeurs NULL deviennent fausses, notamment pour les fiches sans login (mairies utilisées uniquement pour leurs informations). Les choix SSO vrais déjà enregistrés sont conservés. Un mot de passe présent conduit à conserver un mode local présumé : un administrateur doit vérifier et corriger ce choix si le compte doit relever de LDAP.
 
 ### 8.2 Changement de mode d'authentification
 
 Si un utilisateur possède un mot de passe local et qu'un administrateur coche « Connexion via LDAP/CAS/NTLM », le mot de passe local est supprimé. Le champ mot de passe est masqué dans le formulaire.
+
+Pour revenir à une connexion locale par formulaire, l'administrateur décoche la case et définit un nouveau mot de passe. Il vérifie ensuite la connexion avec l'utilisateur. Les journaux servent au diagnostic ; ils ne déclenchent aucune reclassification automatique.
 
 ### 8.3 Utilisateur rattaché à aucune commission et aucun groupement
 

@@ -2,6 +2,7 @@
     Variables attendues :
     - prescription : PrescriptionDossier
     - dossier      : Dossier
+    - can_edit_dossier : bool
 #}
 {% set nb_assoc = prescription.effectiveAssociations|length %}
 
@@ -61,7 +62,7 @@
                         </p>
                     </td>
 
-                    {% if not dossier.verrou %}
+                    {% if can_edit_dossier %}
                         <td rowspan="{{ nb_assoc }}" class="col-xs-1">
                             <a class="btn btn-default btn-sm"
                                href="{{ path('dossier_prescriptions_modifier', {id: dossier.id, idPrescription: prescription.id}) }}">

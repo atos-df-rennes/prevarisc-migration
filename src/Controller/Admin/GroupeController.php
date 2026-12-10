@@ -18,6 +18,7 @@ use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierNameGenerato
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierTextGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementNameGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementTextGenerator;
+use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesTypesActivitesResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -26,6 +27,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * @phpstan-import-type FormData from RessourcesSpecialiseesEtablissementTextGenerator
+ */
 #[Route(requirements: ['id' => '\d+'])]
 #[IsGranted('admin')]
 class GroupeController extends AbstractController
@@ -91,10 +95,17 @@ class GroupeController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/admin/groupes/{id}/supprimer', name: 'admin_groupe_delete')]
-    public function supprimer(Groupe $groupe): Response
+    #[Route(path: '/admin/groupes/{id}/supprimer', name: 'admin_groupe_delete', methods: ['POST'])]
+    public function supprimer(Groupe $groupe, Request $request): Response
     {
         $groupeId = $groupe->getId();
+
+        $rawToken = $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('delete_groupe_'.$groupeId, is_string($rawToken) ? $rawToken : null)) {
+            $this->addFlash('danger', 'Token de sécurité invalide. Veuillez réessayer.');
+
+            return $this->redirectToRoute('admin_groupe_edit', ['id' => $groupeId]);
+        }
 
         // On ne supprime pas le groupe par défaut
         if (1 === $groupeId) {
@@ -214,12 +225,22 @@ class GroupeController extends AbstractController
     }
 
     #[Route(path: '/admin/groupes/ressources-specialisees/etablissement/ajouter', name: 'admin_groupe_ressources_specialisees_add_etablissement', methods: ['POST'])]
-    public function ajouterRessourceSpecialiseeEtablissement(Request $request): RedirectResponse
+    public function ajouterRessourceSpecialiseeEtablissement(Request $request, RessourcesSpecialiseesTypesActivitesResolver $typesActivitesResolver): RedirectResponse
     {
         $form = $this->createForm(RessourceSpecialiseeEtablissementType::class);
         $form->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
             $this->addFlash('danger', "La ressource spécialisée n'a pas pu être ajoutée : formulaire invalide.");
+
+            return $this->redirectToRoute('admin_groupe_ressources_specialisees');
+        }
+
+        try {
+            /** @var FormData $data */
+            $data = $request->request->all('ressource_specialisee_etablissement');
+            $request->request->set('ressource_specialisee_etablissement', $typesActivitesResolver->resolve($data));
+        } catch (\DomainException $domainException) {
+            $this->addFlash('danger', $domainException->getMessage());
 
             return $this->redirectToRoute('admin_groupe_ressources_specialisees');
         }

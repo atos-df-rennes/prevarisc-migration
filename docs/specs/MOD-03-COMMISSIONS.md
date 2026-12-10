@@ -300,6 +300,8 @@ Chaque dossier dans le calendrier affiche :
 
 Quatre types de documents peuvent être générés :
 
+Dans les informations de chaque dossier des convocations, ordres du jour, procès-verbaux et comptes-rendus, la balise `{localSommeil}` suit la même règle que pour les rapports de dossier (voir MOD-02, §4.4). Elle peut être placée après la balise du type principal.
+
 #### 4.6.1 Convocations
 
 La génération produit un **document ODT par membre** de la commission.

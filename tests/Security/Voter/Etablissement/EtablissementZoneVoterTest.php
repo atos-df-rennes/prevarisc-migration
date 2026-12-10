@@ -17,6 +17,7 @@ use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementVoter;
 use App\Security\Voter\Etablissement\EtablissementZoneVoter;
+use App\Service\Voter\VoterUtils;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -34,7 +35,7 @@ final class EtablissementZoneVoterTest extends TestCase
     {
         $this->resourcesRepository = $this->createStub(ResourcesRepository::class);
         $this->privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        $this->voter = new EtablissementZoneVoter($this->resourcesRepository, $this->privilegesRepository);
+        $this->voter = new EtablissementZoneVoter($this->resourcesRepository, $this->privilegesRepository, new VoterUtils());
     }
 
     private function createEtablissementMock(?Classement $classement = null): Etablissement
