@@ -9,6 +9,7 @@ Cette documentation reflète l'**état actuel** du code migré vers Symfony 4.4.
 - **[ARCHITECTURE_JS_MODULAIRE.md](dossier/ARCHITECTURE_JS_MODULAIRE.md)** - Architecture JavaScript modulaire pour l'édition des dossiers
 - **[CONSTANTES_METIER.md](CONSTANTES_METIER.md)** - Constantes métier (natures, genres, types, statuts)
 - **[TOAST_NOTIFICATIONS.md](TOAST_NOTIFICATIONS.md)** - Système de notifications toast
+- **[Adresse de rattachement des dossiers](adr/0001-adresse-rattachement-dossiers.md)** - Décision et compromis de performance pour la recherche géographique
 
 ### 📖 Guides fonctionnels
 

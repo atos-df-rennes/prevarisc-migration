@@ -69,7 +69,7 @@ Selon le genre, les données de classement supplémentaires sont :
 
 **Cas particulier — adresse des sites et cellules :**
 - Un **site** n'a pas d'adresse propre : son adresse est celle de l'établissement enfant ayant le plus grand effectif total.
-- Une **cellule** n'a pas d'adresse propre : son adresse est celle du site racine, obtenue en remontant la hiérarchie parent.
+- Une **cellule** n'a pas d'adresse propre : son adresse est celle de son parent direct.
 
 ### 3.3 Informations techniques
 
@@ -387,7 +387,7 @@ L'accès est conditionné par une permission spécifique.
 
 **RG-ETB-030** — Un **site** n'a pas d'adresse propre. L'adresse affichée est celle de l'établissement enfant ayant le plus grand effectif total (public + personnel). Si le site n'a aucun enfant, aucune adresse n'est affichée.
 
-**RG-ETB-031** — Une **cellule** n'a pas d'adresse propre. L'adresse affichée est celle du site racine, obtenue en remontant récursivement la hiérarchie parent jusqu'au sommet.
+**RG-ETB-031** — Une **cellule** n'a pas d'adresse propre. L'adresse affichée est celle de son parent direct, résolue selon le genre de ce parent. Sans parent, aucune adresse n'est affichée.
 
 **RG-ETB-032** — Les adresses ne sont enregistrables que pour les genres suivants : ERP, habitation, IGH, BUP, camping, manifestation temporaire, IOP et zone.
 
@@ -512,7 +512,7 @@ Les IGH partagent certaines caractéristiques avec les ERP (périodicité, commi
 Les cellules sont des sous-entités d'un ERP ou d'un IGH. Elles :
 - Utilisent à la lecture la **catégorie effective** du parent direct non supprimé, sans affectation automatique en base (RG-ETB-062).
 - Héritent de la **périodicité** de leur parent via la hiérarchie.
-- N'ont **pas d'adresse propre** (adresse remontée depuis le site racine).
+- N'ont **pas d'adresse propre** (adresse du parent direct).
 - N'ont **pas de commission** propre.
 - Sont soumises, pour leur lecture et leur modification, aux droits sur leur parent direct non supprimé en plus des droits propres aux cellules (MOD-05, section 5.2.1).
 
