@@ -19,6 +19,12 @@ Un agent est généralement lancé depuis la racine de `prevarisc-migration/`. N
 - Évaluer le périmètre avant toute refactorisation. Si le changement touche trop de fichiers ou de responsabilités, proposer une version incrémentale centrée sur une responsabilité cohérente.
 - Garder séparés les changements approuvés des améliorations optionnelles ou annexes.
 
+## Décisions techniques (ADR)
+
+- Consigner dans `docs/tech/adr/` toute décision technique significative : choix d'architecture, de dépendance structurante ou compromis durable (performance, sécurité, maintenance). Les changements courants sans choix structurant ne nécessitent pas d'ADR.
+- Consulter les ADR existants avant de prendre une décision liée. Rédiger l'ADR avec le changement concerné pour garder la trace du contexte, des options envisagées, du choix retenu et de ses raisons, ainsi que des conséquences et limites ; indiquer la date et le statut.
+- Suivre la numérotation existante et le nommage `NNNN-titre-en-minuscules-avec-tirets.md`. Si une décision en remplace une autre, conserver l'ancien ADR et relier les deux en signalant le remplacement.
+
 ## Git et livrables
 
 - Ne jamais changer ou passer sur une autre branche sans autorisation explicite de l'utilisateur.
