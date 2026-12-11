@@ -99,7 +99,7 @@ Chaque résultat affiché comporte :
 |-------------|--------|
 | Type, genre et catégorie | Sous le nom : icône du type (si disponible), libellé du type, catégorie effective (RG-ETB-062) précédée de « Cat. » et 4 premières lettres du genre en majuscules, dans cet ordre. Exemple : « icône M - Cat. 5 - ÉTAB ». La catégorie n'est affichée que si elle est renseignée ; son libellé complet reste accessible au survol. Les éléments absents et leurs séparateurs sont masqués. |
 | Libellé | Nom de l'établissement (lien vers la fiche). Si vide : « Libellé non renseigné » |
-| Commune | Affichée selon le genre : commune de l'enfant ayant le plus grand effectif total (public et personnel) pour un site (plus petit identifiant en cas d'égalité), commune de la cellule (pour une cellule), commune de l'adresse propre (sinon) |
+| Commune | Affichée selon le genre : commune de l'enfant ayant le plus grand effectif total (public et personnel) pour un site (plus petit identifiant en cas d'égalité), commune du parent direct (pour une cellule), commune de l'adresse propre (sinon) |
 | Avis d'exploitation | Favorable / Défavorable / Avis différé / Avis d'exploitation indisponible, avec date de l'avis (date de visite ou date de passage en commission) |
 | Échéancier de travaux | Badge affiché si un échéancier de travaux est lié à l'établissement |
 
