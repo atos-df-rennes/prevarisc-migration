@@ -2,7 +2,6 @@
 
 namespace App\Repository;
 
-use App\Constant\GenreEtablissement;
 use App\Dto\EtablissementContactsDto;
 use App\Dto\Repository\EtablissementDashboardDto;
 use App\Entity\Etablissement;
@@ -369,19 +368,8 @@ SQL;
                 ON etablissementinformationspreventionniste.ID_ETABLISSEMENTINFORMATIONS = etablissementinformations.ID_ETABLISSEMENTINFORMATIONS
             LEFT JOIN utilisateur ON utilisateur.ID_UTILISATEUR = etablissementinformationspreventionniste.ID_UTILISATEUR
             LEFT JOIN etablissementadresse ON e.ID_ETABLISSEMENT = etablissementadresse.ID_ETABLISSEMENT
-            LEFT JOIN adressecommune ON etablissementadresse.NUMINSEE_COMMUNE = adressecommune.NUMINSEE_COMMUNE
-            LEFT JOIN etablissementadresse etablissementadressesite
-                ON etablissementinformations.ID_GENRE = '.GenreEtablissement::SITE.'
-                AND etablissementadressesite.ID_ETABLISSEMENT = ('.AdresseRattachementSql::enfantSite('e').')
-            LEFT JOIN adressecommune adressecommunesite
-                ON etablissementadressesite.NUMINSEE_COMMUNE = adressecommunesite.NUMINSEE_COMMUNE
-            LEFT JOIN etablissementadresse etablissementadressecell
-                ON etablissementadressecell.ID_ETABLISSEMENT = (
-                    SELECT el4.ID_ETABLISSEMENT FROM etablissementlie el4
-                    WHERE el4.ID_FILS_ETABLISSEMENT = e.ID_ETABLISSEMENT LIMIT 1
-                )
-            LEFT JOIN adressecommune adressecommunecell
-                ON etablissementadressecell.NUMINSEE_COMMUNE = adressecommunecell.NUMINSEE_COMMUNE
+            LEFT JOIN adressecommune ON etablissementadresse.NUMINSEE_COMMUNE = adressecommune.NUMINSEE_COMMUNE'
+            .AdresseRattachementSql::jointuresSiteCellule('e', 'etablissementinformations').'
             '.$extraJoins.'
             WHERE e.DATESUPPRESSION_ETABLISSEMENT IS NULL';
     }

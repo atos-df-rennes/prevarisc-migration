@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use App\Constant\GenreEtablissement;
 use App\Service\Etablissement\AdresseRattachementSql;
 use App\Service\Etablissement\CategorieEffectiveSql;
 use App\Service\Search\SearchQueryHelper;
@@ -127,18 +126,7 @@ class EtablissementSearchService
             // JOINs adressesite/adressecell : utilisés pour l'affichage ET pour les filtres géographiques.
             // Ces JOINs contiennent des sous-requêtes corrélées : on les inclut conditionnellement
             // dans la requête de COUNT (uniquement si un filtre géographique est actif).
-            $sqlFromAdresseSiteCell = '
-            LEFT JOIN etablissementadresse AS etablissementadressesite
-                ON etablissementinformations.ID_GENRE = '.GenreEtablissement::SITE.'
-                AND etablissementadressesite.ID_ETABLISSEMENT = ('.AdresseRattachementSql::enfantSite('e').')
-            LEFT JOIN adressecommune AS adressecommunesite
-                ON etablissementadressesite.NUMINSEE_COMMUNE = adressecommunesite.NUMINSEE_COMMUNE
-            LEFT JOIN etablissementadresse AS etablissementadressecell
-                ON etablissementadressecell.ID_ETABLISSEMENT = (
-                    SELECT ID_ETABLISSEMENT FROM etablissementlie WHERE ID_FILS_ETABLISSEMENT = e.ID_ETABLISSEMENT LIMIT 1
-                )
-            LEFT JOIN adressecommune AS adressecommunecell
-                ON etablissementadressecell.NUMINSEE_COMMUNE = adressecommunecell.NUMINSEE_COMMUNE';
+            $sqlFromAdresseSiteCell = AdresseRattachementSql::jointuresSiteCellule('e', 'etablissementinformations');
 
             // Requête de données : inclut toujours adressesite/adressecell pour l'affichage
             $sqlFrom = $sqlFromBase.$sqlFromAdresseSiteCell.'
@@ -464,18 +452,8 @@ class EtablissementSearchService
             LEFT JOIN groupement ON groupement.ID_GROUPEMENT = groupementcommune.ID_GROUPEMENT
             LEFT JOIN etablissementlie ON e.ID_ETABLISSEMENT = etablissementlie.ID_FILS_ETABLISSEMENT
             LEFT JOIN etablissementinformations AS etablissementinformationspere
-                ON etablissementinformationspere.ID_ETABLISSEMENT = etablissementlie.ID_ETABLISSEMENT
-            LEFT JOIN etablissementadresse AS etablissementadressesite
-                ON etablissementinformations.ID_GENRE = '.GenreEtablissement::SITE.'
-                AND etablissementadressesite.ID_ETABLISSEMENT = ('.AdresseRattachementSql::enfantSite('e').')
-            LEFT JOIN adressecommune AS adressecommunesite
-                ON etablissementadressesite.NUMINSEE_COMMUNE = adressecommunesite.NUMINSEE_COMMUNE
-            LEFT JOIN etablissementadresse AS etablissementadressecell
-                ON etablissementadressecell.ID_ETABLISSEMENT = (
-                    SELECT ID_ETABLISSEMENT FROM etablissementlie WHERE ID_FILS_ETABLISSEMENT = e.ID_ETABLISSEMENT LIMIT 1
-                )
-            LEFT JOIN adressecommune AS adressecommunecell
-                ON etablissementadressecell.NUMINSEE_COMMUNE = adressecommunecell.NUMINSEE_COMMUNE
+                ON etablissementinformationspere.ID_ETABLISSEMENT = etablissementlie.ID_ETABLISSEMENT'
+            .AdresseRattachementSql::jointuresSiteCellule('e', 'etablissementinformations').'
             LEFT JOIN etablissementinformationspreventionniste
                 ON etablissementinformations.ID_ETABLISSEMENTINFORMATIONS = etablissementinformationspreventionniste.ID_ETABLISSEMENTINFORMATIONS
             LEFT JOIN utilisateur ON etablissementinformationspreventionniste.ID_UTILISATEUR = utilisateur.ID_UTILISATEUR
