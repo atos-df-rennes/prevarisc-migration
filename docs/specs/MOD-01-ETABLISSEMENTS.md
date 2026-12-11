@@ -385,7 +385,7 @@ L'accès est conditionné par une permission spécifique.
 
 ### Adresse
 
-**RG-ETB-030** — Un **site** n'a pas d'adresse propre. L'adresse affichée est celle de l'établissement enfant ayant le plus grand effectif total (public + personnel). Si le site n'a aucun enfant, aucune adresse n'est affichée.
+**RG-ETB-030** — Un **site** n'a pas d'adresse propre. L'adresse affichée est celle de l'établissement enfant ayant le plus grand effectif total (public + personnel). En cas d'égalité, l'enfant ayant le plus petit identifiant est retenu. Si le site n'a aucun enfant, aucune adresse n'est affichée.
 
 **RG-ETB-031** — Une **cellule** n'a pas d'adresse propre. L'adresse affichée est celle de son parent direct, résolue selon le genre de ce parent. Sans parent, aucune adresse n'est affichée.
 
