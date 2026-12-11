@@ -32,9 +32,6 @@ class AboutController extends AbstractController
             case AboutDocument::SUPPORT:
                 $title .= ' / Aide';
                 break;
-            case AboutDocument::TERMS_OF_SERVICE:
-                $title .= " / Conditions d'utilisation";
-                break;
             default:
                 break;
         }
