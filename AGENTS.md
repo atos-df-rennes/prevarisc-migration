@@ -13,6 +13,18 @@ Un agent est généralement lancé depuis la racine de `prevarisc-migration/`. N
 - Ne pas utiliser Doctrine `findAll()` sans pagination. Ne pas introduire Symfony Messenger, un scheduler ou une autre fonctionnalité nécessitant un processus long.
 - Préférer les capacités existantes de Symfony, PHP et du navigateur aux outils maison ou à du JavaScript/CSS substantiel.
 
+## Principes de conception
+
+Appliquer les principes SOLID au nouveau code et guider la refactorisation progressive du code existant :
+
+- **Responsabilité unique** : attribuer à chaque classe une responsabilité cohérente.
+- **Ouvert/fermé** : faciliter les extensions pertinentes sans modifier inutilement le code existant.
+- **Substitution de Liskov** : une implémentation doit respecter le contrat de son type, sans surprendre ses appelants.
+- **Ségrégation des interfaces** : définir des contrats ciblés, sans imposer aux clients des méthodes inutiles.
+- **Inversion des dépendances** : découpler les responsabilités de leurs détails d'implémentation lorsque cela apporte un bénéfice concret.
+
+Appliquer ces principes avec pragmatisme, sans multiplier les interfaces ou abstractions sans besoin. Résorber la dette progressivement, dans le périmètre approuvé, sans imposer de refonte globale ni modifier le comportement observable.
+
 ## Périmètre et refactorisation
 
 - Les nouvelles fonctionnalités et correctifs applicatifs sont implémentés dans ce dépôt. Ne jamais modifier `prevarisc/`.
