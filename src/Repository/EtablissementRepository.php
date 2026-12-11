@@ -2,12 +2,14 @@
 
 namespace App\Repository;
 
+use App\Constant\GenreEtablissement;
 use App\Dto\EtablissementContactsDto;
 use App\Dto\Repository\EtablissementDashboardDto;
 use App\Entity\Etablissement;
 use App\Entity\Fonction;
 use App\Entity\UtilisateurInformations;
 use App\Interfaces\HasContacts;
+use App\Service\Etablissement\AdresseRattachementSql;
 use App\Service\Etablissement\CategorieEffectiveSql;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\ResultSetMapping;
@@ -369,10 +371,8 @@ SQL;
             LEFT JOIN etablissementadresse ON e.ID_ETABLISSEMENT = etablissementadresse.ID_ETABLISSEMENT
             LEFT JOIN adressecommune ON etablissementadresse.NUMINSEE_COMMUNE = adressecommune.NUMINSEE_COMMUNE
             LEFT JOIN etablissementadresse etablissementadressesite
-                ON etablissementadressesite.ID_ETABLISSEMENT = (
-                    SELECT ID_FILS_ETABLISSEMENT FROM etablissementlie el3
-                    WHERE el3.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT LIMIT 1
-                )
+                ON etablissementinformations.ID_GENRE = '.GenreEtablissement::SITE.'
+                AND etablissementadressesite.ID_ETABLISSEMENT = ('.AdresseRattachementSql::enfantSite('e').')
             LEFT JOIN adressecommune adressecommunesite
                 ON etablissementadressesite.NUMINSEE_COMMUNE = adressecommunesite.NUMINSEE_COMMUNE
             LEFT JOIN etablissementadresse etablissementadressecell

@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use App\Constant\GenreEtablissement;
+use App\Service\Etablissement\AdresseRattachementSql;
 use App\Service\Etablissement\CategorieEffectiveSql;
 use App\Service\Search\SearchQueryHelper;
 use Doctrine\DBAL\Connection;
@@ -127,9 +129,8 @@ class EtablissementSearchService
             // dans la requête de COUNT (uniquement si un filtre géographique est actif).
             $sqlFromAdresseSiteCell = '
             LEFT JOIN etablissementadresse AS etablissementadressesite
-                ON etablissementadressesite.ID_ETABLISSEMENT = (
-                    SELECT ID_FILS_ETABLISSEMENT FROM etablissementlie WHERE ID_ETABLISSEMENT = e.ID_ETABLISSEMENT LIMIT 1
-                )
+                ON etablissementinformations.ID_GENRE = '.GenreEtablissement::SITE.'
+                AND etablissementadressesite.ID_ETABLISSEMENT = ('.AdresseRattachementSql::enfantSite('e').')
             LEFT JOIN adressecommune AS adressecommunesite
                 ON etablissementadressesite.NUMINSEE_COMMUNE = adressecommunesite.NUMINSEE_COMMUNE
             LEFT JOIN etablissementadresse AS etablissementadressecell
@@ -465,9 +466,8 @@ class EtablissementSearchService
             LEFT JOIN etablissementinformations AS etablissementinformationspere
                 ON etablissementinformationspere.ID_ETABLISSEMENT = etablissementlie.ID_ETABLISSEMENT
             LEFT JOIN etablissementadresse AS etablissementadressesite
-                ON etablissementadressesite.ID_ETABLISSEMENT = (
-                    SELECT ID_FILS_ETABLISSEMENT FROM etablissementlie WHERE ID_ETABLISSEMENT = e.ID_ETABLISSEMENT LIMIT 1
-                )
+                ON etablissementinformations.ID_GENRE = '.GenreEtablissement::SITE.'
+                AND etablissementadressesite.ID_ETABLISSEMENT = ('.AdresseRattachementSql::enfantSite('e').')
             LEFT JOIN adressecommune AS adressecommunesite
                 ON etablissementadressesite.NUMINSEE_COMMUNE = adressecommunesite.NUMINSEE_COMMUNE
             LEFT JOIN etablissementadresse AS etablissementadressecell

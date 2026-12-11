@@ -84,9 +84,10 @@ La zone de recherche est définie via une fenêtre modale dédiée avec trois ni
 
 Le libellé de la zone sélectionnée est affiché en résumé (ex. « Arras, Rue Gambetta, 12 »). Un bouton de réinitialisation permet de revenir au périmètre « Département ».
 
-La recherche géographique prend en compte l'adresse directe de l'établissement ainsi que, selon le genre :
-- L'adresse du **site** parent (pour les établissements enfants d'un site)
-- L'adresse de la **cellule** rattachée (pour les établissements ayant des cellules)
+La recherche géographique tient compte de l'adresse associée au genre de l'établissement : pour un site,
+il s'agit de l'adresse de l'enfant ayant le plus grand effectif total (public et personnel), avec le plus
+petit identifiant en cas d'égalité ; pour une cellule, il s'agit de l'adresse du parent direct. Pour les
+autres genres, elle porte sur l'adresse propre de l'établissement.
 
 ### 3.2 Résultats et pagination
 
@@ -98,7 +99,7 @@ Chaque résultat affiché comporte :
 |-------------|--------|
 | Type, genre et catégorie | Sous le nom : icône du type (si disponible), libellé du type, catégorie effective (RG-ETB-062) précédée de « Cat. » et 4 premières lettres du genre en majuscules, dans cet ordre. Exemple : « icône M - Cat. 5 - ÉTAB ». La catégorie n'est affichée que si elle est renseignée ; son libellé complet reste accessible au survol. Les éléments absents et leurs séparateurs sont masqués. |
 | Libellé | Nom de l'établissement (lien vers la fiche). Si vide : « Libellé non renseigné » |
-| Commune | Affichée selon le genre : commune du site (pour un site), commune de la cellule (pour une cellule), commune de l'adresse directe (sinon) |
+| Commune | Affichée selon le genre : commune de l'enfant ayant le plus grand effectif total (public et personnel) pour un site (plus petit identifiant en cas d'égalité), commune de la cellule (pour une cellule), commune de l'adresse propre (sinon) |
 | Avis d'exploitation | Favorable / Défavorable / Avis différé / Avis d'exploitation indisponible, avec date de l'avis (date de visite ou date de passage en commission) |
 | Échéancier de travaux | Badge affiché si un échéancier de travaux est lié à l'établissement |
 
@@ -384,7 +385,7 @@ Le chargement des **dossiers liés** à un dossier parent n'est pas implémenté
 | **RG-RCH-013** | Les critères **catégorie** et **type d'activité** ne sont affichés que lorsque le genre « Établissement (ERP) » ou « IGH » est sélectionné. |
 | **RG-RCH-014** | Le critère **famille** n'est affiché que lorsque le genre « Habitation » est sélectionné. |
 | **RG-RCH-015** | Le critère **classe** n'est affiché que lorsque le genre « ERT » est sélectionné. |
-| **RG-RCH-016** | La recherche géographique par commune, voie ou numéro s'applique à l'adresse de l'établissement lui-même, mais aussi à l'adresse de son **site parent** (si genre site) et de sa **cellule rattachée** (si genre cellule). |
+| **RG-RCH-016** | La recherche géographique par commune, voie ou numéro utilise l'adresse associée au genre de l'établissement : pour un site, l'adresse de l'enfant ayant le plus grand effectif total (public et personnel), et en cas d'égalité l'enfant au plus petit identifiant (RG-ETB-030) ; pour une cellule, l'adresse du parent direct ; pour les autres genres, l'adresse propre. Le choix du premier enfant lié, utilisé par le legacy pour un site, n'est pas retenu. |
 | **RG-RCH-017** | Les informations d'un établissement affichées (libellé, genre, type, etc.) correspondent à la **version la plus récente** de ses informations historisées. |
 | **RG-RCH-018** | Le tri alphabétique par libellé n'est appliqué que si au moins un critère de filtrage est actif (optimisation de performance). |
 | **RG-RCH-019** | L'avis d'exploitation affiché est celui du **dossier donnant avis** référencé sur l'établissement. |
