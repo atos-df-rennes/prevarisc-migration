@@ -11,7 +11,6 @@
 Le module « À propos et documentation » regroupe l'ensemble des pages informatives de l'application Prevarisc. Il permet aux utilisateurs de consulter :
 
 - La présentation générale du logiciel et de ses objectifs.
-- Les conditions d'utilisation encadrant l'accès aux services.
 - Les canaux de support et la procédure de signalement de problèmes.
 - La documentation technique de l'interface de programmation (API REST) destinée aux développeurs et intégrateurs.
 
@@ -23,7 +22,7 @@ Ces pages sont accessibles depuis le **pied de page** (footer), présent sur tou
 
 | Acteur | Rôle vis-à-vis du module |
 |--------|--------------------------|
-| Tout utilisateur authentifié | Consulte les pages « À propos », « Conditions d'utilisation » et « Aide » |
+| Tout utilisateur authentifié | Consulte les pages « À propos » et « Aide » |
 | Développeur / Intégrateur | Consulte la documentation de l'API REST via la page « Développeurs » |
 | Administrateur fonctionnel | Peut être amené à mettre à jour le contenu rédactionnel des pages |
 
@@ -33,7 +32,7 @@ Ces pages sont accessibles depuis le **pied de page** (footer), présent sur tou
 
 ## 3. Pages disponibles
 
-Le module expose quatre pages, toutes en **lecture seule**. Le contenu de chaque page est rédigé au format texte enrichi (Markdown) et converti automatiquement en page lisible lors de l'affichage.
+Le module expose trois pages, toutes en **lecture seule**. Le contenu de chaque page est rédigé au format texte enrichi (Markdown) et converti automatiquement en page lisible lors de l'affichage.
 
 ### 3.1 Page « À propos »
 
@@ -46,18 +45,7 @@ Le module expose quatre pages, toutes en **lecture seule**. Le contenu de chaque
 - **Invitation à contribuer** avec renvoi vers le guide de contribution du projet.
 - **Coordonnées de contact** : lien vers le système de suivi d'anomalies du projet et adresse e-mail de l'équipe.
 
-### 3.2 Page « Conditions d'utilisation »
-
-**Accès :** Lien « Conditions d'utilisation » dans le pied de page.
-
-**Contenu affiché :**
-
-- Texte juridique définissant les conditions générales d'accès et d'utilisation des services Prevarisc.
-- Périmètre couvert : sites internet, API, applications, notifications, widgets et tout contenu associé (textes, graphiques, photos).
-- Obligation pour l'utilisateur d'accepter ces conditions pour utiliser l'application.
-- Conditions de base régissant l'utilisation.
-
-### 3.3 Page « Aide » (Support)
+### 3.2 Page « Aide » (Support)
 
 **Accès :** Lien « Aide » dans le pied de page.
 
@@ -69,7 +57,7 @@ Le module expose quatre pages, toutes en **lecture seule**. Le contenu de chaque
 - **Signaler un problème** : consignes pour rédiger un signalement (description, étapes de reproduction, messages d'erreur).
 - **Contact** : lien vers le suivi d'anomalies et adresse e-mail de l'équipe.
 
-### 3.4 Page « Développeurs » (Documentation technique)
+### 3.3 Page « Développeurs » (Documentation technique)
 
 **Accès :** Lien « Développeurs » dans le pied de page.
 
@@ -97,8 +85,8 @@ Chaque opération est documentée avec son chemin d'accès, ses paramètres (req
 | **RG-APR-002** | Lecture seule | Le contenu des pages est exclusivement en lecture. Aucune action de création, modification ou suppression n'est possible depuis l'interface utilisateur. |
 | **RG-APR-003** | Contenu externalisé | Le contenu rédactionnel de chaque page est stocké dans un fichier texte enrichi (Markdown) distinct, indépendant de l'interface. La modification du contenu passe par la mise à jour de ces fichiers sources. |
 | **RG-APR-004** | Conversion automatique | Le contenu Markdown est automatiquement converti en page lisible (HTML) au moment de l'affichage. Aucune mise en cache n'est appliquée. |
-| **RG-APR-005** | Vue unique partagée | Les quatre pages utilisent un même gabarit d'affichage. La présentation est homogène quel que soit le contenu affiché. |
-| **RG-APR-006** | Accès depuis le pied de page | Les liens vers les quatre pages sont présents dans le pied de page global de l'application, visible sur toutes les pages. |
+| **RG-APR-005** | Vue unique partagée | Les trois pages utilisent un même gabarit d'affichage. La présentation est homogène quel que soit le contenu affiché. |
+| **RG-APR-006** | Accès depuis le pied de page | Les liens vers les trois pages sont présents dans le pied de page global de l'application, visible sur toutes les pages. |
 | **RG-APR-007** | Affichage de la version | Le pied de page affiche la version de l'application ainsi qu'un lien vers le détail du code source correspondant dans `atos-df-rennes/prevarisc-migration` : commit courant en mode Git, release correspondante en mode version définie par l'environnement. Le nom de branche Git est affiché sans transformation, y compris le préfixe `release/`. |
 | **RG-APR-008** | Copyright dynamique | L'année affichée dans la mention de copyright du pied de page est calculée automatiquement (année en cours). |
 | **RG-APR-009** | Liens institutionnels | Le pied de page contient des liens vers les sites du SDIS 62 (avec logo) et du Ministère de l'Intérieur, identifiant les organismes à l'origine du projet. |
@@ -117,7 +105,7 @@ Chaque opération est documentée avec son chemin d'accès, ses paramètres (req
 
 3. **Absence de pagination et de recherche** : les pages sont affichées intégralement, sans mécanisme de recherche dans le contenu ni de navigation par sections.
 
-4. **Gestion d'erreur pour documents invalides** : si un utilisateur accède à une URL `/about/{doc}` avec une valeur `{doc}` non reconnue (hors de la liste : `about`, `dev`, `support`, `tos`), l'application retourne une page d'erreur HTTP 404. Les quatre documents attendus sont énumérés dans la constante `AboutDocument::ALL`.
+4. **Gestion d'erreur pour documents invalides** : si un utilisateur accède à une URL `/about/{doc}` avec une valeur `{doc}` non reconnue (hors de la liste : `about`, `dev`, `support`), l'application retourne une page d'erreur HTTP 404. Les trois documents attendus sont énumérés dans la constante `AboutDocument::ALL`.
 
 5. **Lien de contribution — URL GitHub absolue** : les pages « À propos » et « Aide » contiennent un lien vers le guide de contribution du projet. La cible est une **URL GitHub absolue** (`https://github.com/atos-df-rennes/prevarisc-migration/blob/main/CONTRIBUTING.md`) qui fonctionne complètement dans le contexte de l'application web et sert toujours la version courante du fichier dans le dépôt.
 

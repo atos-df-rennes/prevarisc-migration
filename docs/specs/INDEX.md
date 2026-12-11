@@ -247,7 +247,7 @@
 
 ### MOD-22 — À propos et documentation
 
-**Description** : Pages statiques d'information sur l'application : présentation générale, conditions d'utilisation, page de support et documentation destinée aux développeurs.
+**Description** : Pages statiques d'information sur l'application : présentation générale, page de support et documentation destinée aux développeurs.
 
 **Priorité** : 🟢 Standard
 **Statut** : ✅ Migré

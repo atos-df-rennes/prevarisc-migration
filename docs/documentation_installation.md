@@ -1,81 +1,27 @@
 # Documentation d'installation
 
 > [!IMPORTANT]
-> Le [catalogue des variables d'environnement](#configuration-de-lapplication-30) ci-dessous décrit **Prevarisc 3.0+** (Symfony 7.4).
-> Pour installer cette version, consultez le [README.md](../README.md).
+> Ce document décrit le [catalogue des variables d'environnement](#configuration-de-lapplication-30) de **Prevarisc 3.0+** (Symfony 7.4) et les prérequis de déploiement.
+> Pour installer l'application, consultez le [README.md](../README.md).
 > Pour migrer une installation existante **2.5, 2.8 ou 2.10 vers 3.0**, suivez le [guide de migration dédié](../MIGRATION_3.0.md).
-> Les procédures Debian, Apache, base de données et cache ci-dessous restent disponibles comme référence historique **2.x** ; elles ne constituent pas une procédure d'installation 3.x.
 
 ## Table des matières
 
-1. [Installation d'un serveur web Debian](#installation-dun-serveur-web-debian)
-    1. [Installation d'un serveur Debian](#installation-dun-serveur-debian)
-    2. [Installation d'un serveur Debian sur Oracle VM VirtualBox](#installation-dun-serveur-debian-sur-oracle-vm-virtualbox)
-2. [Installation du serveur web](#installation-du-serveur-web)
-3. [Configuration de l'application 3.0+](#configuration-de-lapplication-30)
-4. [Installation de Prevarisc](#installation-de-prevarisc)
-5. [Installation de la base de données](#installation-de-la-base-de-données)
-6. [Connexion d’un client Firefox](#connexion-dun-client-firefox)
-7. [Installation d'un cache mysql (optionnel)](#installation-dun-cache-mysql-optionnel)
+1. [Prérequis de déploiement](#prérequis-de-déploiement)
+2. [Configuration de l'application 3.0+](#configuration-de-lapplication-30)
 
-- [Mise à jour de la base de données de Prevarisc](#mise-à-jour-de-la-base-de-données-de-prevarisc)
+## Prérequis de déploiement
 
-## Installation d'un serveur web Debian
+L'installation de Prevarisc suppose un serveur et ses services d'hébergement déjà
+préparés. Pour les versions requises et les étapes d'installation de l'application,
+consultez le [README.md](../README.md#installation). L'environnement doit notamment
+fournir PHP 8.5+, MariaDB 11.8+, Composer 2.x et un serveur web compatible
+(Apache 2.4+ ou Nginx recommandé).
 
-Deux options s'offrent à vous :
-* soit une installation définitive sur un [serveur dédié](#installation-d-un-serveur-debian)
-* soit une installation de test sur un [poste de travail](#installation-d-un-serveur-debian-sur-oracle-vm-virtualbox) (ordinateur de bureau ou portable)
-
-### Installation d'un serveur Debian
-
-* Télécharger la version stable de Debian (classiquement version i386 avec interface xfce)
-* Installer le serveur de préférence en anglais
-
-### Installation d'un serveur Debian sur Oracle VM VirtualBox
-
-* Télécharger Oracle VM VirtualBox et son pack d'extensions (https://www.virtualbox.org/wiki/Downloads)
-* Télécharger la version stable de Debian (classiquement version i386 avec interface xfce)
-* Installer Oracle VM VirtualBox et exécuter le programme
-* Aller dans le menu Fichiers->Paramètres puis Extension et ajouter l’Extension Pack
-* Dans Oracle VM VirtualBox, cliquer sur Nouvelle, saisir un nom de machine (ex : Debian) et cliquer plusieurs fois sur "Suivant". Votre machine apparait "Eteinte" dans la partie gauche.
-* Effectuer un clic droit sur Debian, choisir Démarrer, cliquer sur le dossier avec une flèche verte, sélectionner le fichier debian-X.X.X-i386-xfce-CD-1.iso et cliquer sur "Démarrer"
-
-## Installation du serveur web
-
-- Ouvrir une invite de commande et exécuter la commande `su` puis entrer le mot de passe administrateur
-- Installer les paquets nécessaires :
-```sh
-apt-get install apache2 mysql-server php7 php7-gd php7-ldap php7-mysql php-apc mysql-workbench curl git p7zip-full
-```
-- A la demande, faire un clic droit sur le CD en bas pour remonter l’image debian-X.X.X-i386-xfce-CD-1.iso et appuyer sur "Enter"
-- Saisir le mot de passe "root" pour MySQL
-- Activer les modules nécessaires :
-```sh
-a2enmod rewrite
-a2enmod expires
-a2enmod include
-```
-
-Votre serveur web est prêt à accueillir Prevarisc. Il faut maintenant configurer un VirtualHost afin de pouvoir d'une part y accéder via une URL bien définie et d'autre part pour spécifier les valeurs de configuration.
-
-* Ouvrir le fichier de configuration Apache : `nano /etc/apache2/apache2.conf` et insérer à la fin le code suivant :
-```
-<VirtualHost *:80>
-    ServerName prevarisc.sdisxx.fr
-    DocumentRoot /var/www/prevarisc/public
-    SetEnv [CLE DE CONFIGURATION] [VALEUR]
-    <Directory /var/www/prevarisc/public>
-        DirectoryIndex index.php
-        AllowOverride all
-        Order allow,deny
-        Allow from all
-    </Directory>
-</VirtualHost>
-```
-
-Où **xx** est le numéro de département.
-
-* Redémarrer Apache après modification du VirtualHost : `systemctl restart apache2`
+La préparation du système d'exploitation, l'installation et la configuration du
+serveur web et de la base de données relèvent de l'administration de l'infrastructure ;
+elles ne sont pas détaillées ici. Debian et VirtualBox ne sont pas des prérequis
+spécifiques à l'application ; VirtualBox peut servir à créer un environnement de test.
 
 ## Configuration de l'application 3.0+
 
@@ -323,75 +269,3 @@ ne s'applique donc pas aux caches Symfony.
 par le code Symfony actuel. Elles ne configurent plus l'application 3.x.
 La racine est déterminée par le noyau Symfony ; les commandes décrivent leurs
 propres arguments/options et le proxy sortant utilise cURL.
-
-## Installation de Prevarisc
-
-* Depuis le navigateur Iceweasel, télécharger le fichier compressé de prevarisc depuis "https://github.com/atos-df-rennes/prevarisc-migration" dans votre dossier "Downloads"
-* Taper : ```mv /home/$USER/Downloads/prevarisc-master.zip /var/www/``` ou $USER est votre nom d’utilisateur de la session
-* Taper : ```7z x prevarisc-master.zip```
-* Taper : ```mv prevarisc-master prevarisc```
-* Taper : ```chmod 755 prevarisc```
-* Taper : ```cd prevarisc```
-* Taper : ```curl https://getcomposer.org/installer | php```
-* Taper : ```php composer.phar install --prefer-source```
-* Taper : ```chown –R www-data:www-data *```
-* Taper : ```chmod –R 555 *```
-* Taper : ```chmod –R 755 public/```
-
-## Installation de la base de données
-
-* Ouvrir MySQL WorkBench dans le menu Development
-* Cliquer sur New Server Instance, cliquer sur Next, saisir le mot de passe "root", choisir MySQL installation type "Debian", Continue, Finish
-* Cliquer sur Manage Import/Export puis sur Data Import/Restore
-* Mot de passe : "root"
-* Choisir Import from Self-Contained file et sélectionner le fichier prevarisc.sql dans le dossier prevarisc/docs/db
-* Cliquer sur "Start Import" et fermer l’onglet quand l’opération est terminée
-* Fermer MySQL Workbench
-
-## Connexion d’un client Firefox
-
-* Ouvrir le gestionnaire de machine Oracle VM VirtualBox
-* Faire un clic droit sur Debian et choisir Configuration …
-* Cliquer sur Réseau et choisir un mode d’accès réseau "Accès par pont"
-* Ouvrir une invite de commande sur Debian, taper : ```su``` et le mot de passe, puis ```ifconfig``` et noter l’adresse IP eth0 (inet addr)
-* Fermer l’invite de commande
-* Sur le poste Windows, ouvrir le fichier C:\windows\system32\drivers\etc\hosts et ajouter la ligne avec l’adresse IP du serveur Debian suivi de "prevarisc.sdis??.fr" (ou sinon, faire un enregistrement DNS)
-* Ouvrir Firefox et saisir http://prevarisc.sdis??.fr
-* A ce point vous devez être capable d'accéder à Prevarisc ! Le premier compte utilisateur est ```root```, mot de passe ```root``` (à désactiver le plus rapidement possible pour des raisons de sécurité).
-
-
-## Installation d'un cache mysql (optionnel)
-
-> Nécessite une version de PHP > 5.4
-
-* download du module php memcache
-* Taper : ```tar -xvzf memcache-2.2.7.tgz```
-* Taper : ```cd memcache-2.2.7```
-* Taper : ```phpize```
-* Taper : ```./configure```
-* Taper : ```make```
-* Taper : ```sudo make install```
-* Vérifier que memcache est bien installé ```php -m | grep memcache``` sinon ajout de : ```extension=memcache.so``` dans le php.ini
-* Jouer le sql d'activation du cache, taper : ```mysql -u root -p prevarisc < sql/init/enable_mysql_cache.sql```
-* Taper : ```sudo /etc/init.d/mysql restart```
-* Modifier le vhost apache pour modifier les variables PREVARISC_CACHE_ADAPTER en "Cache_MySQLMemcached" voir PREVARISC_CACHE_HOST si le backend est installé sur une machine distante.
-* Taper : ```sudo /etc/init.d/httpd restart```
-
-## Mise à jour de la base de données de Prevarisc
-
-Depuis un PC windows, installer le logiciel [MySQL WorkBench](http://www.mysql.fr/products/workbench/).
-Vous pouvez maintenant ouvrir le fichier "docs/MCD Prevarisc avec Mysql Workbench.mwb".
-
-> Pourquoi utiliser ce logiciel ?
-> Cela nous permettra de simplifier les mises à jour de la base via une simple synchronisation.
-
-Ce fichier représente le MCD complet de Prevarisc. Pour synchoniser votre serveur de base de données avec ce MCD, vous devez :
-* Menu Database > Synchronize model
-* Configurer la connexion vers votre base de données
-* Selectionner "prevarisc" et "next" jusqu'a l'intallation de la base de données
-
-Pour ajouter les valeurs par défauts :
-* Menu Database > Forward engineer
-* Configurer la connexion vers votre base de données
-* Cocher "Generate INSERT statements for tables"
-* "next" jusqu'a l'insertion des données

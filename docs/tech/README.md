@@ -1,54 +1,50 @@
-# Documentation Technique - Prevarisc Migration
+# Documentation technique — Prevarisc
 
-## 📚 Index de la documentation
+## Index
 
-Cette documentation reflète l'**état actuel** du code migré vers Symfony 4.4.
+Les versions déclarées par l'application sont **PHP 8.5** et **Symfony 7.4**.
 
-### 🏗️ Architecture
+### Architecture et dossiers
 
-- **[ARCHITECTURE_JS_MODULAIRE.md](dossier/ARCHITECTURE_JS_MODULAIRE.md)** - Architecture JavaScript modulaire pour l'édition des dossiers
-- **[CONSTANTES_METIER.md](CONSTANTES_METIER.md)** - Constantes métier (natures, genres, types, statuts)
-- **[TOAST_NOTIFICATIONS.md](TOAST_NOTIFICATIONS.md)** - Système de notifications toast
-- **[Adresse de rattachement des dossiers](adr/0001-adresse-rattachement-dossiers.md)** - Décision et compromis de performance pour la recherche géographique
+- [Architecture JavaScript modulaire](dossier/ARCHITECTURE_JS_MODULAIRE.md) — architecture JavaScript pour l'édition des dossiers
+- [Édition des dossiers](dossier/edition-dossiers.md) — architecture, services, validations et JavaScript
+- [Formulaires personnalisés](dossier/FORMULAIRES_PERSONNALISES.md) — architecture et fonctionnement des formulaires métier configurables
+- [Migration de l'affichage des dossiers](dossier/migration-affichage-dossiers.md) — services, entités et templates
+- [Constantes métier](CONSTANTES_METIER.md) — natures, genres, types et statuts
+- [Notifications toast](TOAST_NOTIFICATIONS.md) — système de notifications
+- [Adresse de rattachement des dossiers](adr/0001-adresse-rattachement-dossiers.md) — décision et compromis de performance pour la recherche géographique
 
-### 📖 Guides fonctionnels
+### Génération de documents
 
-- **[edition-dossiers.md](dossier/edition-dossiers.md)** - Documentation complète de l'édition des dossiers (architecture, services, validations, JavaScript)
-- **[migration-affichage-dossiers.md](dossier/migration-affichage-dossiers.md)** - Documentation de l'affichage des dossiers (services, entités, templates)
-- **[affichage-dossiers.md](../guide/affichage-dossiers.md)** - Guide utilisateur pour l'affichage des dossiers
+- [Caractères spéciaux dans les templates ODT](generation_documents/CARACTERES_SPECIAUX_ODT.md) — anomalie de rendu des champs personnalisés
 
-### 🧪 Tests
+### Tests et intégration continue
 
-- **[integration-continue.md](integration-continue.md)** - CI GitHub Actions : contrôles, environnement et caches
-- **[SYSTEME_TESTS_COMPARAISON.md](tests/SYSTEME_TESTS_COMPARAISON.md)** - Système de tests comparatifs Legacy vs Symfony
-- **[TESTS_FONCTIONNELS_AFFICHAGE.md](tests/TESTS_FONCTIONNELS_AFFICHAGE.md)** - Tests fonctionnels pour l'affichage
+- [Intégration continue](integration-continue.md) — contrôles GitHub Actions, environnement et caches
+- [Tests comparatifs Legacy / Symfony](tests/SYSTEME_TESTS_COMPARAISON.md) — système de tests de comparaison
+- [Tests fonctionnels de l'affichage](tests/TESTS_FONCTIONNELS_AFFICHAGE.md)
 
-### 💡 Améliorations futures
+### Écarts de migration
 
-- **[SUGGESTIONS_AMELIORATION_AFFICHAGE_DOSSIER.md](suggestions/SUGGESTIONS_AMELIORATION_AFFICHAGE_DOSSIER.md)** - Propositions d'optimisation affichage
-- **[SUGGESTIONS_AMELIORATION_EDITION_DOSSIER.md](suggestions/SUGGESTIONS_AMELIORATION_EDITION_DOSSIER.md)** - Propositions d'optimisation édition
+- [Génération des documents de commission](migration/ecarts/generation-documents-commission.md) — rapport des écarts entre Legacy et Symfony
+- [Ajout d'un établissement](migration/ecarts/ajout-etablissement.md) — rapport des écarts entre Legacy et Symfony
 
-### 🔧 Configuration
+### Guides et configuration
 
-- **[datastore_configuration.md](datastore_configuration.md)** - Configuration Datastore (Redis/APCu)
+- [Affichage des dossiers](../guide/affichage-dossiers.md) — guide utilisateur
+- [Configuration du datastore](datastore_configuration.md) — configuration Redis / APCu
 
-### 📚 Legacy
+### Améliorations futures
 
-- **[ACL.md](legacy/ACL.md)** - Documentation du système ACL legacy (référence)
-- **[MAPPING_LEGACY_REFERENCE.md](migration/MAPPING_LEGACY_REFERENCE.md)** - Mapping Zend → Symfony (référence)
+- [Suggestions pour l'affichage des dossiers](suggestions/SUGGESTIONS_AMELIORATION_AFFICHAGE_DOSSIER.md)
+- [Suggestions pour l'édition des dossiers](suggestions/SUGGESTIONS_AMELIORATION_EDITION_DOSSIER.md)
 
----
+### Références Legacy
 
-## 📝 Conventions
-
-- **README.md** : Index et navigation
-- **ARCHITECTURE_*.md** : Documentation d'architecture technique
-- **GUIDE_*.md** : Guides pratiques
-- **SUGGESTIONS_*.md** : Propositions d'amélioration
-- **TESTS_*.md** : Documentation des tests
+- [ACL](legacy/ACL.md) — documentation de référence du système ACL Legacy
 
 ---
 
-**Dernière mise à jour :** 10 février 2026  
-**Version Symfony :** 4.4 LTS  
-**PHP :** 7.1.33
+**Dernière mise à jour :** 11 décembre 2026
+**PHP :** 8.5
+**Symfony :** 7.4
