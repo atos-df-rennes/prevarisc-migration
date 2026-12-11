@@ -162,7 +162,7 @@
 | `gestion-incomplet.js` | 681 | Workflow documents manquants (incomplet/complet) |
 | `commission.js` | 59 | Gestion champ commission |
 | `platau.js` | 215 | Intégration Plat'AU |
-| `dossierDocConsulte.js` | 228 | Documents consultables |
+| `documents-consultes.js` | 43 | Saisie en ligne des documents consultés |
 | `dossierDocConsulte-bs3.js` | 228 | Documents consultables Bootstrap 3 |
 | `dossierGeneral.js` | 59 | Initialisation générale |
 | `avisDerogation.js` | 30 | Avis dérogation |
