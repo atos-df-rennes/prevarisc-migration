@@ -1,0 +1,68 @@
+{% set is_open = openForm == name %}
+<li class="mb-4" id="row_{{ name }}" data-document-row data-invalid="{{ is_open ? 'true' : 'false' }}" data-list-url="{{ path('dossier_documents_consultes', {id: dossier.id}) }}">
+    {% if can_edit_dossier %}
+        {% set form = forms[name] %}
+        {{ form_start(form) }}
+    {% endif %}
+    <div class="row" data-document-read {% if is_open %}hidden{% endif %}>
+        {% if is_new %}
+            <div class="col-xs-12">
+                <button type="button" class="btn btn-link" data-document-open>+ Ajouter un nouveau document</button>
+            </div>
+        {% else %}
+            <div class="col-xs-4">{{ libelle }}</div>
+            <div class="col-xs-8">
+                <div class="col-xs-5">{{ document ? document.reference : '' }}</div>
+                <div class="col-xs-3">
+                    {% if document and document.date is not null and document.date.timestamp >= 0 %}
+                        {{ document.date|date('d/m/Y') }}
+                    {% endif %}
+                </div>
+                <div class="col-xs-4">
+                    {% if can_edit_dossier %}
+                        <button type="button" class="btn btn-default btn-sm" data-document-open aria-label="{{ document ? 'Modifier' : 'Ajouter' }} : {{ libelle }}">
+                            <span class="glyphicon {{ document ? 'glyphicon-pencil' : 'glyphicon-plus-sign' }}" aria-hidden="true"></span>
+                        </button>
+                        {% if delete_url %}
+                            <button type="button" class="btn btn-default btn-sm js-confirme_delete" data-url="{{ delete_url }}"
+                                    data-toggle="modal" data-target="#modalConfirmationSuppression" aria-label="Supprimer : {{ libelle }}">
+                                <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                            </button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    {% if can_edit_dossier %}
+        <div class="row" data-document-edit {% if not is_open %}hidden{% endif %}>
+            {{ form_errors(form) }}
+            <div class="col-xs-4">
+                {% if added %}
+                    {{ form_label(form.libelle, null, {label_attr: {class: 'sr-only'}}) }}
+                    {{ form_widget(form.libelle) }}
+                    {{ form_errors(form.libelle) }}
+                {% else %}
+                    {{ libelle }}
+                {% endif %}
+            </div>
+            <div class="col-xs-8">
+                <div class="col-xs-5">
+                    {{ form_label(form.reference, 'Référence : ' ~ libelle, {label_attr: {class: 'sr-only'}}) }}
+                    {{ form_widget(form.reference) }}
+                    {{ form_errors(form.reference) }}
+                </div>
+                <div class="col-xs-3">
+                    {{ form_label(form.date, 'Date : ' ~ libelle, {label_attr: {class: 'sr-only'}}) }}
+                    {{ form_widget(form.date) }}
+                    {{ form_errors(form.date) }}
+                </div>
+                <div class="col-xs-4">
+                    <button type="submit" class="btn btn-success btn-sm">Enregistrer</button>
+                    <button type="button" class="btn btn-default btn-sm" data-document-cancel>Annuler</button>
+                </div>
+            </div>
+        </div>
+        {{ form_end(form) }}
+    {% endif %}
+</li>

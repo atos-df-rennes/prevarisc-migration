@@ -53,11 +53,4 @@ final readonly class DossierDocumentsConsultesService
 
         return $this->listeDocumentConsulteRepository->getDocEtude();
     }
-
-    public function getLibelleDocumentConsulte(string $idDocument): ?string
-    {
-        $documentConsulte = $this->listeDocumentConsulteRepository->findOneBy(['id' => $idDocument]);
-
-        return $documentConsulte?->getLibelle();
-    }
 }

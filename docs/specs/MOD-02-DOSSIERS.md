@@ -204,7 +204,7 @@ En modification, le libellé et le type existants sont conservés tant que la s�
 Lorsqu'un dossier est marqué incomplet, une liste de documents manquants peut être renseignée. Chaque document manquant comporte un libellé, une date d'envoi de la demande et une date de réception.
 
 **Documents consultés :**
-La liste des documents consultés varie selon le type et la nature du dossier (documents d'étude ou documents de visite). Chaque document consultable possède un libellé, une référence et une date. L'utilisateur peut également ajouter des documents supplémentaires non prévus dans la liste standard.
+La liste des documents consultés varie selon le type et la nature du dossier (documents d'étude ou documents de visite). Chaque document consultable possède un libellé ; sa référence et sa date sont facultatives. L'utilisateur peut également ajouter des documents supplémentaires non prévus dans la liste standard.
 
 **Textes applicables :**
 Les textes réglementaires applicables au dossier sont sélectionnés parmi un référentiel organisé par type de texte. Pour certaines natures de visite (périodique, chantier, inopinée), les textes applicables de l'établissement sont automatiquement repris à la création.
@@ -322,6 +322,14 @@ Un lien entre deux dossiers peut être supprimé.
 - Dossiers liés
 - Suivi (historique des événements et des avis)
 - Génération de documents
+
+**Saisie des documents consultés :**
+
+La liste des documents standard et des documents ajoutés par l'utilisateur est modifiable directement dans l'onglet « Documents consultés ». Sur la ligne d'un document consultable standard, le bouton « + » ouvre la création de ce document standard. Le bouton « + Ajouter un nouveau document » ouvre la création d'un document libre. Le crayon ouvre le formulaire de modification de la ligne correspondante. Les formulaires apparaissent sur la ligne concernée, sans navigation vers une page séparée. La référence et la date restent facultatives.
+
+L'enregistrement est explicite : l'utilisateur valide ou annule le formulaire. Une seule ligne peut être en cours de création ou de modification à la fois ; l'ouverture d'une autre ligne en édition n'est pas proposée tant que la première n'a pas été enregistrée ou annulée. Cette restriction évite de perdre une saisie non enregistrée lors du rechargement de la liste.
+
+Ces commandes restent soumises au droit de modification du dossier et sont indisponibles lorsque le dossier est verrouillé (RG-DOS-021 et RG-DOS-021ter).
 
 ### 4.3 Gérer les prescriptions d'un dossier
 
