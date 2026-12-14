@@ -5,7 +5,6 @@ namespace App\Service;
 use App\Constant\DossierNature;
 use App\Constant\DossierType;
 use App\Constant\GenreEtablissement;
-use App\Constant\NomInterneCapsule;
 use App\Constant\StatutEtablissement;
 use App\Constant\TypeActivite;
 use App\Constant\TypePrescription;
@@ -1564,13 +1563,6 @@ class DossierRapportOdtService
 
     private function applyFormulaires(Odf $odf, Dossier $dossier, Etablissement $etablissement): void
     {
-        $capsules = [
-            NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES => $this->descriptifService->getForDossier($dossier, NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES),
-            NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT => $this->descriptifService->getForEtablissement($etablissement, NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT),
-            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER => $this->descriptifService->getForDossier($dossier, NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER),
-            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT => $this->descriptifService->getForEtablissement($etablissement, NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT),
-        ];
-
-        $this->odtWriter->applyFormulairesToOdf($odf, $capsules);
+        $this->odtWriter->applyFormulairesToOdf($odf, $this->descriptifService->getFormulaires($dossier, $etablissement));
     }
 }

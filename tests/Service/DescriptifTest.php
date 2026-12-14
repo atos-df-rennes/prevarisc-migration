@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Constant\NomInterneCapsule;
 use App\Constant\TypeChamp as TypeChampConstant;
 use App\Entity\CapsuleRubrique;
 use App\Entity\Champ;
 use App\Entity\Dossier;
 use App\Entity\DossierDisplayRubrique;
+use App\Entity\Etablissement;
+use App\Entity\EtablissementDisplayRubrique;
 use App\Entity\Rubrique;
 use App\Entity\TypeChamp;
 use App\Entity\Valeur;
@@ -45,6 +48,9 @@ final class DescriptifTest extends TestCase
     /** @var MockObject&DossierDisplayRubriqueRepository */
     private MockObject $dossierDisplayRepo;
 
+    /** @var MockObject&EtablissementDisplayRubriqueRepository */
+    private MockObject $etablissementDisplayRepo;
+
     private Descriptif $service;
 
     protected function setUp(): void
@@ -52,13 +58,13 @@ final class DescriptifTest extends TestCase
         $this->capsuleRepo = $this->createMock(CapsuleRubriqueRepository::class);
         $this->valeurRepo = $this->createMock(ValeurRepository::class);
         $this->dossierDisplayRepo = $this->createMock(DossierDisplayRubriqueRepository::class);
-        $etablissementDisplayRepo = $this->createStub(EtablissementDisplayRubriqueRepository::class);
+        $this->etablissementDisplayRepo = $this->createMock(EtablissementDisplayRubriqueRepository::class);
 
         $this->service = new Descriptif(
             $this->capsuleRepo,
             $this->valeurRepo,
             $this->dossierDisplayRepo,
-            $etablissementDisplayRepo
+            $this->etablissementDisplayRepo
         );
     }
 
@@ -76,6 +82,58 @@ final class DescriptifTest extends TestCase
 
         $this->assertNull($result['capsule']);
         $this->assertSame([], $result['rubriques']);
+    }
+
+    public function testMemoriseLesCapsulesPresentesEtAbsentes(): void
+    {
+        $capsule = $this->buildCapsule();
+        $this->capsuleRepo->expects($this->exactly(2))
+            ->method('findByNomInterneWithFullData')
+            ->willReturnMap([['presente', $capsule], ['absente', null]]);
+        $this->dossierDisplayRepo->method('findBy')->willReturn([]);
+
+        foreach (range(1, 2) as $_) {
+            $this->assertSame($capsule, $this->service->getForDossier(new Dossier(), 'presente')['capsule']);
+            $this->assertNull($this->service->getForDossier(new Dossier(), 'absente')['capsule']);
+        }
+    }
+
+    public function testChargeLesFormulairesEnPartageantLesLecturesSansMemoriserLesValeurs(): void
+    {
+        $dossier = new Dossier();
+        $etablissement = new Etablissement();
+        $rubrique = $this->buildRubriqueWithChamps(1, $this->buildSimpleChamp(10));
+        $capsule = $this->buildCapsule($rubrique);
+        $valeurDossier = new Valeur()->setStr('dossier');
+        $nouvelleValeur = new Valeur()->setStr('dossier modifié');
+        $valeurEtablissement = new Valeur()->setStr('établissement');
+
+        $this->capsuleRepo->expects($this->exactly(4))->method('findByNomInterneWithFullData')->willReturn($capsule);
+        $this->valeurRepo->expects($this->exactly(2))->method('findByDossier')->with($dossier)
+            ->willReturnOnConsecutiveCalls([10 => [$valeurDossier]], [10 => [$nouvelleValeur]]);
+        $this->valeurRepo->expects($this->exactly(2))->method('findByEtablissement')->with($etablissement)
+            ->willReturn([10 => [$valeurEtablissement]]);
+        $this->dossierDisplayRepo->expects($this->exactly(2))->method('findBy')->with(['dossier' => $dossier])
+            ->willReturn([new DossierDisplayRubrique()->setRubrique($rubrique)->setUserDisplay(false)]);
+        $this->etablissementDisplayRepo->expects($this->exactly(2))->method('findBy')->with(['etablissement' => $etablissement])
+            ->willReturn([new EtablissementDisplayRubrique()->setRubrique($rubrique)->setUserDisplay(true)]);
+
+        $formulaires = $this->service->getFormulaires($dossier, $etablissement);
+        $this->assertSame([
+            NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES,
+            NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT,
+            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER,
+            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT,
+        ], array_keys($formulaires));
+
+        foreach ($formulaires as $nom => $formulaire) {
+            $estDossier = in_array($nom, [NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES, NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER], true);
+            $this->assertSame($estDossier ? $valeurDossier : $valeurEtablissement, $formulaire['rubriques'][0]['champs'][0]['valeur']);
+            $this->assertSame(!$estDossier, $formulaire['rubriques'][0]['display']);
+        }
+
+        $formulaires = $this->service->getFormulaires($dossier, $etablissement);
+        $this->assertSame($nouvelleValeur, $formulaires[NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES]['rubriques'][0]['champs'][0]['valeur']);
     }
 
     // -------------------------------------------------------------------------

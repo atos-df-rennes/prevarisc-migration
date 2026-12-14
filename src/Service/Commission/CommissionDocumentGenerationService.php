@@ -4,9 +4,7 @@ namespace App\Service\Commission;
 
 use App\Constant\AvisCommission;
 use App\Constant\CommissionTypeEvenement;
-use App\Constant\NomInterneCapsule;
 use App\Constant\TypePrescription;
-use App\Entity\CapsuleRubrique;
 use App\Entity\DateCommission;
 use App\Entity\Dossier;
 use App\Entity\Etablissement;
@@ -666,7 +664,7 @@ class CommissionDocumentGenerationService
             }
 
             // Formulaires personnalisés via Descriptif service
-            $currentDossier['FORMULAIRES'] = $this->loadFormulaires($dossierEntity, $etabEntity);
+            $currentDossier['FORMULAIRES'] = $this->descriptif->getFormulaires($dossierEntity, $etabEntity);
 
             $listeDossiers[$val] = $currentDossier;
         }
@@ -708,25 +706,6 @@ class CommissionDocumentGenerationService
         $dossier['prescriptionAmeliorationActuelles'] = PrescriptionArrayHelper::withoutPrevious($dossier['prescriptionAmelioration']);
 
         return $dossier;
-    }
-
-    /**
-     * Charge les formulaires personnalisés via le service Descriptif.
-     *
-     * Remplace les 4 méthodes DBAL (getFormulaires, getRubriquesForCapsule,
-     * getChampsForRubrique, getChampsFils) en réutilisant le service partagé
-     * avec DossierRapportOdtService.
-     *
-     * @return array<string, array{capsule: CapsuleRubrique|null, rubriques: list<array{rubrique: Rubrique, display: bool, champs: list<array<string, mixed>>}>}>
-     */
-    private function loadFormulaires(Dossier $dossier, Etablissement $etablissement): array
-    {
-        return [
-            NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES => $this->descriptif->getForDossier($dossier, NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES),
-            NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT => $this->descriptif->getForEtablissement($etablissement, NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT),
-            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER => $this->descriptif->getForDossier($dossier, NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER),
-            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT => $this->descriptif->getForEtablissement($etablissement, NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT),
-        ];
     }
 
     /**
