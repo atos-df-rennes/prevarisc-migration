@@ -110,11 +110,7 @@ class SearchExport
         $sheet->getStyle('A1:'.$lastHeaderColumn.'1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('A1:'.$lastHeaderColumn.'1')->getFont()->setSize(11)->setBold(true);
 
-        $columnIndex = 1;
-        foreach ($columns as $label => $_value) {
-            $sheet->setCellValue(Coordinate::stringFromColumnIndex($columnIndex).'1', $label);
-            ++$columnIndex;
-        }
+        $sheet->fromArray(array_keys($columns), null, 'A1');
 
         $line = 2;
         foreach ($rows as $row) {
