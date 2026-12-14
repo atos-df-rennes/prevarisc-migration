@@ -4,9 +4,10 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
+use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -14,7 +15,10 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementManifestationTemporaireVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly LoggerInterface $logger, private readonly VoterUtils $voterUtils)
+    /** @var Resources[]|null */
+    private ?array $resources = null;
+
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker, private readonly LoggerInterface $logger, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -36,7 +40,7 @@ class EtablissementManifestationTemporaireVoter extends EtablissementVoter
         }
 
         /** @var Etablissement $subject */
-        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementManifestationTemporaire();
+        $resources = $this->resources ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementManifestationTemporaire();
         if ([] === $resources) {
             $this->logger->warning("Aucune règle trouvée pour les manifestations temporaires. Il est recommandé d'en ajouter une.");
 
@@ -54,10 +58,8 @@ class EtablissementManifestationTemporaireVoter extends EtablissementVoter
                 continue;
             }
 
-            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
             if (
-                $privilege
-                && $userPrivileges->contains($privilege)
+                $this->privilegeChecker->has($userPrivileges, $attribute, $resource)
                 && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, (int) $parts[2], (int) $parts[3])
             ) {
                 return true;

@@ -17,23 +17,24 @@ use App\Entity\Groupement;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementErpVoter;
 use App\Security\Voter\Etablissement\EtablissementVoter;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 final class EtablissementErpVoterTest extends TestCase
 {
+    private ArrayCollection $testPrivileges;
+
     private function createMockUserWithPrivileges(Privileges $privilege, array $groupements = [], $commune = null): Utilisateur
     {
-        $userPrivileges = $this->createStub(Collection::class);
-        $userPrivileges->method('contains')->willReturnCallback(static fn (mixed $candidate): bool => $candidate === $privilege);
+        $userPrivileges = new ArrayCollection([$privilege]);
+        $this->testPrivileges = $userPrivileges;
 
         return $this->createConfiguredStub(Utilisateur::class, [
             'getGroupe' => $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]),
@@ -69,10 +70,13 @@ final class EtablissementErpVoterTest extends TestCase
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $resourcesRepository->method('findRessourcesSpecialiseesEtablissementErp')->willReturn($resources);
 
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        $privilegesRepository->method('findOneBy')->willReturn($privilege);
+        $privilege->method('getName')->willReturn(EtablissementVoter::LECTURE);
+        $privilege->method('getResource')->willReturn($resources[0]);
+        foreach (array_slice($resources, 1) as $resource) {
+            $this->testPrivileges->add(new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resource));
+        }
 
-        return new EtablissementErpVoter($resourcesRepository, $privilegesRepository, new VoterUtils());
+        return new EtablissementErpVoter($resourcesRepository, new PrivilegeChecker(), new VoterUtils());
     }
 
     public function testAccessSingleCategoryGrantsAccess(): void
@@ -187,8 +191,7 @@ final class EtablissementErpVoterTest extends TestCase
         $resource = $this->createConfiguredStub(Resources::class, ['getName' => 'etablissement_erp_1_2_0_0_0']);
         $privilege = $this->createStub(Privileges::class);
 
-        $userPrivileges = $this->createStub(Collection::class);
-        $userPrivileges->method('contains')->willReturn(false);
+        $userPrivileges = new ArrayCollection();
         $groupe = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $groupe]);
 
@@ -199,5 +202,45 @@ final class EtablissementErpVoterTest extends TestCase
         $voter = $this->createVoter([$resource], $privilege);
 
         $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $subject, [EtablissementVoter::LECTURE]));
+    }
+
+    public function testResourcesAreCachedByActivityAndCategory(): void
+    {
+        $resource2 = new Resources()->setName('etablissement_erp_1_2_0_0_0');
+        $resource3 = new Resources()->setName('etablissement_erp_1_3_0_0_0');
+        $repository = $this->createMock(ResourcesRepository::class);
+        $repository->expects($this->exactly(2))->method('findRessourcesSpecialiseesEtablissementErp')
+            ->willReturnCallback(static fn (?EtablissementActivite $activity, ?EtablissementCategorie $category): array => 2 === $category?->getId() ? [$resource2] : [$resource3]);
+        $voter = new EtablissementErpVoter($repository, new PrivilegeChecker(), new VoterUtils());
+        $group = new Groupe()->addPrivilege(new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resource2));
+        $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $group]);
+        $token = $this->createConfiguredStub(TokenInterface::class, ['getUser' => $user]);
+        $first = $this->createMockEtablissement(1, 2);
+        $second = $this->createMockEtablissement(1, 3);
+
+        $this->assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $first, [EtablissementVoter::LECTURE]));
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $first, [EtablissementVoter::MODIFICATION]));
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $second, [EtablissementVoter::LECTURE]));
+        $this->assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $first, [EtablissementVoter::LECTURE]));
+    }
+
+    public function testAbsentActivityAndActivityWithoutIdUseDifferentCacheEntries(): void
+    {
+        $repository = $this->createMock(ResourcesRepository::class);
+        $repository->expects($this->exactly(2))->method('findRessourcesSpecialiseesEtablissementErp')->willReturn([]);
+        $voter = new EtablissementErpVoter($repository, new PrivilegeChecker(), new VoterUtils());
+        $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => new Groupe()]);
+        $token = $this->createConfiguredStub(TokenInterface::class, ['getUser' => $user]);
+        $genre = $this->createConfiguredStub(Genre::class, ['getId' => GenreEtablissement::ERP]);
+        $absent = $this->createConfiguredStub(Etablissement::class, [
+            'getLatestInformations' => $this->createConfiguredStub(EtablissementInformations::class, ['getGenre' => $genre, 'getTypeActivite' => null]),
+        ]);
+        $unsaved = $this->createConfiguredStub(Etablissement::class, [
+            'getLatestInformations' => $this->createConfiguredStub(EtablissementInformations::class, ['getGenre' => $genre, 'getTypeActivite' => new EtablissementActivite()]),
+        ]);
+
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $absent, [EtablissementVoter::LECTURE]));
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $unsaved, [EtablissementVoter::LECTURE]));
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $unsaved, [EtablissementVoter::MODIFICATION]));
     }
 }

@@ -2,9 +2,14 @@
 
 namespace App\Security\Voter\Etablissement;
 
+use App\Entity\Classement;
 use App\Entity\Etablissement;
+use App\Entity\EtablissementActivite;
+use App\Entity\EtablissementCategorie;
+use App\Entity\Famille;
 use App\Entity\Genre;
 use App\Entity\Groupe;
+use App\Entity\IghClasse;
 use App\Entity\Utilisateur;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -21,6 +26,11 @@ abstract class EtablissementVoter extends Voter
      * Le contrôle est délégué au PrivilegeVoter qui vérifie le privilège 'add_etablissement' en BDD.
      */
     public const CREATE = 'add_etablissement';
+
+    protected static function resourceCacheKeyPart(Classement|EtablissementActivite|EtablissementCategorie|Famille|IghClasse|null $entity): string
+    {
+        return null === $entity ? 'absent' : 'id='.($entity->getId() ?? 'null');
+    }
 
     protected function supports(string $attribute, mixed $subject): bool
     {

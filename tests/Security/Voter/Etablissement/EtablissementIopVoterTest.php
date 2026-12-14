@@ -12,10 +12,10 @@ use App\Entity\Groupe;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementIopVoter;
 use App\Security\Voter\Etablissement\EtablissementVoter;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -27,8 +27,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 final class EtablissementIopVoterTest extends TestCase
 {
     private ResourcesRepository $resourcesRepository;
-
-    private PrivilegesRepository $privilegesRepository;
 
     /**
      * @var MockObject&LoggerInterface
@@ -42,13 +40,13 @@ final class EtablissementIopVoterTest extends TestCase
     protected function setUp(): void
     {
         $this->resourcesRepository = $this->createStub(ResourcesRepository::class);
-        $this->privilegesRepository = $this->createStub(PrivilegesRepository::class);
+        $privilegeChecker = new PrivilegeChecker();
         $this->logger = $this->createMock(LoggerInterface::class);
         $this->token = $this->createStub(TokenInterface::class);
 
         $this->voter = new EtablissementIopVoter(
             $this->resourcesRepository,
-            $this->privilegesRepository,
+            $privilegeChecker,
             $this->logger,
             new VoterUtils()
         );
@@ -142,14 +140,7 @@ final class EtablissementIopVoterTest extends TestCase
             ->method('findRessourcesSpecialiseesEtablissementIop')
             ->willReturn([$resource]);
 
-        $privilege = $this->createStub(Privileges::class);
-        $this->privilegesRepository
-            ->method('findOneBy')
-            ->willReturnCallback(function (array $criteria) use ($privilege, $resource): ?Privileges {
-                $this->assertSame(['name' => EtablissementVoter::LECTURE, 'resource' => $resource], $criteria);
-
-                return $privilege;
-            });
+        $privilege = new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resource);
 
         $userGroup = $this->createConfiguredStub(Groupe::class, [
             'getPrivileges' => new ArrayCollection([$privilege])

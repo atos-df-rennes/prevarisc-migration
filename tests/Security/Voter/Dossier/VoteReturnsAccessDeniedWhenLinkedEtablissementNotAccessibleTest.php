@@ -11,10 +11,10 @@ use App\Entity\Groupe;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\DossierVoter;
 use App\Service\Voter\EtablissementCollectionAccessChecker;
+use App\Service\Voter\PrivilegeChecker;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -29,13 +29,12 @@ final class VoteReturnsAccessDeniedWhenLinkedEtablissementNotAccessibleTest exte
     public function testVoteReturnsAccessDeniedWhenLinkedEtablissementNotAccessible(): void
     {
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
 
         // Le checker signale qu'aucun établissement lié n'est accessible en view_ets
         $collectionAccessChecker = $this->createStub(EtablissementCollectionAccessChecker::class);
         $collectionAccessChecker->method('hasAtLeastOneAccessible')->willReturn(false);
 
-        $voter = new DossierVoter($resourcesRepository, $privilegesRepository, $collectionAccessChecker);
+        $voter = new DossierVoter($resourcesRepository, new PrivilegeChecker(), $collectionAccessChecker);
 
         $token = $this->createStub(TokenInterface::class);
         $user = $this->createStub(Utilisateur::class);
@@ -46,7 +45,8 @@ final class VoteReturnsAccessDeniedWhenLinkedEtablissementNotAccessibleTest exte
         $resourcesRepository->method('findRessourcesSpecialiseesSimplesDossier')->willReturn([$resource]);
 
         $privilege = $this->createStub(Privileges::class);
-        $privilegesRepository->method('findOneBy')->willReturn($privilege);
+        $privilege->method('getName')->willReturn(DossierVoter::LECTURE);
+        $privilege->method('getResource')->willReturn($resource);
 
         $group = $this->createStub(Groupe::class);
         $group->method('getPrivileges')->willReturn(new ArrayCollection([$privilege]));

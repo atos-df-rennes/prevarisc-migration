@@ -4,16 +4,20 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
+use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementBupVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly VoterUtils $voterUtils)
+    /** @var Resources[]|null */
+    private ?array $resources = null;
+
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -30,7 +34,7 @@ class EtablissementBupVoter extends EtablissementVoter
             return false;
         }
 
-        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementBup();
+        $resources = $this->resources ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementBup();
         if ([] === $resources) {
             return false;
         }
@@ -41,8 +45,6 @@ class EtablissementBupVoter extends EtablissementVoter
         $userPrivileges = $user->getGroupe()->getPrivileges();
 
         foreach ($resources as $resource) {
-            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
-
             $resourceName = $resource->getName();
             if (!$resourceName) {
                 continue;
@@ -58,8 +60,7 @@ class EtablissementBupVoter extends EtablissementVoter
 
             /** @var Etablissement $subject */
             if (
-                $privilege
-                && $userPrivileges->contains($privilege)
+                $this->privilegeChecker->has($userPrivileges, $attribute, $resource)
                 && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, $useUserGroupements, $useUserCommune)
             ) {
                 return true;

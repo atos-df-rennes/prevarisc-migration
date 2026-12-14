@@ -5,12 +5,14 @@ namespace App\Security\Voter;
 use App\Entity\Dossier;
 use App\Entity\DossierNatureListe;
 use App\Entity\Groupe;
+use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementVoter;
 use App\Service\Voter\EtablissementCollectionAccessChecker;
+use App\Service\Voter\PrivilegeChecker;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -31,11 +33,11 @@ class DossierVoter extends Voter
     public const VERROUILLAGE = 'verrouillage_dossier';
 
     /**
-     * @var Resources[]
+     * @var Resources[]|null
      */
-    private array $resources = [];
+    private ?array $resources = null;
 
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly EtablissementCollectionAccessChecker $collectionAccessChecker)
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker, private readonly EtablissementCollectionAccessChecker $collectionAccessChecker)
     {
     }
 
@@ -45,7 +47,7 @@ class DossierVoter extends Voter
             return false;
         }
 
-        $this->resources = $this->resourcesRepository->findRessourcesSpecialiseesSimplesDossier();
+        $this->resources ??= $this->resourcesRepository->findRessourcesSpecialiseesSimplesDossier();
 
         // S'il n'y a pas de ressources spécialisées, tout le monde a accès à tout.
         if ([] === $this->resources) {
@@ -85,12 +87,12 @@ class DossierVoter extends Voter
             return false;
         }
 
-        $userPrivileges = $userGroup->getPrivileges()->toArray();
+        $userPrivileges = $userGroup->getPrivileges();
 
         // Indexer les ressources par identifiant
         /** @var array<int, Resources> $resourcesById */
         $resourcesById = [];
-        foreach ($this->resources as $resource) {
+        foreach ($this->resources ?? [] as $resource) {
             $name = $resource->getName();
 
             if (null === $name) {
@@ -141,25 +143,23 @@ class DossierVoter extends Voter
     /**
      * Vérifie si un utilisateur dispose d'un privilège donné sur un dossier selon sa nature.
      *
-     * @param string                $attribute       Nom du privilège à vérifier
-     * @param mixed[]               $userPrivileges  Liste des privilèges de l'utilisateur
-     * @param array<int, Resources> $resourcesById   Ressources indexées par identifiant de nature
-     * @param int                   $natureDossierId Identifiant de la nature du dossier
+     * @param string                      $attribute       Nom du privilège à vérifier
+     * @param Collection<int, Privileges> $userPrivileges  Liste des privilèges de l'utilisateur
+     * @param array<int, Resources>       $resourcesById   Ressources indexées par identifiant de nature
+     * @param int                         $natureDossierId Identifiant de la nature du dossier
      */
-    private function canView(string $attribute, array $userPrivileges, array $resourcesById, int $natureDossierId): bool
+    private function canView(string $attribute, Collection $userPrivileges, array $resourcesById, int $natureDossierId): bool
     {
         // Vérification du privilège "toutes natures" (id=0)
         if (array_key_exists(0, $resourcesById)) {
-            $privilegeAll = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resourcesById[0]]);
-            if ($privilegeAll && in_array($privilegeAll, $userPrivileges, true)) {
+            if ($this->privilegeChecker->has($userPrivileges, $attribute, $resourcesById[0])) {
                 return true;
             }
         }
 
         // Vérification du privilège spécifique à la nature du dossier
         if (array_key_exists($natureDossierId, $resourcesById)) {
-            $privilegeSpecific = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resourcesById[$natureDossierId]]);
-            if ($privilegeSpecific && in_array($privilegeSpecific, $userPrivileges, true)) {
+            if ($this->privilegeChecker->has($userPrivileges, $attribute, $resourcesById[$natureDossierId])) {
                 return true;
             }
         }
@@ -171,12 +171,12 @@ class DossierVoter extends Voter
      * Vérifie si un utilisateur peut modifier un dossier :
      * le dossier ne doit pas être verrouillé ET le privilège edit_doss doit être accordé.
      *
-     * @param Dossier               $dossier         Dossier cible
-     * @param mixed[]               $userPrivileges  Liste des privilèges de l'utilisateur
-     * @param array<int, Resources> $resourcesById   Ressources indexées par identifiant de nature
-     * @param int                   $natureDossierId Identifiant de la nature du dossier
+     * @param Dossier                     $dossier         Dossier cible
+     * @param Collection<int, Privileges> $userPrivileges  Liste des privilèges de l'utilisateur
+     * @param array<int, Resources>       $resourcesById   Ressources indexées par identifiant de nature
+     * @param int                         $natureDossierId Identifiant de la nature du dossier
      */
-    private function canEdit(Dossier $dossier, array $userPrivileges, array $resourcesById, int $natureDossierId): bool
+    private function canEdit(Dossier $dossier, Collection $userPrivileges, array $resourcesById, int $natureDossierId): bool
     {
         return !$dossier->hasVerrou() && $this->canView(self::MODIFICATION, $userPrivileges, $resourcesById, $natureDossierId);
     }

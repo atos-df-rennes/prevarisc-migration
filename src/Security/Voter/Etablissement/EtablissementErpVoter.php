@@ -4,16 +4,20 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
+use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementErpVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly VoterUtils $voterUtils)
+    /** @var array<string, Resources[]> */
+    private array $resources = [];
+
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -31,10 +35,10 @@ class EtablissementErpVoter extends EtablissementVoter
         }
 
         /** @var Etablissement $subject */
-        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementErp(
-            $subject->getLatestInformations()->getTypeActivite(),
-            $subject->getLatestInformations()->getCategorie()
-        );
+        $typeActivite = $subject->getLatestInformations()->getTypeActivite();
+        $categorie = $subject->getLatestInformations()->getCategorie();
+        $key = self::resourceCacheKeyPart($typeActivite).':'.self::resourceCacheKeyPart($categorie);
+        $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementErp($typeActivite, $categorie);
         if ([] === $resources) {
             return false;
         }
@@ -45,8 +49,6 @@ class EtablissementErpVoter extends EtablissementVoter
         $userPrivileges = $user->getGroupe()->getPrivileges();
 
         foreach ($resources as $resource) {
-            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
-
             $resourceName = $resource->getName();
             if (!$resourceName) {
                 continue;
@@ -64,8 +66,7 @@ class EtablissementErpVoter extends EtablissementVoter
             $useUserCommune = (int) $parts[6];
 
             if (
-                $privilege
-                && $userPrivileges->contains($privilege)
+                $this->privilegeChecker->has($userPrivileges, $attribute, $resource)
                 && $this->voterUtils->isTypeActiviteAndCategorieAllowed($subject, $typesActivites, $categories)
                 && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, $useUserGroupements, $useUserCommune)
                 && $this->voterUtils->isUserCommissionsAllowed($user, $subject, $useUserCommissions)

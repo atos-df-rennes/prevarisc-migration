@@ -17,23 +17,24 @@ use App\Entity\IghClasse;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementIghVoter;
 use App\Security\Voter\Etablissement\EtablissementVoter;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 final class EtablissementIghVoterTest extends TestCase
 {
+    private ArrayCollection $testPrivileges;
+
     private function createMockUserWithPrivileges(Privileges $privilege, array $groupements = [], ?Commune $commune = null): Utilisateur
     {
-        $userPrivileges = $this->createStub(Collection::class);
-        $userPrivileges->method('contains')->willReturnCallback(static fn (mixed $candidate): bool => $candidate === $privilege);
+        $userPrivileges = new ArrayCollection([$privilege]);
+        $this->testPrivileges = $userPrivileges;
 
         return $this->createConfiguredStub(Utilisateur::class, [
             'getGroupe' => $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]),
@@ -65,10 +66,13 @@ final class EtablissementIghVoterTest extends TestCase
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $resourcesRepository->method('findRessourcesSpecialiseesEtablissementIgh')->willReturn($resources);
 
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        $privilegesRepository->method('findOneBy')->willReturn($privilege);
+        $privilege->method('getName')->willReturn(EtablissementVoter::LECTURE);
+        $privilege->method('getResource')->willReturn($resources[0] ?? null);
+        foreach (array_slice($resources, 1) as $resource) {
+            $this->testPrivileges->add(new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resource));
+        }
 
-        return new EtablissementIghVoter($resourcesRepository, $privilegesRepository, new VoterUtils());
+        return new EtablissementIghVoter($resourcesRepository, new PrivilegeChecker(), new VoterUtils());
     }
 
     public function testAccessAllClassesRuleGrantsAccess(): void

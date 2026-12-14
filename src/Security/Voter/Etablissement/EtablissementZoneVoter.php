@@ -4,16 +4,20 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
+use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementZoneVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly VoterUtils $voterUtils)
+    /** @var array<string, Resources[]> */
+    private array $resources = [];
+
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -32,7 +36,9 @@ class EtablissementZoneVoter extends EtablissementVoter
         }
 
         /** @var Etablissement $subject */
-        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementZone($subject->getLatestInformations()->getClassement());
+        $classement = $subject->getLatestInformations()->getClassement();
+        $key = self::resourceCacheKeyPart($classement);
+        $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementZone($classement);
         if ([] === $resources) {
             return false;
         }
@@ -48,11 +54,8 @@ class EtablissementZoneVoter extends EtablissementVoter
                 continue;
             }
 
-            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
-
             if (
-                $privilege
-                && $userPrivileges->contains($privilege)
+                $this->privilegeChecker->has($userPrivileges, $attribute, $resource)
                 && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, (int) $parts[3], (int) $parts[4])
             ) {
                 return true;

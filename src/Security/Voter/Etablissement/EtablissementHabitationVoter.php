@@ -4,16 +4,20 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
+use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementHabitationVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly VoterUtils $voterUtils)
+    /** @var array<string, Resources[]> */
+    private array $resources = [];
+
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -35,7 +39,9 @@ class EtablissementHabitationVoter extends EtablissementVoter
         }
 
         /** @var Etablissement $subject */
-        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementHabitation($subject->getLatestInformations()->getFamille());
+        $famille = $subject->getLatestInformations()->getFamille();
+        $key = self::resourceCacheKeyPart($famille);
+        $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementHabitation($famille);
         if ([] === $resources) {
             return false;
         }
@@ -46,8 +52,6 @@ class EtablissementHabitationVoter extends EtablissementVoter
         $userPrivileges = $user->getGroupe()->getPrivileges();
 
         foreach ($resources as $resource) {
-            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
-
             $resourceName = $resource->getName();
             if (!$resourceName) {
                 continue;
@@ -62,8 +66,7 @@ class EtablissementHabitationVoter extends EtablissementVoter
             $useUserCommune = (int) $parts[4];
 
             if (
-                $privilege
-                && $userPrivileges->contains($privilege)
+                $this->privilegeChecker->has($userPrivileges, $attribute, $resource)
                 && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, $useUserGroupements, $useUserCommune)
             ) {
                 return true;
