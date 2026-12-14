@@ -2,16 +2,9 @@
 
 namespace App\Service\RessourcesSpecialisees;
 
-use App\Interfaces\RessourcesSpecialiseesEtablissementNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesBupNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesCampingNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesCelluleNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesErpNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesHabitationNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesIghNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesIopNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesManifestationTemporaireNamer;
-use App\Service\RessourcesSpecialisees\Etablissement\Namer\RessourcesSpecialiseesZoneNamer;
+use App\Interfaces\RessourceSpecialiseeEtablissementGenre;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -19,30 +12,32 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class RessourcesSpecialiseesEtablissementNameGenerator
 {
-    public static function fromRequest(Request $request): string
+    /**
+     * @param ServiceLocator<RessourceSpecialiseeEtablissementGenre> $genres
+     */
+    public function __construct(
+        #[AutowireLocator(RessourceSpecialiseeEtablissementGenre::class)]
+        private readonly ServiceLocator $genres,
+    ) {
+    }
+
+    public function fromRequest(Request $request): string
     {
         /** @var FormData $formData */
         $formData = $request->request->all('ressource_specialisee_etablissement');
 
         $name = 'etablissement_';
-        $namer = self::createNamer((int) $formData['genre']);
+        $namer = $this->createNamer((int) $formData['genre']);
 
         return $name.$namer->generateName($formData);
     }
 
-    private static function createNamer(int $genreId): RessourcesSpecialiseesEtablissementNamer
+    private function createNamer(int $genreId): RessourceSpecialiseeEtablissementGenre
     {
-        return match ($genreId) {
-            2 => new RessourcesSpecialiseesErpNamer(),
-            3 => new RessourcesSpecialiseesCelluleNamer(),
-            4 => new RessourcesSpecialiseesHabitationNamer(),
-            5 => new RessourcesSpecialiseesIghNamer(),
-            6 => new RessourcesSpecialiseesBupNamer(),
-            7 => new RessourcesSpecialiseesCampingNamer(),
-            8 => new RessourcesSpecialiseesManifestationTemporaireNamer(),
-            9 => new RessourcesSpecialiseesIopNamer(),
-            10 => new RessourcesSpecialiseesZoneNamer(),
-            default => throw new \InvalidArgumentException(\sprintf('Genre %d inconnu', $genreId)),
-        };
+        if (!$this->genres->has((string) $genreId)) {
+            throw new \InvalidArgumentException(\sprintf('Genre %d inconnu', $genreId));
+        }
+
+        return $this->genres->get((string) $genreId);
     }
 }
