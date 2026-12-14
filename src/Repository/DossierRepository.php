@@ -891,11 +891,7 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
 
     public function countLeveePresc(): int
     {
-        $sql = $this->buildDashboardCountBaseSql()
-            .$this->leveePrescConditionsSql();
-        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
-
-        return is_numeric($count) ? (int) $count : 0;
+        return $this->countDashboardDossiers($this->leveePrescConditionsSql());
     }
 
     /**
@@ -922,11 +918,7 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
 
     public function countAbsenceQuorum(): int
     {
-        $sql = $this->buildDashboardCountBaseSql()
-            .$this->absenceQuorumConditionsSql();
-        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
-
-        return is_numeric($count) ? (int) $count : 0;
+        return $this->countDashboardDossiers($this->absenceQuorumConditionsSql());
     }
 
     /**
@@ -953,11 +945,7 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
 
     public function countNpsp(): int
     {
-        $sql = $this->buildDashboardCountBaseSql()
-            .$this->npspConditionsSql();
-        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
-
-        return is_numeric($count) ? (int) $count : 0;
+        return $this->countDashboardDossiers($this->npspConditionsSql());
     }
 
     private function leveePrescConditionsSql(): string
@@ -980,14 +968,18 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
             .$this->buildNotExistsDossierLieParTypeSql('0, '.DossierType::COURRIER);
     }
 
-    private function buildDashboardCountBaseSql(): string
+    private function countDashboardDossiers(string $conditions): int
     {
-        return 'SELECT COUNT(DISTINCT d.ID_DOSSIER)
+        $sql = 'SELECT COUNT(DISTINCT d.ID_DOSSIER)
             FROM dossier d
             JOIN dossiernature ON dossiernature.ID_DOSSIER = d.ID_DOSSIER
             JOIN dossiernatureliste ON dossiernatureliste.ID_DOSSIERNATURE = dossiernature.ID_NATURE
             JOIN dossiertype ON dossiertype.ID_DOSSIERTYPE = dossiernatureliste.ID_DOSSIERTYPE
-            WHERE d.DATESUPPRESSION_DOSSIER IS NULL';
+            WHERE d.DATESUPPRESSION_DOSSIER IS NULL'
+            .$conditions;
+        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
+
+        return is_numeric($count) ? (int) $count : 0;
     }
 
     /**
