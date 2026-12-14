@@ -6,6 +6,9 @@ namespace App\Tests\Service\RessourcesSpecialisees;
 
 use App\Entity\Classement;
 use App\Entity\EtablissementActivite;
+use App\Entity\EtablissementCategorie;
+use App\Entity\Famille;
+use App\Entity\IghClasse;
 use App\Repository\ClassementRepository;
 use App\Repository\DossierNatureListeRepository;
 use App\Repository\EtablissementActiviteRepository;
@@ -33,6 +36,101 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class RessourcesSpecialiseesGeneratorsTest extends TestCase
 {
+    /**
+     * @param array<string, list<string>> $criteres
+     */
+    #[DataProvider('resourceGenres')]
+    public function testConserveLesNomsEtLibellesDesNeufGenres(int $genre, array $criteres, string $nom, string $libelle): void
+    {
+        $request = new Request([], ['ressource_specialisee_etablissement' => [
+            'text' => '',
+            'genre' => (string) $genre,
+            'commissions' => '1',
+            'groupements' => '0',
+            'commune' => '1',
+            ...$criteres,
+        ]]);
+
+        $this->assertSame($nom, RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request));
+        $this->assertSame($libelle, $this->createTextGenerator()->fromRequest($request));
+    }
+
+    public static function resourceGenres(): iterable
+    {
+        $territoire = "Ignorer les groupements - Sur la commune de l'utilisateur";
+        $commission = "Sur les commissions de l'utilisateur - ".$territoire;
+        yield 'ERP sans sélection' => [2, [], 'etablissement_erp_0_0_1_0_1', 'Établissement (Tous les types - Toutes les catégories - '.$commission.')'];
+        yield 'ERP sélectionné' => [2, ['typesActivites' => ['2', '1'], 'categories' => ['3']], 'etablissement_erp_2-1_3_1_0_1', 'Établissement (Activité 2-Activité 1 - Catégorie 3 - '.$commission.')'];
+        yield 'ERP listes vides' => [2, ['typesActivites' => [], 'categories' => []], 'etablissement_erp___1_0_1', 'Établissement ('.$commission.')'];
+        yield 'cellule sans sélection' => [3, [], 'etablissement_cell_0_0', 'Cellule (Tous les types - Toutes les catégories)'];
+        yield 'cellule ignore les catégories' => [3, ['typesActivites' => ['2'], 'categories' => ['3']], 'etablissement_cell_2_0', 'Cellule (Activité 2 - Toutes les catégories)'];
+        yield 'cellule liste vide' => [3, ['typesActivites' => []], 'etablissement_cell__0', 'Cellule ( - Toutes les catégories)'];
+        yield 'habitation sans sélection' => [4, [], 'etablissement_hab_0_0_1', 'Habitation (Toutes les familles - '.$territoire.')'];
+        yield 'habitation sélectionnée' => [4, ['familles' => ['2', '1']], 'etablissement_hab_2-1_0_1', 'Habitation (Famille 2-Famille 1 - '.$territoire.')'];
+        yield 'IGH sans sélection' => [5, [], 'etablissement_igh_0_1_0_1', 'IGH (Toutes les classes - '.$commission.')'];
+        yield 'IGH sélectionné' => [5, ['classes' => ['2']], 'etablissement_igh_2_1_0_1', 'IGH (Classe 2 - '.$commission.')'];
+        yield 'BUP' => [6, [], 'etablissement_bup_0_1', 'BUP ('.$territoire.')'];
+        yield 'camping' => [7, [], 'etablissement_camp_0_1', 'Camping ('.$territoire.')'];
+        yield 'manifestation temporaire' => [8, [], 'etablissement_temp_0_1', 'Manifestation temporaire ('.$territoire.')'];
+        yield 'IOP' => [9, [], 'etablissement_iop_0_1', 'IOP ('.$territoire.')'];
+        yield 'zone sans sélection' => [10, [], 'etablissement_zone_0_0_1', 'Zone (Tous les classements - '.$territoire.')'];
+        yield 'zone sélectionnée' => [10, ['classements' => ['2']], 'etablissement_zone_2_0_1', 'Zone (Classement 2 - '.$territoire.')'];
+        yield 'référence inconnue' => [4, ['familles' => ['999']], 'etablissement_hab_999_0_1', 'Habitation ('.$territoire.')'];
+    }
+
+    public function testLibellePersonnalisePrioritaireMemeAvecGenreInconnu(): void
+    {
+        $request = new Request([], ['ressource_specialisee_etablissement' => ['genre' => '999', 'text' => 'Mon libellé']]);
+
+        $this->assertSame('Mon libellé', $this->createTextGenerator()->fromRequest($request));
+    }
+
+    #[DataProvider('generatorTypes')]
+    public function testRefuseUnGenreInconnu(bool $name): void
+    {
+        $request = new Request([], ['ressource_specialisee_etablissement' => ['genre' => '999', 'text' => '']]);
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Genre 999 inconnu');
+        if ($name) {
+            RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request);
+        } else {
+            $this->createTextGenerator()->fromRequest($request);
+        }
+    }
+
+    public static function generatorTypes(): iterable
+    {
+        yield 'nom' => [true];
+        yield 'texte' => [false];
+    }
+
+    private function createTextGenerator(): RessourcesSpecialiseesEtablissementTextGenerator
+    {
+        $activites = $this->createStub(EtablissementActiviteRepository::class);
+        $activites->method('find')->willReturnCallback(static fn (string $id): EtablissementActivite => new EtablissementActivite()->setLibelle('Activité '.$id));
+        $categories = $this->createStub(EtablissementCategorieRepository::class);
+        $categories->method('find')->willReturnCallback(static fn (string $id): EtablissementCategorie => new EtablissementCategorie()->setLibelle('Catégorie '.$id));
+        $familles = $this->createStub(FamilleRepository::class);
+        $familles->method('find')->willReturnCallback(static fn (string $id): ?Famille => '999' === $id ? null : new Famille()->setLibelle('Famille '.$id));
+        $classes = $this->createStub(IghClasseRepository::class);
+        $classes->method('find')->willReturnCallback(static fn (string $id): IghClasse => new IghClasse()->setLibelle('Classe '.$id));
+        $classements = $this->createStub(ClassementRepository::class);
+        $classements->method('find')->willReturnCallback(static fn (string $id): Classement => new Classement()->setLibelle('Classement '.$id));
+        $texter = new EtablissementTexter($activites, $categories, $familles, $classes, $classements);
+
+        return new RessourcesSpecialiseesEtablissementTextGenerator(
+            new RessourcesSpecialiseesZoneTexter($texter),
+            new RessourcesSpecialiseesHabitationTexter($texter),
+            new RessourcesSpecialiseesIghTexter($texter),
+            new RessourcesSpecialiseesCelluleTexter($texter),
+            new RessourcesSpecialiseesErpTexter($texter),
+            new RessourcesSpecialiseesBupTexter($texter),
+            new RessourcesSpecialiseesCampingTexter($texter),
+            new RessourcesSpecialiseesIopTexter($texter),
+            new RessourcesSpecialiseesManifestationTemporaireTexter($texter),
+        );
+    }
+
     /**
      * @param list<string>      $selection
      * @param list<string>|null $attendus
