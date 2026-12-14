@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Commission;
 
+use App\Entity\PieceJointe;
 use App\Repository\DateCommissionRepository;
 use App\Service\Commission\CommissionDataProvider;
 use App\Service\Commission\CommissionDocumentGenerationService;
@@ -21,6 +22,42 @@ use Psr\Log\LoggerInterface;
 
 final class CommissionDocumentGenerationServiceTest extends TestCase
 {
+    #[DataProvider('descriptionsProvider')]
+    public function testDescriptionPieceJointe(string $nom, string $prefixe): void
+    {
+        $service = new CommissionDocumentGenerationService(
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(DataStore::class),
+            $this->createStub(LoggerInterface::class),
+            $this->createStub(CommissionMembreEligibilityChecker::class),
+            $this->createStub(Descriptif::class),
+            $this->createStub(DateCommissionRepository::class),
+            $this->createStub(OdtWriter::class),
+            $this->createStub(DossierPrescriptionService::class),
+            $this->createStub(CommissionDataProvider::class),
+            '',
+            '',
+            new LocalSommeilBalise('7;11')
+        );
+
+        /** @var PieceJointe $pieceJointe */
+        $pieceJointe = new \ReflectionMethod($service, 'savePieceJointe')->invoke($service, 1, $nom, $prefixe);
+        $date = $pieceJointe->getDate();
+        $this->assertInstanceOf(\DateTimeInterface::class, $date);
+        $this->assertSame($prefixe.' '.$date->format('d/m/Y à H:i'), $pieceJointe->getDescription());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function descriptionsProvider(): iterable
+    {
+        yield 'convocation' => ['Convocation', 'Convocation du membre Maire générée le'];
+        yield 'ordre du jour' => ['Ordre du jour', 'Ordre du jour du membre Maire généré le'];
+        yield 'procès-verbal' => ['P.V.', 'PV généré le'];
+        yield 'compte rendu' => ['Compte rendu', 'Compte rendu généré le'];
+    }
+
     #[DataProvider('documentsProvider')]
     public function testBaliseLocalSommeilParDossier(string $methode): void
     {

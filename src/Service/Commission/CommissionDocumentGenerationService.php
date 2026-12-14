@@ -879,7 +879,7 @@ class CommissionDocumentGenerationService
         $pj = $this->savePieceJointe(
             $dateCommId,
             'Convocation',
-            'Convocations du membre '.($membreLabelPj ?? '')
+            'Convocation du membre '.($membreLabelPj ?? '').' générée le'
         );
 
         $path = $this->dataStore->getFilePath($pj, 'dateCommission', $dateCommId, true);
@@ -987,7 +987,7 @@ class CommissionDocumentGenerationService
         $pj = $this->savePieceJointe(
             $dateCommId,
             'Convocation',
-            'Convocations du membre '.($membreLabelGrp ?? '')
+            'Convocation du membre '.($membreLabelGrp ?? '').' générée le'
         );
 
         $path = $this->dataStore->getFilePath($pj, 'dateCommission', $dateCommId, true);
@@ -1239,7 +1239,7 @@ class CommissionDocumentGenerationService
         $pj = $this->savePieceJointe(
             $dateCommId,
             'Ordre du jour',
-            'Ordre du jour du membre '.($membreLabelOdj ?? '')
+            'Ordre du jour du membre '.($membreLabelOdj ?? '').' généré le'
         );
 
         $path = $this->dataStore->getFilePath($pj, 'dateCommission', $dateCommId, true);
@@ -1317,7 +1317,7 @@ class CommissionDocumentGenerationService
         $pj = $this->savePieceJointe(
             $dateCommId,
             'Ordre du jour',
-            'Ordre du jour du membre '.($membreLabelGrpOdj ?? '')
+            'Ordre du jour du membre '.($membreLabelGrpOdj ?? '').' généré le'
         );
 
         $path = $this->dataStore->getFilePath($pj, 'dateCommission', $dateCommId, true);
@@ -1617,7 +1617,7 @@ class CommissionDocumentGenerationService
         $pj = $this->savePieceJointe(
             $dateCommId,
             'P.V.',
-            'PV : Le pv a bien été généré'
+            'PV généré le'
         );
 
         $path = $this->dataStore->getFilePath($pj, 'dateCommission', $dateCommId, true);
@@ -1789,7 +1789,7 @@ class CommissionDocumentGenerationService
         $pj = $this->savePieceJointe(
             $dateCommId,
             'Compte rendu',
-            'Compte rendu du '
+            'Compte rendu généré le'
         );
 
         $path = $this->dataStore->getFilePath($pj, 'dateCommission', $dateCommId, true);
@@ -2076,7 +2076,7 @@ class CommissionDocumentGenerationService
         $pj = new PieceJointe();
         $pj->setNom($nom);
         $pj->setExtension('.odt');
-        $pj->setDescription($descriptionPrefix.' générée le '.$now->format('d/m/Y').' à '.$now->format('H:i'));
+        $pj->setDescription($descriptionPrefix.' '.$now->format('d/m/Y').' à '.$now->format('H:i'));
         $pj->setDate($now);
 
         $this->em->persist($pj);
