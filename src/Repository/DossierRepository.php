@@ -878,17 +878,20 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
      */
     public function findLeveePresc(): array
     {
-        $natures = DossierNature::LEVEE_PRESCRIPTIONS.', '.DossierNature::LEVEE_AVIS_DEFAVORABLE.', '.DossierNature::ECHEANCIER_TRAVAUX;
         $rsm = $this->buildDashboardResultSetMapping();
         $sql = $this->buildSearchDossierBaseSql()
-            .' AND d.DELAIPRESC_DOSSIER IS NOT NULL'
-            .$this->buildNotExistsDossierLieParNatureSql($natures)
+            .$this->leveePrescConditionsSql()
             .' GROUP BY d.ID_DOSSIER';
 
         /** @var array<int, array<string, mixed>> $dossiers */
         $dossiers = $this->getEntityManager()->createNativeQuery($sql, $rsm)->getResult();
 
         return array_map(DossierDashboardDto::fromArray(...), $dossiers);
+    }
+
+    public function countLeveePresc(): int
+    {
+        return $this->countDashboardDossiers($this->leveePrescConditionsSql());
     }
 
     /**
@@ -902,17 +905,20 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
      */
     public function findAbsenceQuorum(): array
     {
-        $types = '0, '.DossierType::COURRIER;
         $rsm = $this->buildDashboardResultSetMapping();
         $sql = $this->buildSearchDossierBaseSql()
-            .' AND d.ABSQUORUM_DOSSIER = 1'
-            .$this->buildNotExistsDossierLieParTypeSql($types)
+            .$this->absenceQuorumConditionsSql()
             .' GROUP BY d.ID_DOSSIER';
 
         /** @var array<int, array<string, mixed>> $dossiers */
         $dossiers = $this->getEntityManager()->createNativeQuery($sql, $rsm)->getResult();
 
         return array_map(DossierDashboardDto::fromArray(...), $dossiers);
+    }
+
+    public function countAbsenceQuorum(): int
+    {
+        return $this->countDashboardDossiers($this->absenceQuorumConditionsSql());
     }
 
     /**
@@ -926,17 +932,54 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
      */
     public function findNpsp(): array
     {
-        $types = '0, '.DossierType::COURRIER;
         $rsm = $this->buildDashboardResultSetMapping();
         $sql = $this->buildSearchDossierBaseSql()
-            .' AND d.NPSP_DOSSIER = 1'
-            .$this->buildNotExistsDossierLieParTypeSql($types)
+            .$this->npspConditionsSql()
             .' GROUP BY d.ID_DOSSIER';
 
         /** @var array<int, array<string, mixed>> $dossiers */
         $dossiers = $this->getEntityManager()->createNativeQuery($sql, $rsm)->getResult();
 
         return array_map(DossierDashboardDto::fromArray(...), $dossiers);
+    }
+
+    public function countNpsp(): int
+    {
+        return $this->countDashboardDossiers($this->npspConditionsSql());
+    }
+
+    private function leveePrescConditionsSql(): string
+    {
+        $natures = DossierNature::LEVEE_PRESCRIPTIONS.', '.DossierNature::LEVEE_AVIS_DEFAVORABLE.', '.DossierNature::ECHEANCIER_TRAVAUX;
+
+        return ' AND d.DELAIPRESC_DOSSIER IS NOT NULL'
+            .$this->buildNotExistsDossierLieParNatureSql($natures);
+    }
+
+    private function absenceQuorumConditionsSql(): string
+    {
+        return ' AND d.ABSQUORUM_DOSSIER = 1'
+            .$this->buildNotExistsDossierLieParTypeSql('0, '.DossierType::COURRIER);
+    }
+
+    private function npspConditionsSql(): string
+    {
+        return ' AND d.NPSP_DOSSIER = 1'
+            .$this->buildNotExistsDossierLieParTypeSql('0, '.DossierType::COURRIER);
+    }
+
+    private function countDashboardDossiers(string $conditions): int
+    {
+        $sql = 'SELECT COUNT(DISTINCT d.ID_DOSSIER)
+            FROM dossier d
+            JOIN dossiernature ON dossiernature.ID_DOSSIER = d.ID_DOSSIER
+            JOIN dossiernatureliste ON dossiernatureliste.ID_DOSSIERNATURE = dossiernature.ID_NATURE
+            JOIN dossiertype ON dossiertype.ID_DOSSIERTYPE = dossiernatureliste.ID_DOSSIERTYPE
+            WHERE d.DATESUPPRESSION_DOSSIER IS NULL'
+            .$conditions;
+        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
+
+        return is_numeric($count) ? (int) $count : 0;
     }
 
     /**

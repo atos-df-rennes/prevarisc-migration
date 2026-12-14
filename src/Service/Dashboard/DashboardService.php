@@ -79,9 +79,9 @@ class DashboardService
             'DossierAvecAvisDiffere' => $this->getDossierAvecAvisDiffereCount($user),
             'CourrierSansReponse' => $this->getCourrierSansReponseCount(),
             'feeds' => $this->feedService->getFeedsCount($user),
-            'leveePresc' => count($this->getLeveePresc()),
-            'absQuorum' => count($this->getAbsenceQuorum()),
-            'npsp' => count($this->getNpsp()),
+            'leveePresc' => $this->getLeveePrescCount(),
+            'absQuorum' => $this->getAbsenceQuorumCount(),
+            'npsp' => $this->getNpspCount(),
             'dossiersIncomplets' => $this->getDossiersIncompleCountDirecte(),
             'dossierPlatau' => $this->getDossiersPlatauSansEtablissementCount(),
             'pjPlatauErreur' => $this->getDossiersPlatauPjsEnErreurCount(),
@@ -344,6 +344,11 @@ class DashboardService
         return $this->dossierRepository->findLeveePresc();
     }
 
+    private function getLeveePrescCount(): int
+    {
+        return $this->dossierRepository->countLeveePresc();
+    }
+
     /**
      * Dossiers ayant une absence de quorum.
      * Le filtrage (exclusion des types 0 et 5) est géré directement par le repository.
@@ -355,6 +360,11 @@ class DashboardService
         return $this->dossierRepository->findAbsenceQuorum();
     }
 
+    private function getAbsenceQuorumCount(): int
+    {
+        return $this->dossierRepository->countAbsenceQuorum();
+    }
+
     /**
      * Dossiers avec statut NPSP (ne peut se prononcer).
      * Le filtrage (exclusion des types 0 et 5) est géré directement par le repository.
@@ -364,6 +374,11 @@ class DashboardService
     private function getNpsp(): array
     {
         return $this->dossierRepository->findNpsp();
+    }
+
+    private function getNpspCount(): int
+    {
+        return $this->dossierRepository->countNpsp();
     }
 
     /**

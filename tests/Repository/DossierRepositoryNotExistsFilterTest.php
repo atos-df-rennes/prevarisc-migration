@@ -35,6 +35,14 @@ final class DossierRepositoryNotExistsFilterTest extends KernelTestCase
         $this->assertIsArray($result);
     }
 
+    public function testCountLeveePrescMatchesList(): void
+    {
+        $this->assertSame(
+            count($this->repository->findLeveePresc()),
+            $this->repository->countLeveePresc()
+        );
+    }
+
     /**
      * findAbsenceQuorum retourne un tableau (éventuellement vide).
      * Valide que la clause NOT EXISTS par type s'exécute sans erreur SQL.
@@ -46,6 +54,14 @@ final class DossierRepositoryNotExistsFilterTest extends KernelTestCase
         $this->assertIsArray($result);
     }
 
+    public function testCountAbsenceQuorumMatchesList(): void
+    {
+        $this->assertSame(
+            count($this->repository->findAbsenceQuorum()),
+            $this->repository->countAbsenceQuorum()
+        );
+    }
+
     /**
      * findNpsp retourne un tableau (éventuellement vide).
      * Valide que la clause NOT EXISTS par type s'exécute sans erreur SQL (ID_DOSSIER2 sens inverse).
@@ -55,6 +71,14 @@ final class DossierRepositoryNotExistsFilterTest extends KernelTestCase
         $result = $this->repository->findNpsp();
 
         $this->assertIsArray($result);
+    }
+
+    public function testCountNpspMatchesList(): void
+    {
+        $this->assertSame(
+            count($this->repository->findNpsp()),
+            $this->repository->countNpsp()
+        );
     }
 
     /**
