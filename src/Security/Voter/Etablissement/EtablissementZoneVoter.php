@@ -37,7 +37,7 @@ class EtablissementZoneVoter extends EtablissementVoter
 
         /** @var Etablissement $subject */
         $classement = $subject->getLatestInformations()->getClassement();
-        $key = (null === $classement ? 'absent' : 'id='.($classement->getId() ?? 'null'));
+        $key = self::resourceCacheKeyPart($classement);
         $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementZone($classement);
         if ([] === $resources) {
             return false;

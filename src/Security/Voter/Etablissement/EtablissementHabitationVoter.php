@@ -40,7 +40,7 @@ class EtablissementHabitationVoter extends EtablissementVoter
 
         /** @var Etablissement $subject */
         $famille = $subject->getLatestInformations()->getFamille();
-        $key = (null === $famille ? 'absent' : 'id='.($famille->getId() ?? 'null'));
+        $key = self::resourceCacheKeyPart($famille);
         $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementHabitation($famille);
         if ([] === $resources) {
             return false;

@@ -36,7 +36,7 @@ class EtablissementIghVoter extends EtablissementVoter
 
         /** @var Etablissement $subject */
         $classe = $subject->getLatestInformations()->getClasse();
-        $key = (null === $classe ? 'absent' : 'id='.($classe->getId() ?? 'null'));
+        $key = self::resourceCacheKeyPart($classe);
         $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementIgh($classe);
         if ([] === $resources) {
             return false;

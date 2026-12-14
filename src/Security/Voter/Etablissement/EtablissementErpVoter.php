@@ -37,7 +37,7 @@ class EtablissementErpVoter extends EtablissementVoter
         /** @var Etablissement $subject */
         $typeActivite = $subject->getLatestInformations()->getTypeActivite();
         $categorie = $subject->getLatestInformations()->getCategorie();
-        $key = (null === $typeActivite ? 'absent' : 'id='.($typeActivite->getId() ?? 'null')).':'.(null === $categorie ? 'absent' : 'id='.($categorie->getId() ?? 'null'));
+        $key = self::resourceCacheKeyPart($typeActivite).':'.self::resourceCacheKeyPart($categorie);
         $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementErp($typeActivite, $categorie);
         if ([] === $resources) {
             return false;
