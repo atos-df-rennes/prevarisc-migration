@@ -878,11 +878,9 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
      */
     public function findLeveePresc(): array
     {
-        $natures = DossierNature::LEVEE_PRESCRIPTIONS.', '.DossierNature::LEVEE_AVIS_DEFAVORABLE.', '.DossierNature::ECHEANCIER_TRAVAUX;
         $rsm = $this->buildDashboardResultSetMapping();
         $sql = $this->buildSearchDossierBaseSql()
-            .' AND d.DELAIPRESC_DOSSIER IS NOT NULL'
-            .$this->buildNotExistsDossierLieParNatureSql($natures)
+            .$this->leveePrescConditionsSql()
             .' GROUP BY d.ID_DOSSIER';
 
         /** @var array<int, array<string, mixed>> $dossiers */
@@ -893,10 +891,8 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
 
     public function countLeveePresc(): int
     {
-        $natures = DossierNature::LEVEE_PRESCRIPTIONS.', '.DossierNature::LEVEE_AVIS_DEFAVORABLE.', '.DossierNature::ECHEANCIER_TRAVAUX;
         $sql = $this->buildDashboardCountBaseSql()
-            .' AND d.DELAIPRESC_DOSSIER IS NOT NULL'
-            .$this->buildNotExistsDossierLieParNatureSql($natures);
+            .$this->leveePrescConditionsSql();
         $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
 
         return is_numeric($count) ? (int) $count : 0;
@@ -913,11 +909,9 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
      */
     public function findAbsenceQuorum(): array
     {
-        $types = '0, '.DossierType::COURRIER;
         $rsm = $this->buildDashboardResultSetMapping();
         $sql = $this->buildSearchDossierBaseSql()
-            .' AND d.ABSQUORUM_DOSSIER = 1'
-            .$this->buildNotExistsDossierLieParTypeSql($types)
+            .$this->absenceQuorumConditionsSql()
             .' GROUP BY d.ID_DOSSIER';
 
         /** @var array<int, array<string, mixed>> $dossiers */
@@ -928,10 +922,8 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
 
     public function countAbsenceQuorum(): int
     {
-        $types = '0, '.DossierType::COURRIER;
         $sql = $this->buildDashboardCountBaseSql()
-            .' AND d.ABSQUORUM_DOSSIER = 1'
-            .$this->buildNotExistsDossierLieParTypeSql($types);
+            .$this->absenceQuorumConditionsSql();
         $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
 
         return is_numeric($count) ? (int) $count : 0;
@@ -948,11 +940,9 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
      */
     public function findNpsp(): array
     {
-        $types = '0, '.DossierType::COURRIER;
         $rsm = $this->buildDashboardResultSetMapping();
         $sql = $this->buildSearchDossierBaseSql()
-            .' AND d.NPSP_DOSSIER = 1'
-            .$this->buildNotExistsDossierLieParTypeSql($types)
+            .$this->npspConditionsSql()
             .' GROUP BY d.ID_DOSSIER';
 
         /** @var array<int, array<string, mixed>> $dossiers */
@@ -963,13 +953,31 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
 
     public function countNpsp(): int
     {
-        $types = '0, '.DossierType::COURRIER;
         $sql = $this->buildDashboardCountBaseSql()
-            .' AND d.NPSP_DOSSIER = 1'
-            .$this->buildNotExistsDossierLieParTypeSql($types);
+            .$this->npspConditionsSql();
         $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
 
         return is_numeric($count) ? (int) $count : 0;
+    }
+
+    private function leveePrescConditionsSql(): string
+    {
+        $natures = DossierNature::LEVEE_PRESCRIPTIONS.', '.DossierNature::LEVEE_AVIS_DEFAVORABLE.', '.DossierNature::ECHEANCIER_TRAVAUX;
+
+        return ' AND d.DELAIPRESC_DOSSIER IS NOT NULL'
+            .$this->buildNotExistsDossierLieParNatureSql($natures);
+    }
+
+    private function absenceQuorumConditionsSql(): string
+    {
+        return ' AND d.ABSQUORUM_DOSSIER = 1'
+            .$this->buildNotExistsDossierLieParTypeSql('0, '.DossierType::COURRIER);
+    }
+
+    private function npspConditionsSql(): string
+    {
+        return ' AND d.NPSP_DOSSIER = 1'
+            .$this->buildNotExistsDossierLieParTypeSql('0, '.DossierType::COURRIER);
     }
 
     private function buildDashboardCountBaseSql(): string
