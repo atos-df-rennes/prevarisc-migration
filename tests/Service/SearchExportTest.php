@@ -38,6 +38,8 @@ final class SearchExportTest extends TestCase
 
         $this->assertSame('Commune', $sheet->getCell('A1')->getValue());
         $this->assertSame('Groupement(s)', $sheet->getCell('Y1')->getValue());
+        $this->assertTrue($sheet->getStyle('Y1')->getFont()->getBold());
+        $this->assertFalse($sheet->getStyle('Z1')->getFont()->getBold());
         $this->assertSame('=Commune', $sheet->getCell('A2')->getValue());
         $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('A2')->getDataType());
         $this->assertSame('15/01/2026', $sheet->getCell('J2')->getValue());
@@ -76,6 +78,8 @@ final class SearchExportTest extends TestCase
         $this->assertSame('REF-2026-01', $sheet->getCell('M2')->getValue());
         $this->assertSame('Objet du dossier', $sheet->getCell('N2')->getValue());
         $this->assertSame('Identifiant PLATAU', $sheet->getCell('W1')->getValue());
+        $this->assertTrue($sheet->getStyle('W1')->getFont()->getBold());
+        $this->assertFalse($sheet->getStyle('X1')->getFont()->getBold());
         $this->assertSame('PLATAU-123', $sheet->getCell('W2')->getValue());
         $this->assertEmpty($sheet->getCell('W3')->getValue());
         $this->assertEmpty($sheet->getCell('W4')->getValue());

@@ -50,7 +50,7 @@ class SearchExport
             'Présence de locaux à sommeil' => fn (array $row): string => ($row['LOCALSOMMEIL_ETABLISSEMENTINFORMATIONS'] ?? false) ? 'oui' : 'non',
             'Facteur de criticité' => $this->facteurDeCriticite(...),
             'Groupement(s)' => fn (array $row): string => $this->toStr($row['GROUPEMENTS'] ?? null),
-        ], $rows, 'Z');
+        ], $rows);
     }
 
     /**
@@ -84,14 +84,14 @@ class SearchExport
             'Préventionniste en charge du dossier' => fn (array $row): string => trim($this->toStr($row['PRENOM_UTILISATEURINFORMATIONS'] ?? null).' '.$this->toStr($row['NOM_UTILISATEURINFORMATIONS'] ?? null)),
             'Pièces jointes ?' => fn (array $row): string => '' !== ($row['ID_PIECEJOINTE'] ?? '') ? 'Oui' : 'Non',
             'Identifiant PLATAU' => fn (array $row): string => $this->toStr($row['ID_PLATAU'] ?? null),
-        ], $rows, 'W');
+        ], $rows);
     }
 
     /**
      * @param array<string, callable(array<string, mixed>): (string|int|null)> $columns
      * @param array<int, array<string, mixed>>                                 $rows
      */
-    private function writeExport(string $title, array $columns, array $rows, string $lastHeaderColumn): void
+    private function writeExport(string $title, array $columns, array $rows): void
     {
         $spreadsheet = new Spreadsheet();
         $spreadsheet->setActiveSheetIndex(0);
@@ -105,6 +105,7 @@ class SearchExport
         $styleArray = [
             'borders' => ['allBorders' => ['style' => Border::BORDER_THIN]],
         ];
+        $lastHeaderColumn = Coordinate::stringFromColumnIndex(count($columns));
         $sheet->getStyle('A1:'.$lastHeaderColumn.'1')->applyFromArray($styleArray);
         $sheet->getStyle('A1:'.$lastHeaderColumn.'1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('A1:'.$lastHeaderColumn.'1')->getFont()->setSize(11)->setBold(true);
