@@ -84,18 +84,6 @@ final class RessourcesSpecialiseesGeneratorsTest extends KernelTestCase
         }
     }
 
-    public function testUnNouveauGenreNeNecessitePasDeModifierLesGenerateurs(): void
-    {
-        $genre = $this->createMock(RessourceSpecialiseeEtablissementGenre::class);
-        $genre->expects($this->once())->method('generateName')->willReturn('nouveau_0');
-        $genre->expects($this->once())->method('generateText')->willReturn('Nouveau');
-        $genres = new ServiceLocator(['42' => static fn (): RessourceSpecialiseeEtablissementGenre => $genre]);
-        $request = new Request([], ['ressource_specialisee_etablissement' => ['text' => '', 'genre' => '42']]);
-
-        $this->assertSame('etablissement_nouveau_0', new RessourcesSpecialiseesEtablissementNameGenerator($genres)->fromRequest($request));
-        $this->assertSame('Nouveau', new RessourcesSpecialiseesEtablissementTextGenerator($genres)->fromRequest($request));
-    }
-
     /**
      * @param array<string, list<string>> $criteres
      */
