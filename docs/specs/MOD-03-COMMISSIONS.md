@@ -302,6 +302,8 @@ Quatre types de documents peuvent être générés :
 
 Dans les informations de chaque dossier des convocations, ordres du jour, procès-verbaux et comptes-rendus, la balise `{localSommeil}` suit la même règle que pour les rapports de dossier (voir MOD-02, §4.4). Elle peut être placée après la balise du type principal.
 
+La description de chaque pièce jointe générée indique le type de document et la date et l'heure de génération : « Convocation du membre … générée le … », « Ordre du jour du membre … généré le … », « PV généré le … » ou « Compte rendu généré le … ». Les descriptions déjà enregistrées ne sont pas modifiées.
+
 #### 4.6.1 Convocations
 
 La génération produit un **document ODT par membre** de la commission.
