@@ -2,6 +2,7 @@
 
 namespace App\Service\RessourcesSpecialisees;
 
+use App\Constant\GenreEtablissement;
 use App\Enum\ModeSelectionTypesActivites;
 use App\Repository\EtablissementActiviteRepository;
 
@@ -22,7 +23,7 @@ class RessourcesSpecialiseesTypesActivitesResolver
     public function resolve(array $data): array
     {
         unset($data['typesActivitesExclus']);
-        if (!in_array((int) $data['genre'], [2, 3], true)) {
+        if (!in_array((int) $data['genre'], [GenreEtablissement::ERP, GenreEtablissement::CELLULE], true)) {
             return $data;
         }
 
