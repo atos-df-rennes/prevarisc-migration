@@ -2,16 +2,9 @@
 
 namespace App\Service\RessourcesSpecialisees;
 
-use App\Interfaces\RessourcesSpecialiseesEtablissementTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesBupTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesCampingTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesCelluleTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesErpTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesHabitationTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesIghTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesIopTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesManifestationTemporaireTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesZoneTexter;
+use App\Interfaces\RessourceSpecialiseeEtablissementGenre;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -25,15 +18,20 @@ use Symfony\Component\HttpFoundation\Request;
  *     familles?: array<int, string>,
  *     classes?: array<int, string>,
  *     classements?: array<int, string>,
- *     commissions: bool,
- *     groupements: bool,
- *     commune: bool
+ *     commissions: bool|int|string,
+ *     groupements: bool|int|string,
+ *     commune: bool|int|string
  * }
  */
 class RessourcesSpecialiseesEtablissementTextGenerator
 {
-    public function __construct(private readonly RessourcesSpecialiseesZoneTexter $zoneTexter, private readonly RessourcesSpecialiseesHabitationTexter $habitationTexter, private readonly RessourcesSpecialiseesIghTexter $ighTexter, private readonly RessourcesSpecialiseesCelluleTexter $celluleTexter, private readonly RessourcesSpecialiseesErpTexter $erpTexter, private readonly RessourcesSpecialiseesBupTexter $bupTexter, private readonly RessourcesSpecialiseesCampingTexter $campingTexter, private readonly RessourcesSpecialiseesIopTexter $iopTexter, private readonly RessourcesSpecialiseesManifestationTemporaireTexter $manifestationTemporaireTexter)
-    {
+    /**
+     * @param ServiceLocator<RessourceSpecialiseeEtablissementGenre> $genres
+     */
+    public function __construct(
+        #[AutowireLocator(RessourceSpecialiseeEtablissementGenre::class)]
+        private readonly ServiceLocator $genres,
+    ) {
     }
 
     public function fromRequest(Request $request): string
@@ -49,19 +47,12 @@ class RessourcesSpecialiseesEtablissementTextGenerator
         return $this->createTexter((int) $formData['genre'])->generateText($formData);
     }
 
-    private function createTexter(int $genreId): RessourcesSpecialiseesEtablissementTexter
+    private function createTexter(int $genreId): RessourceSpecialiseeEtablissementGenre
     {
-        return match ($genreId) {
-            2 => $this->erpTexter,
-            3 => $this->celluleTexter,
-            4 => $this->habitationTexter,
-            5 => $this->ighTexter,
-            6 => $this->bupTexter,
-            7 => $this->campingTexter,
-            8 => $this->manifestationTemporaireTexter,
-            9 => $this->iopTexter,
-            10 => $this->zoneTexter,
-            default => throw new \InvalidArgumentException(\sprintf('Genre %d inconnu', $genreId)),
-        };
+        if (!$this->genres->has((string) $genreId)) {
+            throw new \InvalidArgumentException(\sprintf('Genre %d inconnu', $genreId));
+        }
+
+        return $this->genres->get((string) $genreId);
     }
 }

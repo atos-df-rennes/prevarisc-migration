@@ -225,7 +225,7 @@ class GroupeController extends AbstractController
     }
 
     #[Route(path: '/admin/groupes/ressources-specialisees/etablissement/ajouter', name: 'admin_groupe_ressources_specialisees_add_etablissement', methods: ['POST'])]
-    public function ajouterRessourceSpecialiseeEtablissement(Request $request, RessourcesSpecialiseesTypesActivitesResolver $typesActivitesResolver): RedirectResponse
+    public function ajouterRessourceSpecialiseeEtablissement(Request $request, RessourcesSpecialiseesTypesActivitesResolver $typesActivitesResolver, RessourcesSpecialiseesEtablissementNameGenerator $nameGenerator): RedirectResponse
     {
         $form = $this->createForm(RessourceSpecialiseeEtablissementType::class);
         $form->handleRequest($request);
@@ -247,7 +247,7 @@ class GroupeController extends AbstractController
 
         $resource = new Resources();
 
-        $name = RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request);
+        $name = $nameGenerator->fromRequest($request);
         $text = $this->ressourcesSpecialiseesEtablissementTextGenerator->fromRequest($request);
 
         $resource->setName($name);

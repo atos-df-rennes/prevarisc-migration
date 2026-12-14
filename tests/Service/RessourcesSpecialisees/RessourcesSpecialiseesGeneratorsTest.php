@@ -9,33 +9,93 @@ use App\Entity\EtablissementActivite;
 use App\Entity\EtablissementCategorie;
 use App\Entity\Famille;
 use App\Entity\IghClasse;
+use App\Interfaces\RessourceSpecialiseeEtablissementGenre;
 use App\Repository\ClassementRepository;
 use App\Repository\DossierNatureListeRepository;
 use App\Repository\EtablissementActiviteRepository;
 use App\Repository\EtablissementCategorieRepository;
 use App\Repository\FamilleRepository;
 use App\Repository\IghClasseRepository;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesBupTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesCampingTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesCelluleTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesErpTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesHabitationTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesIghTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesIopTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesManifestationTemporaireTexter;
-use App\Service\RessourcesSpecialisees\Etablissement\Texter\RessourcesSpecialiseesZoneTexter;
+use App\Service\RessourcesSpecialisees\Etablissement\CritereRessourceEtablissementLibelleur;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeBup;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeCamping;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeCellule;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeErp;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeHabitation;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeIgh;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeIop;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeManifestationTemporaire;
+use App\Service\RessourcesSpecialisees\Etablissement\Genre\RessourceSpecialiseeZone;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierNameGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesDossierTextGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementNameGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesEtablissementTextGenerator;
 use App\Service\RessourcesSpecialisees\RessourcesSpecialiseesTypesActivitesResolver;
-use App\ValueObject\EtablissementTexter;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\MockObject\MockObject;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 
-final class RessourcesSpecialiseesGeneratorsTest extends TestCase
+final class RessourcesSpecialiseesGeneratorsTest extends KernelTestCase
 {
+    public function testResoutLesNeufGenresDansLeConteneurSymfony(): void
+    {
+        self::bootKernel();
+        $container = self::getContainer();
+        $nameGenerator = $container->get(RessourcesSpecialiseesEtablissementNameGenerator::class);
+        $textGenerator = $container->get(RessourcesSpecialiseesEtablissementTextGenerator::class);
+
+        foreach (self::resourceGenres() as [$genre, $criteres, $nom, $libelle]) {
+            if ([] !== $criteres) {
+                continue;
+            }
+            $request = new Request([], ['ressource_specialisee_etablissement' => [
+                'text' => '',
+                'genre' => (string) $genre,
+                'commissions' => '1',
+                'groupements' => '0',
+                'commune' => '1',
+            ]]);
+
+            $this->assertSame($nom, $nameGenerator->fromRequest($request));
+            $this->assertSame($libelle, $textGenerator->fromRequest($request));
+        }
+    }
+
+    public function testLesAppelsSuccessifsNePartagentPasLeursCriteres(): void
+    {
+        $genres = $this->createGenres();
+        $nameGenerator = new RessourcesSpecialiseesEtablissementNameGenerator($genres);
+        $textGenerator = new RessourcesSpecialiseesEtablissementTextGenerator($genres);
+
+        foreach (self::resourceGenres() as [$genre, $criteres, $nom, $libelle]) {
+            $request = new Request([], ['ressource_specialisee_etablissement' => [
+                'text' => '',
+                'genre' => (string) $genre,
+                'commissions' => '1',
+                'groupements' => '0',
+                'commune' => '1',
+                ...$criteres,
+            ]]);
+
+            $this->assertSame($nom, $nameGenerator->fromRequest($request));
+            $this->assertSame($libelle, $textGenerator->fromRequest($request));
+        }
+    }
+
+    public function testUnNouveauGenreNeNecessitePasDeModifierLesGenerateurs(): void
+    {
+        $genre = $this->createMock(RessourceSpecialiseeEtablissementGenre::class);
+        $genre->expects($this->once())->method('generateName')->willReturn('nouveau_0');
+        $genre->expects($this->once())->method('generateText')->willReturn('Nouveau');
+        $genres = new ServiceLocator(['42' => static fn (): RessourceSpecialiseeEtablissementGenre => $genre]);
+        $request = new Request([], ['ressource_specialisee_etablissement' => ['text' => '', 'genre' => '42']]);
+
+        $this->assertSame('etablissement_nouveau_0', new RessourcesSpecialiseesEtablissementNameGenerator($genres)->fromRequest($request));
+        $this->assertSame('Nouveau', new RessourcesSpecialiseesEtablissementTextGenerator($genres)->fromRequest($request));
+    }
+
     /**
      * @param array<string, list<string>> $criteres
      */
@@ -51,7 +111,7 @@ final class RessourcesSpecialiseesGeneratorsTest extends TestCase
             ...$criteres,
         ]]);
 
-        $this->assertSame($nom, RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request));
+        $this->assertSame($nom, new RessourcesSpecialiseesEtablissementNameGenerator($this->createGenres())->fromRequest($request));
         $this->assertSame($libelle, $this->createTextGenerator()->fromRequest($request));
     }
 
@@ -90,9 +150,9 @@ final class RessourcesSpecialiseesGeneratorsTest extends TestCase
     {
         $request = new Request([], ['ressource_specialisee_etablissement' => ['genre' => '999', 'text' => '']]);
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Genre 999 inconnu');
+        $this->expectExceptionMessageIsOrContains('Genre 999 inconnu');
         if ($name) {
-            RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request);
+            new RessourcesSpecialiseesEtablissementNameGenerator($this->createGenres())->fromRequest($request);
         } else {
             $this->createTextGenerator()->fromRequest($request);
         }
@@ -106,29 +166,41 @@ final class RessourcesSpecialiseesGeneratorsTest extends TestCase
 
     private function createTextGenerator(): RessourcesSpecialiseesEtablissementTextGenerator
     {
-        $activites = $this->createStub(EtablissementActiviteRepository::class);
-        $activites->method('find')->willReturnCallback(static fn (string $id): EtablissementActivite => new EtablissementActivite()->setLibelle('Activité '.$id));
+        return new RessourcesSpecialiseesEtablissementTextGenerator($this->createGenres());
+    }
+
+    /**
+     * @return ServiceLocator<RessourceSpecialiseeEtablissementGenre>
+     */
+    private function createGenres(?EtablissementActiviteRepository $activites = null, ?ClassementRepository $classements = null): ServiceLocator
+    {
+        if (!$activites instanceof EtablissementActiviteRepository) {
+            $activites = $this->createStub(EtablissementActiviteRepository::class);
+            $activites->method('find')->willReturnCallback(static fn (string $id): EtablissementActivite => new EtablissementActivite()->setLibelle('Activité '.$id));
+        }
         $categories = $this->createStub(EtablissementCategorieRepository::class);
         $categories->method('find')->willReturnCallback(static fn (string $id): EtablissementCategorie => new EtablissementCategorie()->setLibelle('Catégorie '.$id));
         $familles = $this->createStub(FamilleRepository::class);
         $familles->method('find')->willReturnCallback(static fn (string $id): ?Famille => '999' === $id ? null : new Famille()->setLibelle('Famille '.$id));
         $classes = $this->createStub(IghClasseRepository::class);
         $classes->method('find')->willReturnCallback(static fn (string $id): IghClasse => new IghClasse()->setLibelle('Classe '.$id));
-        $classements = $this->createStub(ClassementRepository::class);
-        $classements->method('find')->willReturnCallback(static fn (string $id): Classement => new Classement()->setLibelle('Classement '.$id));
-        $texter = new EtablissementTexter($activites, $categories, $familles, $classes, $classements);
+        if (!$classements instanceof ClassementRepository) {
+            $classements = $this->createStub(ClassementRepository::class);
+            $classements->method('find')->willReturnCallback(static fn (string $id): Classement => new Classement()->setLibelle('Classement '.$id));
+        }
+        $libelleur = new CritereRessourceEtablissementLibelleur($activites, $categories, $familles, $classes, $classements);
 
-        return new RessourcesSpecialiseesEtablissementTextGenerator(
-            new RessourcesSpecialiseesZoneTexter($texter),
-            new RessourcesSpecialiseesHabitationTexter($texter),
-            new RessourcesSpecialiseesIghTexter($texter),
-            new RessourcesSpecialiseesCelluleTexter($texter),
-            new RessourcesSpecialiseesErpTexter($texter),
-            new RessourcesSpecialiseesBupTexter($texter),
-            new RessourcesSpecialiseesCampingTexter($texter),
-            new RessourcesSpecialiseesIopTexter($texter),
-            new RessourcesSpecialiseesManifestationTemporaireTexter($texter),
-        );
+        return new ServiceLocator([
+            '2' => static fn (): RessourceSpecialiseeErp => new RessourceSpecialiseeErp($libelleur),
+            '3' => static fn (): RessourceSpecialiseeCellule => new RessourceSpecialiseeCellule($libelleur),
+            '4' => static fn (): RessourceSpecialiseeHabitation => new RessourceSpecialiseeHabitation($libelleur),
+            '5' => static fn (): RessourceSpecialiseeIgh => new RessourceSpecialiseeIgh($libelleur),
+            '6' => static fn (): RessourceSpecialiseeBup => new RessourceSpecialiseeBup($libelleur),
+            '7' => static fn (): RessourceSpecialiseeCamping => new RessourceSpecialiseeCamping($libelleur),
+            '8' => static fn (): RessourceSpecialiseeManifestationTemporaire => new RessourceSpecialiseeManifestationTemporaire($libelleur),
+            '9' => static fn (): RessourceSpecialiseeIop => new RessourceSpecialiseeIop($libelleur),
+            '10' => static fn (): RessourceSpecialiseeZone => new RessourceSpecialiseeZone($libelleur),
+        ]);
     }
 
     /**
@@ -199,26 +271,10 @@ final class RessourcesSpecialiseesGeneratorsTest extends TestCase
             'commune' => '0',
         ]);
         $request = new Request([], ['ressource_specialisee_etablissement' => $data]);
-        $texter = new EtablissementTexter(
-            $repository,
-            $this->createStub(EtablissementCategorieRepository::class),
-            $this->createStub(FamilleRepository::class),
-            $this->createStub(IghClasseRepository::class),
-            $this->createStub(ClassementRepository::class),
-        );
-        $generator = new RessourcesSpecialiseesEtablissementTextGenerator(
-            $this->createStub(RessourcesSpecialiseesZoneTexter::class),
-            $this->createStub(RessourcesSpecialiseesHabitationTexter::class),
-            $this->createStub(RessourcesSpecialiseesIghTexter::class),
-            new RessourcesSpecialiseesCelluleTexter($texter),
-            new RessourcesSpecialiseesErpTexter($texter),
-            $this->createStub(RessourcesSpecialiseesBupTexter::class),
-            $this->createStub(RessourcesSpecialiseesCampingTexter::class),
-            $this->createStub(RessourcesSpecialiseesIopTexter::class),
-            $this->createStub(RessourcesSpecialiseesManifestationTemporaireTexter::class),
-        );
+        $genres = $this->createGenres($repository);
+        $generator = new RessourcesSpecialiseesEtablissementTextGenerator($genres);
 
-        $this->assertSame($nom, RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request));
+        $this->assertSame($nom, new RessourcesSpecialiseesEtablissementNameGenerator($genres)->fromRequest($request));
         $this->assertSame($libelle, $generator->fromRequest($request));
     }
 
@@ -241,21 +297,11 @@ final class RessourcesSpecialiseesGeneratorsTest extends TestCase
             ],
         ]);
 
-        $erpTexter = $this->createMock(RessourcesSpecialiseesErpTexter::class);
+        $erpTexter = $this->createMock(RessourceSpecialiseeEtablissementGenre::class);
         $erpTexter->expects($this->once())->method('generateText')->willReturn('Établissement (types 3 et 7)');
-        $textGenerator = new RessourcesSpecialiseesEtablissementTextGenerator(
-            $this->createStub(RessourcesSpecialiseesZoneTexter::class),
-            $this->createStub(RessourcesSpecialiseesHabitationTexter::class),
-            $this->createStub(RessourcesSpecialiseesIghTexter::class),
-            $this->createStub(RessourcesSpecialiseesCelluleTexter::class),
-            $erpTexter,
-            $this->createStub(RessourcesSpecialiseesBupTexter::class),
-            $this->createStub(RessourcesSpecialiseesCampingTexter::class),
-            $this->createStub(RessourcesSpecialiseesIopTexter::class),
-            $this->createStub(RessourcesSpecialiseesManifestationTemporaireTexter::class),
-        );
+        $textGenerator = new RessourcesSpecialiseesEtablissementTextGenerator(new ServiceLocator(['2' => static fn (): MockObject => $erpTexter]));
 
-        $this->assertSame('etablissement_erp_3-7_0_0_0_1', RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request));
+        $this->assertSame('etablissement_erp_3-7_0_0_0_1', new RessourcesSpecialiseesEtablissementNameGenerator($this->createGenres())->fromRequest($request));
         $this->assertSame('Établissement (types 3 et 7)', $textGenerator->fromRequest($request));
     }
 
@@ -296,28 +342,12 @@ final class RessourcesSpecialiseesGeneratorsTest extends TestCase
         $classementRepository = $this->createConfiguredStub(ClassementRepository::class, [
             'find' => new Classement()->setLibelle('A'),
         ]);
-        $texter = new EtablissementTexter(
-            $this->createStub(EtablissementActiviteRepository::class),
-            $this->createStub(EtablissementCategorieRepository::class),
-            $this->createStub(FamilleRepository::class),
-            $this->createStub(IghClasseRepository::class),
-            $classementRepository,
-        );
-        $generator = new RessourcesSpecialiseesEtablissementTextGenerator(
-            new RessourcesSpecialiseesZoneTexter($texter),
-            $this->createStub(RessourcesSpecialiseesHabitationTexter::class),
-            $this->createStub(RessourcesSpecialiseesIghTexter::class),
-            $this->createStub(RessourcesSpecialiseesCelluleTexter::class),
-            $this->createStub(RessourcesSpecialiseesErpTexter::class),
-            $this->createStub(RessourcesSpecialiseesBupTexter::class),
-            new RessourcesSpecialiseesCampingTexter($texter),
-            new RessourcesSpecialiseesIopTexter($texter),
-            new RessourcesSpecialiseesManifestationTemporaireTexter($texter),
-        );
+        $genres = $this->createGenres(classements: $classementRepository);
+        $generator = new RessourcesSpecialiseesEtablissementTextGenerator($genres);
         $texteGroupements = '1' === $groupements ? "Sur les groupements de l'utilisateur" : 'Ignorer les groupements';
         $texteCommune = '1' === $commune ? "Sur la commune de l'utilisateur" : 'Ignorer la commune';
 
-        $this->assertSame($prefixe.$groupements.'_'.$commune, RessourcesSpecialiseesEtablissementNameGenerator::fromRequest($request));
+        $this->assertSame($prefixe.$groupements.'_'.$commune, new RessourcesSpecialiseesEtablissementNameGenerator($genres)->fromRequest($request));
         $this->assertSame($libelle.$texteGroupements.' - '.$texteCommune.')', $generator->fromRequest($request));
     }
 
