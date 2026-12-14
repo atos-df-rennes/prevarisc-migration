@@ -5,16 +5,20 @@ namespace App\Security\Voter\Etablissement;
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
 use App\Entity\Groupe;
+use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Service\Voter\EtablissementCollectionAccessChecker;
+use App\Service\Voter\PrivilegeChecker;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementSiteVoter extends EtablissementVoter
 {
-    public function __construct(private readonly EtablissementCollectionAccessChecker $collectionAccessChecker, private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository)
+    /** @var Resources[]|null */
+    private ?array $resources = null;
+
+    public function __construct(private readonly EtablissementCollectionAccessChecker $collectionAccessChecker, private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker)
     {
     }
 
@@ -74,12 +78,7 @@ class EtablissementSiteVoter extends EtablissementVoter
             return false;
         }
 
-        $privilege = $this->privilegesRepository->findOneBy(['name' => self::CREATE]);
-        if (null === $privilege) {
-            return false;
-        }
-
-        return $groupe->getPrivileges()->contains($privilege);
+        return $this->privilegeChecker->hasNamed($groupe->getPrivileges(), self::CREATE);
     }
 
     /**
@@ -94,15 +93,10 @@ class EtablissementSiteVoter extends EtablissementVoter
         }
 
         $userPrivileges = $groupe->getPrivileges();
-        $allEtablissementResources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissement();
+        $allEtablissementResources = $this->resources ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissement();
 
         foreach ($allEtablissementResources as $resource) {
-            $privilege = $this->privilegesRepository->findOneBy([
-                'name' => $attribute,
-                'resource' => $resource,
-            ]);
-
-            if ($privilege && $userPrivileges->contains($privilege)) {
+            if ($this->privilegeChecker->has($userPrivileges, $attribute, $resource)) {
                 return true; // L'utilisateur a au moins une ressource établissement
             }
         }

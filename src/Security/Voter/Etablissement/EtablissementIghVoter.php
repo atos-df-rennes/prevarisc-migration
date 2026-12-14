@@ -4,16 +4,20 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
+use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementIghVoter extends EtablissementVoter
 {
-    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegesRepository $privilegesRepository, private readonly VoterUtils $voterUtils)
+    /** @var array<string, Resources[]> */
+    private array $resources = [];
+
+    public function __construct(private readonly ResourcesRepository $resourcesRepository, private readonly PrivilegeChecker $privilegeChecker, private readonly VoterUtils $voterUtils)
     {
     }
 
@@ -31,7 +35,9 @@ class EtablissementIghVoter extends EtablissementVoter
         }
 
         /** @var Etablissement $subject */
-        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementIgh($subject->getLatestInformations()->getClasse());
+        $classe = $subject->getLatestInformations()->getClasse();
+        $key = (null === $classe ? 'absent' : 'id='.($classe->getId() ?? 'null'));
+        $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementIgh($classe);
         if ([] === $resources) {
             return false;
         }
@@ -42,8 +48,6 @@ class EtablissementIghVoter extends EtablissementVoter
         $userPrivileges = $user->getGroupe()->getPrivileges();
 
         foreach ($resources as $resource) {
-            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
-
             $resourceName = $resource->getName();
             if (!$resourceName) {
                 continue;
@@ -59,8 +63,7 @@ class EtablissementIghVoter extends EtablissementVoter
             $useUserCommune = (int) $parts[5];
 
             if (
-                $privilege
-                && $userPrivileges->contains($privilege)
+                $this->privilegeChecker->has($userPrivileges, $attribute, $resource)
                 && $this->voterUtils->isUserGroupementsAndCommuneAllowed($user, $subject, $useUserGroupements, $useUserCommune)
                 && $this->voterUtils->isUserCommissionsAllowed($user, $subject, $useUserCommissions)
             ) {

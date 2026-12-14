@@ -4,8 +4,9 @@ namespace App\Security\Voter\Etablissement;
 
 use App\Constant\GenreEtablissement;
 use App\Entity\Etablissement;
-use App\Repository\PrivilegesRepository;
+use App\Entity\Resources;
 use App\Repository\ResourcesRepository;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
@@ -13,9 +14,12 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 class EtablissementCelluleVoter extends EtablissementVoter
 {
+    /** @var array<string, Resources[]> */
+    private array $resources = [];
+
     public function __construct(
         private readonly ResourcesRepository $resourcesRepository,
-        private readonly PrivilegesRepository $privilegesRepository,
+        private readonly PrivilegeChecker $privilegeChecker,
         private readonly VoterUtils $voterUtils,
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
     ) {
@@ -36,10 +40,10 @@ class EtablissementCelluleVoter extends EtablissementVoter
         }
 
         /** @var Etablissement $subject */
-        $resources = $this->resourcesRepository->findRessourcesSpecialiseesEtablissementCellule(
-            $subject->getLatestInformations()->getTypeActivite(),
-            $subject->getCategorieEffective()
-        );
+        $typeActivite = $subject->getLatestInformations()->getTypeActivite();
+        $categorie = $subject->getCategorieEffective();
+        $key = (null === $typeActivite ? 'absent' : 'id='.($typeActivite->getId() ?? 'null')).':'.(null === $categorie ? 'absent' : 'id='.($categorie->getId() ?? 'null'));
+        $resources = $this->resources[$key] ??= $this->resourcesRepository->findRessourcesSpecialiseesEtablissementCellule($typeActivite, $categorie);
         if ([] === $resources) {
             return false;
         }
@@ -49,7 +53,6 @@ class EtablissementCelluleVoter extends EtablissementVoter
         $userPrivileges = $token->getUser()->getGroupe()->getPrivileges();
 
         foreach ($resources as $resource) {
-            $privilege = $this->privilegesRepository->findOneBy(['name' => $attribute, 'resource' => $resource]);
             $parts = explode('_', $resource->getName() ?? '');
             if (4 !== count($parts)) {
                 continue;
@@ -58,7 +61,7 @@ class EtablissementCelluleVoter extends EtablissementVoter
             $typesActivites = array_map(intval(...), explode('-', $parts[2]));
             $categories = array_map(intval(...), explode('-', $parts[3]));
 
-            if ($privilege && $userPrivileges->contains($privilege)
+            if ($this->privilegeChecker->has($userPrivileges, $attribute, $resource)
                 && $this->voterUtils->isTypeActiviteAndCategorieAllowed($subject, $typesActivites, $categories)
             ) {
                 $parent = $subject->getParentActif();

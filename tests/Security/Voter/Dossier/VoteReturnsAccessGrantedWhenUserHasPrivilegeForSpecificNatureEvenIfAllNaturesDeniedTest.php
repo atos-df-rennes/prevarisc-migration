@@ -10,10 +10,10 @@ use App\Entity\Groupe;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\DossierVoter;
 use App\Service\Voter\EtablissementCollectionAccessChecker;
+use App\Service\Voter\PrivilegeChecker;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -24,9 +24,8 @@ final class VoteReturnsAccessGrantedWhenUserHasPrivilegeForSpecificNatureEvenIfA
     public function testVoteReturnsAccessGrantedWhenUserHasPrivilegeForSpecificNatureEvenIfAllNaturesDenied(): void
     {
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
         $collectionAccessChecker = $this->createStub(EtablissementCollectionAccessChecker::class);
-        $voter = new DossierVoter($resourcesRepository, $privilegesRepository, $collectionAccessChecker);
+        $voter = new DossierVoter($resourcesRepository, new PrivilegeChecker(), $collectionAccessChecker);
 
         $token = $this->createStub(TokenInterface::class);
         $user = $this->createStub(Utilisateur::class);
@@ -41,22 +40,16 @@ final class VoteReturnsAccessGrantedWhenUserHasPrivilegeForSpecificNatureEvenIfA
         $resourceAll = $this->createStub(Resources::class);
         $resourceAll->method('getName')->willReturn('resource_0');
         $privilegeAll = $this->createStub(Privileges::class);
+        $privilegeAll->method('getName')->willReturn(DossierVoter::LECTURE);
         $privilegeAll->method('getResource')->willReturn($resourceAll);
 
         $resourceSpecific = $this->createStub(Resources::class);
         $resourceSpecific->method('getName')->willReturn('resource_3');
         $privilegeSpecific = $this->createStub(Privileges::class);
+        $privilegeSpecific->method('getName')->willReturn(DossierVoter::LECTURE);
         $privilegeSpecific->method('getResource')->willReturn($resourceSpecific);
 
         $resourcesRepository->method('findRessourcesSpecialiseesSimplesDossier')->willReturn([$resourceAll, $resourceSpecific]);
-
-        $privilegesRepository->method('findOneBy')->willReturnCallback(function (array $criteria) use ($privilegeSpecific, $resourceSpecific): ?Privileges {
-            if ($criteria['resource'] === $resourceSpecific) {
-                return $privilegeSpecific;
-            }
-
-            return null;
-        });
 
         $group = $this->createStub(Groupe::class);
         $group->method('getPrivileges')->willReturn(new ArrayCollection([$privilegeSpecific]));

@@ -13,10 +13,10 @@ use App\Entity\Groupe;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementVoter;
 use App\Security\Voter\Etablissement\EtablissementZoneVoter;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
@@ -27,15 +27,13 @@ final class EtablissementZoneVoterTest extends TestCase
 {
     private ResourcesRepository $resourcesRepository;
 
-    private PrivilegesRepository $privilegesRepository;
-
     private EtablissementZoneVoter $voter;
 
     protected function setUp(): void
     {
         $this->resourcesRepository = $this->createStub(ResourcesRepository::class);
-        $this->privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        $this->voter = new EtablissementZoneVoter($this->resourcesRepository, $this->privilegesRepository, new VoterUtils());
+        $privilegeChecker = new PrivilegeChecker();
+        $this->voter = new EtablissementZoneVoter($this->resourcesRepository, $privilegeChecker, new VoterUtils());
     }
 
     private function createEtablissementMock(?Classement $classement = null): Etablissement
@@ -90,15 +88,12 @@ final class EtablissementZoneVoterTest extends TestCase
         $this->resourcesRepository
             ->method('findRessourcesSpecialiseesEtablissementZone')
             ->willReturn([$resource]);
-        $privilege = new Privileges();
+        $privilege = new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resource);
         $userGroup = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => new ArrayCollection([$privilege])]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $userGroup]);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
         $etablissement = $this->createEtablissementMock();
-        $this->privilegesRepository
-            ->method('findOneBy')
-            ->willReturn($privilege);
         $this->assertSame(
             VoterInterface::ACCESS_GRANTED,
             $this->voter->vote($token, $etablissement, [EtablissementVoter::LECTURE])
@@ -116,9 +111,6 @@ final class EtablissementZoneVoterTest extends TestCase
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
         $etablissement = $this->createEtablissementMock();
-        $this->privilegesRepository
-            ->method('findOneBy')
-            ->willReturn(null);
         $this->assertSame(
             VoterInterface::ACCESS_DENIED,
             $this->voter->vote($token, $etablissement, [EtablissementVoter::LECTURE])
@@ -131,7 +123,7 @@ final class EtablissementZoneVoterTest extends TestCase
         $this->resourcesRepository
             ->method('findRessourcesSpecialiseesEtablissementZone')
             ->willReturn([$resource]);
-        $privilege = new Privileges();
+        $privilege = new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resource);
         $userGroup = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => new ArrayCollection([$privilege])]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $userGroup]);
         $token = $this->createStub(TokenInterface::class);
@@ -139,9 +131,6 @@ final class EtablissementZoneVoterTest extends TestCase
         $classement = $this->createConfiguredStub(Classement::class, ['getId' => 4]);
         $etablissement = $this->createEtablissementMock($classement);
         // On simule le classement de la zone à 4
-        $this->privilegesRepository
-            ->method('findOneBy')
-            ->willReturn($privilege);
         $this->assertSame(
             VoterInterface::ACCESS_GRANTED,
             $this->voter->vote($token, $etablissement, [EtablissementVoter::LECTURE])
@@ -155,7 +144,7 @@ final class EtablissementZoneVoterTest extends TestCase
         $this->resourcesRepository
             ->method('findRessourcesSpecialiseesEtablissementZone')
             ->willReturn([$resourceSingle, $resourceMulti]);
-        $privilege = new Privileges();
+        $privilege = new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resourceSingle);
         $userGroup = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => new ArrayCollection([$privilege])]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $userGroup]);
         $token = $this->createStub(TokenInterface::class);
@@ -163,16 +152,6 @@ final class EtablissementZoneVoterTest extends TestCase
         $classement = $this->createConfiguredStub(Classement::class, ['getId' => 4]);
         $etablissement = $this->createEtablissementMock($classement);
         // On simule le classement de la zone à 4
-        $this->privilegesRepository
-            ->method('findOneBy')
-            ->willReturnCallback(function (array $criteria) use ($privilege, $resourceSingle, $resourceMulti): ?Privileges {
-                // On accorde le privilège si la ressource est l'une des deux
-                if ($criteria['resource'] === $resourceSingle || $criteria['resource'] === $resourceMulti) {
-                    return $privilege;
-                }
-
-                return null;
-            });
         $this->assertSame(
             VoterInterface::ACCESS_GRANTED,
             $this->voter->vote($token, $etablissement, [EtablissementVoter::LECTURE])

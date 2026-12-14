@@ -9,10 +9,10 @@ use App\Entity\DossierNatureListe;
 use App\Entity\Groupe;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\DossierVoter;
 use App\Service\Voter\EtablissementCollectionAccessChecker;
+use App\Service\Voter\PrivilegeChecker;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -23,9 +23,8 @@ final class VoteIgnoresResourceWithMultipleNaturesTest extends TestCase
     public function testVoteIgnoresResourceWithMultipleNatures(): void
     {
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
         $collectionAccessChecker = $this->createStub(EtablissementCollectionAccessChecker::class);
-        $voter = new DossierVoter($resourcesRepository, $privilegesRepository, $collectionAccessChecker);
+        $voter = new DossierVoter($resourcesRepository, new PrivilegeChecker(), $collectionAccessChecker);
 
         $token = $this->createStub(TokenInterface::class);
         $user = $this->createStub(Utilisateur::class);
@@ -44,8 +43,6 @@ final class VoteIgnoresResourceWithMultipleNaturesTest extends TestCase
         $group = $this->createStub(Groupe::class);
         $group->method('getPrivileges')->willReturn(new ArrayCollection([]));
         $user->method('getGroupe')->willReturn($group);
-
-        $privilegesRepository->method('findOneBy')->willReturn(null);
 
         $result = $voter->vote($token, $dossier, [DossierVoter::LECTURE]);
 

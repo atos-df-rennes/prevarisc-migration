@@ -15,13 +15,13 @@ use App\Entity\Groupement;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementCampingVoter;
 use App\Security\Voter\Etablissement\EtablissementIopVoter;
 use App\Security\Voter\Etablissement\EtablissementManifestationTemporaireVoter;
 use App\Security\Voter\Etablissement\EtablissementVoter;
 use App\Security\Voter\Etablissement\EtablissementZoneVoter;
+use App\Service\Voter\PrivilegeChecker;
 use App\Service\Voter\VoterUtils;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -51,9 +51,9 @@ final class EtablissementTerritorialVoterTest extends TestCase
         $commune = new Commune();
         $autreCommune = new Commune();
         $groupement = new Groupement()->addCommune($commune);
-        $privilege = new Privileges();
+        $privileges = new ArrayCollection();
         $groupe = $this->createConfiguredStub(Groupe::class, [
-            'getPrivileges' => new ArrayCollection($avecPrivilege ? [$privilege] : []),
+            'getPrivileges' => $privileges,
         ]);
         $user = new Utilisateur()->setGroupe($groupe);
         if ($dansGroupement) {
@@ -75,19 +75,18 @@ final class EtablissementTerritorialVoterTest extends TestCase
         $resources = array_map(fn (string $filtre): Resources => new Resources()->setName($prefixe.$filtre), $filtres);
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $resourcesRepository->method($methode)->willReturn($resources);
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        $privilegesRepository->method('findOneBy')->willReturnCallback(function (array $criteria) use ($attribut, $privilege): Privileges {
-            $this->assertSame($attribut, $criteria['name']);
-
-            return $privilege;
-        });
+        if ($avecPrivilege) {
+            foreach ($resources as $resource) {
+                $privileges->add(new Privileges()->setName($attribut)->setResource($resource));
+            }
+        }
         $utils = new VoterUtils();
         $logger = new NullLogger();
         $voter = match ($genreId) {
-            GenreEtablissement::CAMPING => new EtablissementCampingVoter($resourcesRepository, $privilegesRepository, $logger, $utils),
-            GenreEtablissement::MANIFESTATION_TEMPORAIRE => new EtablissementManifestationTemporaireVoter($resourcesRepository, $privilegesRepository, $logger, $utils),
-            GenreEtablissement::IOP => new EtablissementIopVoter($resourcesRepository, $privilegesRepository, $logger, $utils),
-            GenreEtablissement::ZONE => new EtablissementZoneVoter($resourcesRepository, $privilegesRepository, $utils),
+            GenreEtablissement::CAMPING => new EtablissementCampingVoter($resourcesRepository, new PrivilegeChecker(), $logger, $utils),
+            GenreEtablissement::MANIFESTATION_TEMPORAIRE => new EtablissementManifestationTemporaireVoter($resourcesRepository, new PrivilegeChecker(), $logger, $utils),
+            GenreEtablissement::IOP => new EtablissementIopVoter($resourcesRepository, new PrivilegeChecker(), $logger, $utils),
+            GenreEtablissement::ZONE => new EtablissementZoneVoter($resourcesRepository, new PrivilegeChecker(), $utils),
         };
         $token = $this->createConfiguredStub(TokenInterface::class, ['getUser' => $user]);
 

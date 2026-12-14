@@ -14,13 +14,12 @@ use App\Entity\Groupe;
 use App\Entity\Privileges;
 use App\Entity\Resources;
 use App\Entity\Utilisateur;
-use App\Repository\PrivilegesRepository;
 use App\Repository\ResourcesRepository;
 use App\Security\Voter\Etablissement\EtablissementSiteVoter;
 use App\Security\Voter\Etablissement\EtablissementVoter;
 use App\Service\Voter\EtablissementCollectionAccessChecker;
+use App\Service\Voter\PrivilegeChecker;
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
@@ -32,7 +31,9 @@ final class EtablissementSiteVoterTest extends TestCase
      */
     private function createMockUser(): Utilisateur
     {
-        return $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $this->createStub(Groupe::class)]);
+        return $this->createConfiguredStub(Utilisateur::class, [
+            'getGroupe' => $this->createConfiguredStub(Groupe::class, ['getPrivileges' => new ArrayCollection()]),
+        ]);
     }
 
     /**
@@ -49,14 +50,13 @@ final class EtablissementSiteVoterTest extends TestCase
     /**
      * Crée des mocks pour les repositories (pour les tests qui n'ont pas besoin de logique spécifique).
      *
-     * @return array{0: ResourcesRepository, 1: PrivilegesRepository}
+     * @return array{0: ResourcesRepository, 1: PrivilegeChecker}
      */
     private function createMockRepositories(): array
     {
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
 
-        return [$resourcesRepository, $privilegesRepository];
+        return [$resourcesRepository, new PrivilegeChecker()];
     }
 
     /**
@@ -216,10 +216,9 @@ final class EtablissementSiteVoterTest extends TestCase
         // Mock : L'utilisateur a une ressource ERP
         $resource = $this->createConfiguredStub(Resources::class, ['getName' => 'etablissement_erp_1_2_0_0_0']);
 
-        $privilege = $this->createStub(Privileges::class);
+        $privilege = new Privileges()->setName(EtablissementVoter::LECTURE)->setResource($resource);
 
-        $userPrivileges = $this->createMock(Collection::class);
-        $userPrivileges->expects($this->once())->method('contains')->with($privilege)->willReturn(true);
+        $userPrivileges = new ArrayCollection([$privilege]);
 
         $groupe = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $groupe]);
@@ -230,13 +229,9 @@ final class EtablissementSiteVoterTest extends TestCase
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $resourcesRepository->method('findRessourcesSpecialiseesEtablissement')->willReturn([$resource]);
 
-        // Mock PrivilegesRepository
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        $privilegesRepository->method('findOneBy')->willReturn($privilege);
-
         $collectionAccessChecker = $this->createStub(EtablissementCollectionAccessChecker::class);
 
-        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, $privilegesRepository);
+        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, new PrivilegeChecker());
 
         $result = $siteVoter->vote($token, $site, [EtablissementVoter::LECTURE]);
 
@@ -253,8 +248,7 @@ final class EtablissementSiteVoterTest extends TestCase
         $site = $this->createMockSite([]); // Site vide
 
         // Mock : L'utilisateur n'a AUCUNE ressource établissement
-        $userPrivileges = $this->createStub(Collection::class);
-        $userPrivileges->method('contains')->willReturn(false); // Aucun privilège
+        $userPrivileges = new ArrayCollection();
 
         $groupe = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]);
         $user->method('getGroupe')->willReturn($groupe);
@@ -264,12 +258,9 @@ final class EtablissementSiteVoterTest extends TestCase
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $resourcesRepository->method('findRessourcesSpecialiseesEtablissement')->willReturn([$resource]);
 
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        $privilegesRepository->method('findOneBy')->willReturn(null);
-
         $collectionAccessChecker = $this->createStub(EtablissementCollectionAccessChecker::class);
 
-        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, $privilegesRepository);
+        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, new PrivilegeChecker());
 
         $result = $siteVoter->vote($token, $site, [EtablissementVoter::LECTURE]);
 
@@ -285,27 +276,20 @@ final class EtablissementSiteVoterTest extends TestCase
     {
         $site = $this->createMockSite([]);
 
-        $privilege = $this->createStub(Privileges::class);
+        $privilege = new Privileges()->setName(EtablissementVoter::CREATE);
 
-        $userPrivileges = $this->createMock(Collection::class);
-        $userPrivileges->expects($this->once())->method('contains')->with($privilege)->willReturn(true);
+        $userPrivileges = new ArrayCollection([$privilege]);
 
         $groupe = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $groupe]);
 
         $token = $this->createMockToken($user);
 
-        $privilegesRepository = $this->createMock(PrivilegesRepository::class);
-        $privilegesRepository->expects($this->once())
-            ->method('findOneBy')
-            ->with(['name' => EtablissementVoter::CREATE])
-            ->willReturn($privilege);
-
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $collectionAccessChecker = $this->createMock(EtablissementCollectionAccessChecker::class);
         $collectionAccessChecker->expects($this->never())->method('hasAtLeastOneAccessible');
 
-        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, $privilegesRepository);
+        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, new PrivilegeChecker());
 
         $result = $siteVoter->vote($token, $site, [EtablissementVoter::MODIFICATION]);
 
@@ -322,28 +306,21 @@ final class EtablissementSiteVoterTest extends TestCase
         $erpFils = $this->createMockErpFils();
         $site = $this->createMockSite([$erpFils]);
 
-        $privilege = $this->createStub(Privileges::class);
+        $privilege = new Privileges()->setName(EtablissementVoter::CREATE);
 
-        $userPrivileges = $this->createMock(Collection::class);
-        $userPrivileges->expects($this->once())->method('contains')->with($privilege)->willReturn(true);
+        $userPrivileges = new ArrayCollection([$privilege]);
 
         $groupe = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $groupe]);
 
         $token = $this->createMockToken($user);
 
-        $privilegesRepository = $this->createMock(PrivilegesRepository::class);
-        $privilegesRepository->expects($this->once())
-            ->method('findOneBy')
-            ->with(['name' => EtablissementVoter::CREATE])
-            ->willReturn($privilege);
-
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         // Le collectionAccessChecker ne doit pas être appelé : add_etablissement court-circuite
         $collectionAccessChecker = $this->createMock(EtablissementCollectionAccessChecker::class);
         $collectionAccessChecker->expects($this->never())->method('hasAtLeastOneAccessible');
 
-        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, $privilegesRepository);
+        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, new PrivilegeChecker());
 
         $result = $siteVoter->vote($token, $site, [EtablissementVoter::MODIFICATION]);
 
@@ -362,17 +339,13 @@ final class EtablissementSiteVoterTest extends TestCase
         $user = $this->createMockUser();
         $token = $this->createMockToken($user);
 
-        $privilegesRepository = $this->createStub(PrivilegesRepository::class);
-        // Le privilège add_etablissement n'existe pas ou l'utilisateur ne l'a pas
-        $privilegesRepository->method('findOneBy')->willReturn(null);
-
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $collectionAccessChecker = $this->createMock(EtablissementCollectionAccessChecker::class);
         $collectionAccessChecker->expects($this->once())
             ->method('hasAtLeastOneAccessible')
             ->willReturn(false);
 
-        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, $privilegesRepository);
+        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, new PrivilegeChecker());
 
         $result = $siteVoter->vote($token, $site, [EtablissementVoter::MODIFICATION]);
 
@@ -387,26 +360,20 @@ final class EtablissementSiteVoterTest extends TestCase
     {
         $site = $this->createMockSite([]);
 
-        $privilege = $this->createStub(Privileges::class);
-
-        $userPrivileges = $this->createStub(Collection::class);
-        $userPrivileges->method('contains')->willReturn(false);
+        $privilege = new Privileges()->setName(EtablissementVoter::CREATE);
+        $userPrivileges = new ArrayCollection([$privilege]);
 
         $groupe = $this->createConfiguredStub(Groupe::class, ['getPrivileges' => $userPrivileges]);
         $user = $this->createConfiguredStub(Utilisateur::class, ['getGroupe' => $groupe]);
 
         $token = $this->createMockToken($user);
 
-        $privilegesRepository = $this->createMock(PrivilegesRepository::class);
-        // add_etablissement ne doit pas être vérifié pour LECTURE
-        $privilegesRepository->expects($this->never())->method('findOneBy');
-
         $resourcesRepository = $this->createStub(ResourcesRepository::class);
         $resourcesRepository->method('findRessourcesSpecialiseesEtablissement')->willReturn([]);
 
         $collectionAccessChecker = $this->createStub(EtablissementCollectionAccessChecker::class);
 
-        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, $privilegesRepository);
+        $siteVoter = new EtablissementSiteVoter($collectionAccessChecker, $resourcesRepository, new PrivilegeChecker());
 
         $result = $siteVoter->vote($token, $site, [EtablissementVoter::LECTURE]);
 
