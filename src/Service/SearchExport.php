@@ -154,6 +154,7 @@ class SearchExport
 
     /**
      * Formate une date en dd/mm/yyyy ou renvoie null pour une valeur absente ou invalide.
+     * Les dates sont écrites en texte car le writer ODS de PhpSpreadsheet ignore les formats de date.
      *
      * @param mixed $rawDate Valeur brute YYYY-MM-DD (ou YYYY-MM-DD HH:MM:SS)
      */
