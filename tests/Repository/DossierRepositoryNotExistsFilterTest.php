@@ -54,6 +54,14 @@ final class DossierRepositoryNotExistsFilterTest extends KernelTestCase
         $this->assertIsArray($result);
     }
 
+    public function testCountAbsenceQuorumMatchesList(): void
+    {
+        $this->assertSame(
+            count($this->repository->findAbsenceQuorum()),
+            $this->repository->countAbsenceQuorum()
+        );
+    }
+
     /**
      * findNpsp retourne un tableau (éventuellement vide).
      * Valide que la clause NOT EXISTS par type s'exécute sans erreur SQL (ID_DOSSIER2 sens inverse).

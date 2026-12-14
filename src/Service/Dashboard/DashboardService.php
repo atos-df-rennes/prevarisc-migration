@@ -80,7 +80,7 @@ class DashboardService
             'CourrierSansReponse' => $this->getCourrierSansReponseCount(),
             'feeds' => $this->feedService->getFeedsCount($user),
             'leveePresc' => $this->getLeveePrescCount(),
-            'absQuorum' => count($this->getAbsenceQuorum()),
+            'absQuorum' => $this->getAbsenceQuorumCount(),
             'npsp' => count($this->getNpsp()),
             'dossiersIncomplets' => $this->getDossiersIncompleCountDirecte(),
             'dossierPlatau' => $this->getDossiersPlatauSansEtablissementCount(),
@@ -358,6 +358,11 @@ class DashboardService
     private function getAbsenceQuorum(): array
     {
         return $this->dossierRepository->findAbsenceQuorum();
+    }
+
+    private function getAbsenceQuorumCount(): int
+    {
+        return $this->dossierRepository->countAbsenceQuorum();
     }
 
     /**

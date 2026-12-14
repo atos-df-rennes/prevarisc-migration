@@ -926,6 +926,17 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
         return array_map(DossierDashboardDto::fromArray(...), $dossiers);
     }
 
+    public function countAbsenceQuorum(): int
+    {
+        $types = '0, '.DossierType::COURRIER;
+        $sql = $this->buildDashboardCountBaseSql()
+            .' AND d.ABSQUORUM_DOSSIER = 1'
+            .$this->buildNotExistsDossierLieParTypeSql($types);
+        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
+
+        return is_numeric($count) ? (int) $count : 0;
+    }
+
     /**
      * Retourne les dossiers NPSP (Ne Peut Se Prononcer).
      * Port direct de Service_Dashboard::getNpsp().
