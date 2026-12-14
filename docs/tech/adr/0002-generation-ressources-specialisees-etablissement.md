@@ -21,7 +21,7 @@ Retenir la troisième option. L'interface `RessourceSpecialiseeEtablissementGenr
 
 La classe abstraite génère le nom et le texte à partir du préfixe, du libellé et des critères ordonnés déclarés par chaque genre. L'enum `CritereRessourceEtablissement` encode les segments de nom et un service sans état résout les libellés avec les repositories existants.
 
-La cellule neutralise les catégories soumises pour le nom et conserve son rendu spécifique, y compris le séparateur historique lorsque la liste d'activités est vide. Une classe peut surcharger la génération lorsqu'un comportement ne se décrit pas par les seuls critères.
+La cellule déclare uniquement le critère des types d'activité et surcharge la génération du nom pour conserver le suffixe `_0`, indépendamment des catégories soumises. Elle conserve son rendu spécifique, y compris le séparateur historique lorsque la liste d'activités est vide. Une classe peut surcharger la génération lorsqu'un comportement ne se décrit pas par les seuls critères, sans méthode d'extension dédiée dans la classe abstraite.
 
 ## Conséquences et limites
 

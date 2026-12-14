@@ -22,14 +22,12 @@ class RessourceSpecialiseeCellule extends AbstractRessourceSpecialiseeEtablissem
 
     protected function criteres(): array
     {
-        return [Critere::TypesActivites, Critere::Categories];
+        return [Critere::TypesActivites];
     }
 
-    protected function normaliser(array $formData): array
+    public function generateName(array $formData): string
     {
-        unset($formData['categories']);
-
-        return $formData;
+        return 'cell_'.Critere::TypesActivites->nameSegment($formData).'_0';
     }
 
     public function generateText(array $formData): string
