@@ -79,7 +79,7 @@ class DashboardService
             'DossierAvecAvisDiffere' => $this->getDossierAvecAvisDiffereCount($user),
             'CourrierSansReponse' => $this->getCourrierSansReponseCount(),
             'feeds' => $this->feedService->getFeedsCount($user),
-            'leveePresc' => count($this->getLeveePresc()),
+            'leveePresc' => $this->getLeveePrescCount(),
             'absQuorum' => count($this->getAbsenceQuorum()),
             'npsp' => count($this->getNpsp()),
             'dossiersIncomplets' => $this->getDossiersIncompleCountDirecte(),
@@ -342,6 +342,11 @@ class DashboardService
     private function getLeveePresc(): array
     {
         return $this->dossierRepository->findLeveePresc();
+    }
+
+    private function getLeveePrescCount(): int
+    {
+        return $this->dossierRepository->countLeveePresc();
     }
 
     /**

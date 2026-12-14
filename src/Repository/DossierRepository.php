@@ -891,6 +891,17 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
         return array_map(DossierDashboardDto::fromArray(...), $dossiers);
     }
 
+    public function countLeveePresc(): int
+    {
+        $natures = DossierNature::LEVEE_PRESCRIPTIONS.', '.DossierNature::LEVEE_AVIS_DEFAVORABLE.', '.DossierNature::ECHEANCIER_TRAVAUX;
+        $sql = $this->buildDashboardCountBaseSql()
+            .' AND d.DELAIPRESC_DOSSIER IS NOT NULL'
+            .$this->buildNotExistsDossierLieParNatureSql($natures);
+        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
+
+        return is_numeric($count) ? (int) $count : 0;
+    }
+
     /**
      * Retourne les dossiers avec absence de quorum.
      * Port direct de Service_Dashboard::getAbsenceQuorum().
@@ -937,6 +948,16 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
         $dossiers = $this->getEntityManager()->createNativeQuery($sql, $rsm)->getResult();
 
         return array_map(DossierDashboardDto::fromArray(...), $dossiers);
+    }
+
+    private function buildDashboardCountBaseSql(): string
+    {
+        return 'SELECT COUNT(DISTINCT d.ID_DOSSIER)
+            FROM dossier d
+            JOIN dossiernature ON dossiernature.ID_DOSSIER = d.ID_DOSSIER
+            JOIN dossiernatureliste ON dossiernatureliste.ID_DOSSIERNATURE = dossiernature.ID_NATURE
+            JOIN dossiertype ON dossiertype.ID_DOSSIERTYPE = dossiernatureliste.ID_DOSSIERTYPE
+            WHERE d.DATESUPPRESSION_DOSSIER IS NULL';
     }
 
     /**

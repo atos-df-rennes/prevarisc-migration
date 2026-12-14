@@ -35,6 +35,14 @@ final class DossierRepositoryNotExistsFilterTest extends KernelTestCase
         $this->assertIsArray($result);
     }
 
+    public function testCountLeveePrescMatchesList(): void
+    {
+        $this->assertSame(
+            count($this->repository->findLeveePresc()),
+            $this->repository->countLeveePresc()
+        );
+    }
+
     /**
      * findAbsenceQuorum retourne un tableau (éventuellement vide).
      * Valide que la clause NOT EXISTS par type s'exécute sans erreur SQL.
