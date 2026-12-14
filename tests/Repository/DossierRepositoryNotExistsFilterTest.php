@@ -73,6 +73,14 @@ final class DossierRepositoryNotExistsFilterTest extends KernelTestCase
         $this->assertIsArray($result);
     }
 
+    public function testCountNpspMatchesList(): void
+    {
+        $this->assertSame(
+            count($this->repository->findNpsp()),
+            $this->repository->countNpsp()
+        );
+    }
+
     /**
      * Les dossiers retournés par findLeveePresc ont bien un ID_DOSSIER.
      */

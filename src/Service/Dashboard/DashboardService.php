@@ -81,7 +81,7 @@ class DashboardService
             'feeds' => $this->feedService->getFeedsCount($user),
             'leveePresc' => $this->getLeveePrescCount(),
             'absQuorum' => $this->getAbsenceQuorumCount(),
-            'npsp' => count($this->getNpsp()),
+            'npsp' => $this->getNpspCount(),
             'dossiersIncomplets' => $this->getDossiersIncompleCountDirecte(),
             'dossierPlatau' => $this->getDossiersPlatauSansEtablissementCount(),
             'pjPlatauErreur' => $this->getDossiersPlatauPjsEnErreurCount(),
@@ -374,6 +374,11 @@ class DashboardService
     private function getNpsp(): array
     {
         return $this->dossierRepository->findNpsp();
+    }
+
+    private function getNpspCount(): int
+    {
+        return $this->dossierRepository->countNpsp();
     }
 
     /**

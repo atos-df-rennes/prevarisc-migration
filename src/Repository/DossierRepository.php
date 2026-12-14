@@ -961,6 +961,17 @@ class DossierRepository extends ServiceEntityRepository implements HasContacts
         return array_map(DossierDashboardDto::fromArray(...), $dossiers);
     }
 
+    public function countNpsp(): int
+    {
+        $types = '0, '.DossierType::COURRIER;
+        $sql = $this->buildDashboardCountBaseSql()
+            .' AND d.NPSP_DOSSIER = 1'
+            .$this->buildNotExistsDossierLieParTypeSql($types);
+        $count = $this->getEntityManager()->getConnection()->fetchOne($sql);
+
+        return is_numeric($count) ? (int) $count : 0;
+    }
+
     private function buildDashboardCountBaseSql(): string
     {
         return 'SELECT COUNT(DISTINCT d.ID_DOSSIER)
