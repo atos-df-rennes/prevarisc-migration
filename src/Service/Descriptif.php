@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Constant\NomInterneCapsule;
 use App\Constant\TypeChamp;
 use App\Entity\CapsuleRubrique;
 use App\Entity\Champ;
@@ -18,6 +19,9 @@ use App\Repository\ValeurRepository;
 
 class Descriptif
 {
+    /** @var array<string, CapsuleRubrique|null> */
+    private array $capsules = [];
+
     public function __construct(private readonly CapsuleRubriqueRepository $capsuleRubriqueRepository, private readonly ValeurRepository $valeurRepository, private readonly DossierDisplayRubriqueRepository $dossierDisplayRubriqueRepository, private readonly EtablissementDisplayRubriqueRepository $etablissementDisplayRubriqueRepository)
     {
     }
@@ -51,6 +55,24 @@ class Descriptif
     }
 
     /**
+     * @return array<string, array{capsule: CapsuleRubrique|null, rubriques: list<array{rubrique: Rubrique, display: bool, champs: list<array<string, mixed>>}>}>
+     */
+    public function getFormulaires(Dossier $dossier, Etablissement $etablissement): array
+    {
+        $valeursDossier = $this->valeurRepository->findByDossier($dossier);
+        $prefsDossier = $this->buildDisplayPrefs($this->dossierDisplayRubriqueRepository->findBy(['dossier' => $dossier]));
+        $valeursEtablissement = $this->valeurRepository->findByEtablissement($etablissement);
+        $prefsEtablissement = $this->buildDisplayPrefs($this->etablissementDisplayRubriqueRepository->findBy(['etablissement' => $etablissement]));
+
+        return [
+            NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES => $this->buildData(NomInterneCapsule::DESCRIPTIF_VERIFICATIONS_TECHNIQUES, $valeursDossier, $prefsDossier),
+            NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT => $this->buildData(NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT, $valeursEtablissement, $prefsEtablissement),
+            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER => $this->buildData(NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_DOSSIER, $valeursDossier, $prefsDossier),
+            NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT => $this->buildData(NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT, $valeursEtablissement, $prefsEtablissement),
+        ];
+    }
+
+    /**
      * Logique commune : charge la capsule et assemble la structure finale.
      *
      * Les valeurs sont pré-chargées en une seule requête et indexées par champId
@@ -63,7 +85,11 @@ class Descriptif
      */
     private function buildData(string $capsuleNomInterne, array $valeurs, array $displayPrefs): array
     {
-        $capsule = $this->capsuleRubriqueRepository->findByNomInterneWithFullData($capsuleNomInterne);
+        // shortcut: cache limité à une requête PHP-FPM ; ajouter un reset en environnement persistant.
+        if (!array_key_exists($capsuleNomInterne, $this->capsules)) {
+            $this->capsules[$capsuleNomInterne] = $this->capsuleRubriqueRepository->findByNomInterneWithFullData($capsuleNomInterne);
+        }
+        $capsule = $this->capsules[$capsuleNomInterne];
 
         if (!$capsule instanceof CapsuleRubrique) {
             return ['capsule' => null, 'rubriques' => []];
