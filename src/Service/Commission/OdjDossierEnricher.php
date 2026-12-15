@@ -11,12 +11,14 @@ use App\Entity\EtablissementAdresse;
 use App\Repository\EtablissementAdresseRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class OdjDossierEnricher
 {
     public function __construct(
         private Connection $connection,
         private EtablissementAdresseRepository $adresseRepository,
+        private EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -108,6 +110,13 @@ final readonly class OdjDossierEnricher
         }
 
         $infosEtablissements = [];
+        $this->entityManager->createQuery(
+            'SELECT e, ei FROM App\Entity\Etablissement e
+             LEFT JOIN e.informations ei
+             WHERE e.id IN (:ids)
+             ORDER BY ei.id ASC'
+        )->setParameter('ids', $etablissementIds)->getResult();
+
         foreach ($etablissementIds as $id) {
             /** @var EtablissementAdresse[] $etablissementAdresses */
             $etablissementAdresses = $this->adresseRepository->get($id);

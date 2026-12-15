@@ -44,6 +44,8 @@ Sur la page de gestion, les dossiers sans horaire sont enrichis individuellement
 
 Pour 10 dossiers, le nombre de requêtes diminue de 45 dans chaque route. Les temps proviennent d'une seule exécution par cas, avec le profiler activé : ils ne permettent pas de conclure à un gain de temps reproductible. Les réponses sont HTTP 200 ; la comparaison du HTML et du JSON avant/après n'a pas été réalisée.
 
+Un préchargement Doctrine des établissements et de leurs fiches d'informations a ensuite été ajouté pour réduire les requêtes de résolution d'adresse. Les profils ci-dessus précèdent ce changement ; son gain reste à mesurer. Les fiches préchargées sont ordonnées par identifiant avant la sélection de la dernière fiche : l'ancien chargement ne précisait pas d'ordre.
+
 ## 2. PV : prescriptions
 
 Pour chaque dossier, le PV charge trois types de prescriptions. Chaque chargement exécute deux requêtes, même en l'absence de prescription : six requêtes par dossier, soit 6 pour un dossier et 240 pour 40 dossiers, hors autres traitements.

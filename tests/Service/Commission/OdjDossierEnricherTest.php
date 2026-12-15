@@ -10,6 +10,8 @@ use App\Entity\EtablissementAdresse;
 use App\Repository\EtablissementAdresseRepository;
 use App\Service\Commission\OdjDossierEnricher;
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use PHPUnit\Framework\TestCase;
 
 final class OdjDossierEnricherTest extends TestCase
@@ -22,8 +24,10 @@ final class OdjDossierEnricherTest extends TestCase
         $connection->expects($this->never())->method('fetchAllAssociative');
         $adresses = $this->createMock(EtablissementAdresseRepository::class);
         $adresses->expects($this->never())->method('get');
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects($this->never())->method('createQuery');
 
-        $this->assertSame([], (new OdjDossierEnricher($connection, $adresses))->enrich([]));
+        $this->assertSame([], (new OdjDossierEnricher($connection, $adresses, $entityManager))->enrich([]));
     }
 
     public function testEnrichitLesDossiersSansPartagerLeursDocuments(): void
@@ -45,13 +49,27 @@ final class OdjDossierEnricherTest extends TestCase
 
         $commune = (new Commune())->setLibelle('Commune');
         $adresse = (new EtablissementAdresse())->setCommune($commune);
+        $precharge = false;
+        $query = $this->createMock(Query::class);
+        $query->expects($this->once())->method('setParameter')->with('ids', [10, 20])->willReturnSelf();
+        $query->expects($this->once())->method('getResult')->willReturnCallback(static function () use (&$precharge): array {
+            $precharge = true;
+
+            return [];
+        });
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects($this->once())->method('createQuery')->willReturn($query);
         $adresses = $this->createMock(EtablissementAdresseRepository::class);
         $adresses->expects($this->exactly(2))->method('get')->willReturnCallback(
-            static fn (int $id): array => 10 === $id ? [$adresse] : []
+            function (int $id) use (&$precharge, $adresse): array {
+                $this->assertTrue($precharge);
+
+                return 10 === $id ? [$adresse] : [];
+            }
         );
         $dossiers = array_map(static fn (int $id): DossierAffectationDto => DossierAffectationDto::fromArray(['ID_DOSSIER' => $id]), [1, 2, 3, 4]);
 
-        $resultat = (new OdjDossierEnricher($connection, $adresses))->enrich($dossiers);
+        $resultat = (new OdjDossierEnricher($connection, $adresses, $entityManager))->enrich($dossiers);
 
         $this->assertSame($dossiers, $resultat);
         $this->assertSame([
@@ -79,9 +97,11 @@ final class OdjDossierEnricherTest extends TestCase
         $connection->expects($this->never())->method('fetchAllAssociative');
         $adresses = $this->createMock(EtablissementAdresseRepository::class);
         $adresses->expects($this->never())->method('get');
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects($this->never())->method('createQuery');
         $dossier = DossierAffectationDto::fromArray(['ID_DOSSIER' => 1]);
 
-        $this->assertSame([$dossier], (new OdjDossierEnricher($connection, $adresses))->enrich([$dossier]));
+        $this->assertSame([$dossier], (new OdjDossierEnricher($connection, $adresses, $entityManager))->enrich([$dossier]));
         $this->assertNull($dossier->infosEtab);
     }
 }
