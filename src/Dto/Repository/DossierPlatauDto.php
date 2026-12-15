@@ -40,11 +40,9 @@ final class DossierPlatauDto extends DossierDashboardDto
      * Construit un DossierPlatauDto depuis une ligne SQL brute.
      *
      * @param array<string, mixed> $row
-     *
-     * @return self
      */
     #[\Override]
-    public static function fromArray(array $row)
+    public static function fromArray(array $row): static
     {
         /** @var self $dto */
         $dto = parent::fromArray($row);
