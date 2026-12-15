@@ -34,6 +34,9 @@ class EtablissementRepository extends ServiceEntityRepository implements HasCont
     }
 
     /**
+     * Charge les établissements dans l'identity map et initialise leurs informations pour EtablissementAdresseRepository::get().
+     * L'ordre des informations permet à last() de retenir l'identifiant le plus élevé.
+     *
      * @param list<int> $ids
      */
     public function prechargerAvecInformations(array $ids): void
