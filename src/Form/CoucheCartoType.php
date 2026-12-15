@@ -28,6 +28,7 @@ class CoucheCartoType extends AbstractType
             ])
             ->add('url', UrlType::class, [
                 'label' => 'Url du flux',
+                'default_protocol' => 'http',
             ])
             ->add('baseLayer', CheckboxType::class, [
                 'label' => 'Oui',

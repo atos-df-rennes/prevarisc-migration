@@ -55,6 +55,7 @@ class CommuneUtilisateurInformationsType extends AbstractType
             ])
             ->add('siteWeb', UrlType::class, [
                 'required' => false,
+                'default_protocol' => 'http',
             ])
             ->add('numeroAdresse', TextType::class, [
                 'label' => 'Numéro',

@@ -94,10 +94,8 @@ class DossierDashboardDto extends AbstractDossierResultDto
      * Construit un DossierDashboardDto depuis une ligne SQL brute.
      *
      * @param array<string, mixed> $row
-     *
-     * @return static
      */
-    public static function fromArray(array $row)
+    public static function fromArray(array $row): static
     {
         $dto = new static();
         $dto->fillCommonFields($row);

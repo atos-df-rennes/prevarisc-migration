@@ -6,6 +6,7 @@ use App\Dto\Repository\DossierSearchResultDto;
 use App\Service\Etablissement\AdresseRattachementSql;
 use App\Service\Etablissement\CategorieEffectiveSql;
 use App\Service\Search\SearchQueryHelper;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
@@ -429,7 +430,7 @@ class DossierSearchService
                 $preventionnistes = $this->connection->executeQuery(
                     $prevSql,
                     [$sIDsTable],
-                    [Connection::PARAM_STR_ARRAY]
+                    [ArrayParameterType::STRING]
                 )->fetchAllAssociative();
 
                 foreach ($preventionnistes as $prev) {
@@ -456,7 +457,7 @@ class DossierSearchService
                 $piecesjointes = $this->connection->executeQuery(
                     $pjSql,
                     [$sIDsTable],
-                    [Connection::PARAM_STR_ARRAY]
+                    [ArrayParameterType::STRING]
                 )->fetchAllAssociative();
 
                 foreach ($piecesjointes as $pj) {
