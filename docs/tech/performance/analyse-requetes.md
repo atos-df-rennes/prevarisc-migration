@@ -9,7 +9,7 @@ Privilégier les requêtes ciblées, jointures et chargements par lots aux solut
 | Point | Priorité indicative | Statut | Mesures et traitement |
 | --- | --- | --- | --- |
 | Gestion de l'ordre du jour | Haute | Corrigé, affichage à vérifier | Profils avant/après : 1 et 10 dossiers ; résultats au §1 |
-| PV : prescriptions | Haute | À mesurer | — |
+| PV : prescriptions | Haute | Correction appliquée, mesures après à relever | Profils avant correction : 1 dossier (`624c15`), 10 dossiers (`4081f2`) ; détails au §2 |
 | Documents de commission : enrichissement | À confirmer par mesure | À mesurer | — |
 | Accueil : prochaines commissions | À confirmer par mesure | À mesurer | — |
 | Exports de recherche | À confirmer par mesure | À mesurer | — |
@@ -54,6 +54,16 @@ Pour chaque dossier, le PV charge trois types de prescriptions. Chaque chargemen
 - **Visible avec un dossier ?** Oui dans le profiler ; l'impact en temps sera probablement plus parlant avec plusieurs dossiers.
 - **Calibration :** comparer 1, 10 puis 40 dossiers, avec un mélange représentatif de prescriptions libres et typées et un modèle PV valide.
 - **Piste :** charger les prescriptions par lots et les regrouper par dossier et type, en préservant leur ordre et les exclusions actuelles. Éviter une jointure unique multipliant excessivement les lignes.
+- **Mesures avant correction :**
+
+| Profil | Requêtes SQL totales | Requêtes prescriptions | Temps SQL prescriptions | Temps SQL total | Durée requête |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 dossier (`624c15`) | 47 | 6 | 34,15 ms | 208,31 ms | 649,70 ms |
+| 10 dossiers (`4081f2`) | 193 | 60 | 140,28 ms | 390,87 ms | 896,35 ms |
+
+- **Correction :** les prescriptions typées et libres sont chargées en deux requêtes pour l'ensemble des dossiers, puis regroupées par dossier et type. Le tri par numéro et les exclusions des prescriptions sans association sont conservés. Le chargement groupé est également utilisé par l'onglet des prescriptions, le rapport de visite et ses boucles de cellules de centres commerciaux.
+- **Mesures après correction :** à relever avec 1 et 10 dossiers dans les mêmes conditions ; comparer aussi le rendu du document. La cible de deux requêtes de prescriptions concerne le chargement PV, et non les autres requêtes de génération.
+- **Observation à traiter séparément :** le profil à 10 dossiers montre cinq `UPDATE prescriptiontype` lors de la génération du PV, avec des paramètres transmis comme chaînes pour des colonnes mappées en `BIGINT` et des propriétés PHP typées `int`. Un décalage de représentation pourrait marquer ces entités comme modifiées et provoquer leur écriture au `flush` de la pièce jointe ; cette cause reste à confirmer et n'est pas corrigée ici.
 
 ## 3. Documents de commission : enrichissement
 
