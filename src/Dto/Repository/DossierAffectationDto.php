@@ -11,7 +11,7 @@ namespace App\Dto\Repository;
  * Contient les champs du dossier (doss.*) + les champs de dossieraffectation
  * + LIBELLE_DOSSIERNATURE, LIBELLE_DOSSIERTYPE, LIBELLE_ETABLISSEMENTINFORMATIONS.
  *
- * Propriétés enrichies optionnellement par le contrôleur (infosEtab, listeDocUrba,
+ * Propriétés enrichies optionnellement pour l'ODJ (infosEtab, listeDocUrba,
  * preventionnistes) via assignation directe sur l'objet.
  *
  * @see AbstractDossierResultDto pour les champs communs partagés avec DossierDashboardDto
@@ -84,7 +84,7 @@ final class DossierAffectationDto extends AbstractDossierResultDto
     public $ECHEANCIER_TRAVAUX;
 
     /**
-     * Données établissement enrichies par le contrôleur (informations, adresses, parents).
+     * Données établissement enrichies pour l'ODJ (informations, adresses, parents).
      * Null si non enrichi (dossier sans établissement ou enrichissement non effectué).
      *
      * @var array<string, mixed>|null
@@ -92,7 +92,7 @@ final class DossierAffectationDto extends AbstractDossierResultDto
     public $infosEtab;
 
     /**
-     * Liste des documents d'urbanisme enrichis par le contrôleur.
+     * Liste des documents d'urbanisme enrichis pour l'ODJ.
      * Null si non enrichi.
      *
      * @var array<int, array<string, mixed>>|null
@@ -100,7 +100,7 @@ final class DossierAffectationDto extends AbstractDossierResultDto
     public $listeDocUrba;
 
     /**
-     * Liste des préventionnistes enrichis par le contrôleur.
+     * Liste des préventionnistes enrichis pour l'ODJ.
      * Null si non enrichi.
      *
      * @var array<int, array<string, mixed>>|null

@@ -287,6 +287,8 @@ Chaque dossier dans le calendrier affiche :
 - Les documents d'urbanisme liés.
 - Le nom du préventionniste rapporteur.
 
+Lorsqu'un dossier est lié à plusieurs établissements non supprimés, l'établissement affiché est celui dont l'identifiant est le plus petit (RG-COM-045).
+
 **Code couleur des dossiers :**
 
 | Couleur | Signification |
@@ -450,6 +452,8 @@ Cette fonctionnalité n'est disponible que si une clé de sécurité est configu
 **RG-COM-043** — Lors de l'affectation d'un dossier à un créneau horaire, une durée par défaut de **5 minutes** est attribuée.
 
 **RG-COM-044** — Le réordonnancement des dossiers (mode séquentiel) réinitialise les horaires et recalcule les numéros d'ordre séquentiellement.
+
+**RG-COM-045** — Dans l'écran de gestion de l'ordre du jour, lorsqu'un dossier est lié à plusieurs établissements non supprimés, l'établissement affiché est celui dont l'identifiant est le plus petit.
 
 ### Documents officiels
 
