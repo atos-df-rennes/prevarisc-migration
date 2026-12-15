@@ -33,16 +33,50 @@ class PrescriptionDossierRepository extends ServiceEntityRepository
      */
     public function findByDossierAndType(Dossier $dossier, int $type): array
     {
+        $dossierId = $dossier->getId();
+        if (null === $dossierId) {
+            return [];
+        }
+
+        return $this->findByDossiersAndTypes([$dossier], [$type])[$dossierId][$type] ?? [];
+    }
+
+    /**
+     * Retourne les prescriptions de plusieurs dossiers et types, avec toutes les associations chargées.
+     *
+     * @param Dossier[] $dossiers
+     * @param int[]     $types
+     *
+     * @return array<int, array<int, PrescriptionDossier[]>>
+     */
+    public function findByDossiersAndTypes(array $dossiers, array $types): array
+    {
+        $prescriptionsByDossierAndType = [];
+        $dossiersById = [];
+        foreach ($dossiers as $dossier) {
+            $dossierId = $dossier->getId();
+            if (null === $dossierId) {
+                continue;
+            }
+
+            $dossiersById[$dossierId] = $dossier;
+            $prescriptionsByDossierAndType[$dossierId] = array_fill_keys($types, []);
+        }
+
+        if ([] === $dossiersById || [] === $types) {
+            return $prescriptionsByDossierAndType;
+        }
+
         $typePrescriptions = $this->createQueryBuilder('pd')
             ->leftJoin('pd.prescriptionType', 'pt')->addSelect('pt')
             ->innerJoin('pt.associations', 'pta')->addSelect('pta')
             ->leftJoin('pta.texte', 'ptt')->addSelect('ptt')
             ->leftJoin('pta.article', 'ptar')->addSelect('ptar')
-            ->where('pd.dossier = :dossier')
-            ->andWhere('pd.type = :type')
+            ->where('pd.dossier IN (:dossiers)')
+            ->andWhere('pd.type IN (:types)')
             ->andWhere('pd.prescriptionType IS NOT NULL')
-            ->setParameter('dossier', $dossier)
-            ->setParameter('type', $type)
+            ->setParameter('dossiers', array_values($dossiersById))
+            ->setParameter('types', $types)
             ->orderBy('pd.numero', 'ASC')
             ->addOrderBy('pta.numero', 'ASC')
             ->getQuery()
@@ -53,21 +87,34 @@ class PrescriptionDossierRepository extends ServiceEntityRepository
             ->innerJoin('pd.associations', 'a')->addSelect('a')
             ->leftJoin('a.texte', 't')->addSelect('t')
             ->leftJoin('a.article', 'ar')->addSelect('ar')
-            ->where('pd.dossier = :dossier')
-            ->andWhere('pd.type = :type')
+            ->where('pd.dossier IN (:dossiers)')
+            ->andWhere('pd.type IN (:types)')
             ->andWhere('pd.prescriptionType IS NULL')
-            ->setParameter('dossier', $dossier)
-            ->setParameter('type', $type)
+            ->setParameter('dossiers', array_values($dossiersById))
+            ->setParameter('types', $types)
             ->orderBy('pd.numero', 'ASC')
             ->addOrderBy('a.numero', 'ASC')
             ->getQuery()
             ->getResult()
         ;
 
-        $prescriptions = array_merge($typePrescriptions, $librePrescriptions);
-        usort($prescriptions, fn (PrescriptionDossier $a, PrescriptionDossier $b): int => $a->getNumero() <=> $b->getNumero());
+        foreach (array_merge($typePrescriptions, $librePrescriptions) as $prescription) {
+            $dossierId = $prescription->getDossier()?->getId();
+            $type = $prescription->getType();
+            if (null !== $dossierId && null !== $type && isset($prescriptionsByDossierAndType[$dossierId][$type])) {
+                $prescriptionsByDossierAndType[$dossierId][$type][] = $prescription;
+            }
+        }
 
-        return $prescriptions;
+        foreach ($prescriptionsByDossierAndType as &$prescriptionsByType) {
+            foreach ($prescriptionsByType as &$prescriptions) {
+                usort($prescriptions, fn (PrescriptionDossier $a, PrescriptionDossier $b): int => $a->getNumero() <=> $b->getNumero());
+            }
+            unset($prescriptions);
+        }
+        unset($prescriptionsByType);
+
+        return $prescriptionsByDossierAndType;
     }
 
     /**

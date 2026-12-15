@@ -38,6 +38,32 @@ class DossierPrescriptionService
     }
 
     /**
+     * Retourne les prescriptions d'un dossier regroupées par type.
+     *
+     * @return array<int, PrescriptionDossier[]>
+     */
+    public function getPrescriptionsParTypes(Dossier $dossier): array
+    {
+        $dossierId = $dossier->getId();
+        if (null === $dossierId) {
+            return [];
+        }
+
+        return $this->getPrescriptionsParDossiersEtTypes([$dossier])[$dossierId] ?? [];
+    }
+
+    /**
+     * @param Dossier[] $dossiers
+     * @param int[]     $types
+     *
+     * @return array<int, array<int, PrescriptionDossier[]>>
+     */
+    public function getPrescriptionsParDossiersEtTypes(array $dossiers, array $types = TypePrescription::ALL): array
+    {
+        return $this->repository->findByDossiersAndTypes($dossiers, $types);
+    }
+
+    /**
      * Réordonne les prescriptions selon les tableaux d'IDs reçus du drag & drop.
      *
      * - $idsRegl       : IDs des rappels réglementaires (type 0) dans leur nouvel ordre

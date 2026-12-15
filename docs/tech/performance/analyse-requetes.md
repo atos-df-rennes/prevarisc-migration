@@ -9,7 +9,7 @@ Privilégier les requêtes ciblées, jointures et chargements par lots aux solut
 | Point | Priorité indicative | Statut | Mesures et traitement |
 | --- | --- | --- | --- |
 | Gestion de l'ordre du jour | Haute | Corrigé, affichage à vérifier | Profils avant/après : 1 et 10 dossiers ; résultats au §1 |
-| PV : prescriptions | Haute | À mesurer | — |
+| PV : prescriptions | Haute | Corrigé, mesures relevées | Profils avant/après : 1 et 10 dossiers ; résultats au §2 |
 | Documents de commission : enrichissement | À confirmer par mesure | À mesurer | — |
 | Accueil : prochaines commissions | À confirmer par mesure | À mesurer | — |
 | Exports de recherche | À confirmer par mesure | À mesurer | — |
@@ -54,6 +54,23 @@ Pour chaque dossier, le PV charge trois types de prescriptions. Chaque chargemen
 - **Visible avec un dossier ?** Oui dans le profiler ; l'impact en temps sera probablement plus parlant avec plusieurs dossiers.
 - **Calibration :** comparer 1, 10 puis 40 dossiers, avec un mélange représentatif de prescriptions libres et typées et un modèle PV valide.
 - **Piste :** charger les prescriptions par lots et les regrouper par dossier et type, en préservant leur ordre et les exclusions actuelles. Éviter une jointure unique multipliant excessivement les lignes.
+- **Mesures avant correction :**
+
+| Profil | Requêtes SQL totales | Requêtes prescriptions | Temps SQL prescriptions | Temps SQL total | Durée requête |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 dossier (`624c15`) | 47 | 6 | 34,15 ms | 208,31 ms | 649,70 ms |
+| 10 dossiers (`4081f2`) | 193 | 60 | 140,28 ms | 390,87 ms | 896,35 ms |
+
+- **Correction :** les prescriptions typées et libres sont chargées en deux requêtes pour l'ensemble des dossiers, puis regroupées par dossier et type. Le tri par numéro et les exclusions des prescriptions sans association sont conservés. Le chargement groupé est également utilisé par l'onglet des prescriptions, le rapport de visite et ses boucles de cellules de centres commerciaux.
+
+| Cas après correction (profil) | Requêtes SQL totales | Requêtes prescriptions | Temps SQL prescriptions | Temps SQL total | Durée requête |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 dossier (`fbeb55`) | 43 | 2 | 1,35 ms | 54,26 ms | 462,41 ms |
+| 10 dossiers (`1aebac`) | 135 | 2 | 10,84 ms | 97,11 ms | 568,67 ms |
+
+Les deux profils répondent HTTP 200 et confirment deux requêtes de prescriptions, soit 4 requêtes de moins pour un dossier et 58 de moins pour dix dossiers. Les temps SQL et durées totales sont plus faibles qu'avant, mais chaque cas ne repose que sur une exécution avec profiler : cela ne constitue pas un benchmark reproductible. La comparaison du contenu des documents avant/après n'a pas été réalisée.
+
+- **Observation à traiter séparément :** le profil après correction à 10 dossiers (`1aebac`) compte encore cinq `UPDATE prescriptiontype` (1,92 ms). Les profils antérieurs montraient des paramètres transmis comme chaînes pour des colonnes mappées en `BIGINT` et des propriétés PHP typées `int`. Un décalage de représentation pourrait marquer ces entités comme modifiées et provoquer leur écriture au `flush` de la pièce jointe ; cette cause reste à confirmer et n'est pas corrigée ici.
 
 ## 3. Documents de commission : enrichissement
 

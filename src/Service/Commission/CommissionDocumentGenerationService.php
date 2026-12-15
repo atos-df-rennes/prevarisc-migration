@@ -9,6 +9,7 @@ use App\Entity\DateCommission;
 use App\Entity\Dossier;
 use App\Entity\Etablissement;
 use App\Entity\PieceJointe;
+use App\Entity\PrescriptionDossier;
 use App\Entity\Rubrique;
 use App\Repository\DateCommissionRepository;
 use App\Service\DataStore\DataStore;
@@ -621,6 +622,10 @@ class CommissionDocumentGenerationService
         // Batch : informations établissements
         $allEtabInfos = $this->dataProvider->batchGetEtablissementInfos($allEtabIds);
 
+        $prescriptionsByDossier = $includePrescriptions
+            ? $this->prescriptionService->getPrescriptionsParDossiersEtTypes(array_column($validDossiers, 'dossierEntity'))
+            : [];
+
         // ── Passe 3 : Assemblage par dossier ─────────────────────────────────────
         foreach ($validDossiers as $entry) {
             $val = $entry['dossierKey'];
@@ -660,7 +665,7 @@ class CommissionDocumentGenerationService
 
             // Prescriptions (PV uniquement)
             if ($includePrescriptions) {
-                $currentDossier = $this->enrichWithPrescriptions($currentDossier, $dossierEntity);
+                $currentDossier = $this->enrichWithPrescriptions($currentDossier, $prescriptionsByDossier[$dossierId] ?? []);
             }
 
             // Formulaires personnalisés via Descriptif service
@@ -678,28 +683,29 @@ class CommissionDocumentGenerationService
     /**
      * Enrichit un dossier avec les prescriptions par type.
      *
-     * @param array<string, mixed> $dossier
+     * @param array<string, mixed>              $dossier
+     * @param array<int, PrescriptionDossier[]> $prescriptionsByType
      *
      * @return array<string, mixed>
      */
-    private function enrichWithPrescriptions(array $dossier, Dossier $dossierEntity): array
+    private function enrichWithPrescriptions(array $dossier, array $prescriptionsByType): array
     {
         $regles = PrescriptionArrayHelper::buildNestedArray(
-            $this->prescriptionService->getPrescriptionsParType($dossierEntity, TypePrescription::REGLEMENTAIRE)
+            $prescriptionsByType[TypePrescription::REGLEMENTAIRE] ?? []
         );
         $dossier['prescriptionReglDossier'] = PrescriptionArrayHelper::withoutLevees($regles);
         $dossier['prescriptionReglDossierReprises'] = PrescriptionArrayHelper::withoutActuals($dossier['prescriptionReglDossier']);
         $dossier['prescriptionReglDossierActuelles'] = PrescriptionArrayHelper::withoutPrevious($dossier['prescriptionReglDossier']);
 
         $exploitation = PrescriptionArrayHelper::buildNestedArray(
-            $this->prescriptionService->getPrescriptionsParType($dossierEntity, TypePrescription::EXPLOITATION)
+            $prescriptionsByType[TypePrescription::EXPLOITATION] ?? []
         );
         $dossier['prescriptionExploitation'] = PrescriptionArrayHelper::withoutLevees($exploitation);
         $dossier['prescriptionExploitationReprises'] = PrescriptionArrayHelper::withoutActuals($dossier['prescriptionExploitation']);
         $dossier['prescriptionExploitationActuelles'] = PrescriptionArrayHelper::withoutPrevious($dossier['prescriptionExploitation']);
 
         $amelioration = PrescriptionArrayHelper::buildNestedArray(
-            $this->prescriptionService->getPrescriptionsParType($dossierEntity, TypePrescription::AMELIORATION)
+            $prescriptionsByType[TypePrescription::AMELIORATION] ?? []
         );
         $dossier['prescriptionAmelioration'] = PrescriptionArrayHelper::withoutLevees($amelioration);
         $dossier['prescriptionAmeliorationReprises'] = PrescriptionArrayHelper::withoutActuals($dossier['prescriptionAmelioration']);

@@ -30,6 +30,24 @@ final class DossierPrescriptionServiceTest extends TestCase
         $this->service = new DossierPrescriptionService($this->repository, $this->createStub(EntityManagerInterface::class), $this->createStub(LoggerInterface::class), $this->createStub(Security::class));
     }
 
+    public function testGetPrescriptionsParTypesRetourneLesGroupesDuDossier(): void
+    {
+        $dossier = $this->createStub(Dossier::class);
+        $dossier->method('getId')->willReturn(42);
+        $expected = [
+            TypePrescription::REGLEMENTAIRE => [],
+            TypePrescription::EXPLOITATION => [],
+            TypePrescription::AMELIORATION => [],
+        ];
+
+        $this->repository->expects($this->once())
+            ->method('findByDossiersAndTypes')
+            ->with([$dossier], TypePrescription::ALL)
+            ->willReturn([42 => $expected]);
+
+        $this->assertSame($expected, $this->service->getPrescriptionsParTypes($dossier));
+    }
+
     public function testReordonnerAppelleRenumerotationDeuxFois(): void
     {
         $dossier = $this->createStub(Dossier::class);
