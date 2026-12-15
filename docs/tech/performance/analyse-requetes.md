@@ -1,6 +1,6 @@
 # Pistes d'amélioration des performances
 
-Analyse du 15 décembre 2026, réalisée par lecture du code. Les requêtes répétées sont identifiées, mais leur coût réel n'a pas été mesuré. Les priorités et les volumes proposés servent à préparer les mesures : ils ne préjugent pas du gain après correction.
+Analyse du 15 décembre 2026, réalisée par lecture du code et premières mesures du point « Gestion de l'ordre du jour ». Les autres points restent à mesurer. Les mesures ci-dessous décrivent des requêtes individuelles avec le profiler activé ; elles ne constituent pas un benchmark avant/après.
 
 Privilégier les requêtes ciblées, jointures et chargements par lots aux solutions ajoutant du cache, de la mémoïsation ou une complexité structurelle. Une diminution du nombre de requêtes ne garantit pas une diminution du temps total.
 
@@ -8,7 +8,7 @@ Privilégier les requêtes ciblées, jointures et chargements par lots aux solut
 
 | Point | Priorité indicative | Statut | Mesures et traitement |
 | --- | --- | --- | --- |
-| Gestion de l'ordre du jour | Haute | À mesurer | — |
+| Gestion de l'ordre du jour | Haute | Mesure initiale | 1 et 10 dossiers ; résultats au §1 |
 | PV : prescriptions | Haute | À mesurer | — |
 | Documents de commission : enrichissement | À confirmer par mesure | À mesurer | — |
 | Accueil : prochaines commissions | À confirmer par mesure | À mesurer | — |
@@ -22,7 +22,16 @@ Sur la page de gestion, les dossiers sans horaire sont enrichis individuellement
 
 - **Code :** [contrôleur de gestion de l'ODJ](../../../src/Controller/Commission/CalendrierDesCommissionsOdjController.php#L98), [requête initiale](../../../src/Repository/DateCommissionRepository.php#L212).
 - **Visible avec un dossier ?** Les requêtes existent, mais leur coût peut être négligeable.
-- **Calibration :** comparer 1, 10 puis 40 dossiers, d'abord sans horaire, puis avec horaire. Utiliser autant que possible des établissements distincts : Doctrine peut réutiliser certaines entités déjà chargées.
+- **Calibration :** quatre profils couvrent 1 et 10 dossiers, sans puis avec horaire ; chaque dossier a un établissement différent. Les résultats sont les suivants :
+
+| Cas (profil) | Requête | Requêtes SQL | Doublons SQL¹ | Temps SQL | Durée requête |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 dossier sans horaire (`140ac1`) | Page `gestion-odj` | 24 | 1 | 29,05 ms | 207,27 ms |
+| 10 dossiers sans horaire (`207239`) | Page `gestion-odj` | 96 | 9 | 64,11 ms | 409,23 ms |
+| 1 dossier avec horaire (`ef0865`) | AJAX `recup-evenement-odj` | 17 | 1 | 19,48 ms | 150,2 ms |
+| 10 dossiers avec horaire (`d04cd4`) | AJAX `recup-evenement-odj` | 89 | 9 | 137,1 ms | 379,7 ms |
+
+¹ Nombre de requêtes répétées indiqué par le profiler. Avec 10 dossiers et des établissements distincts, plusieurs requêtes d'enrichissement sont exécutées 10 fois. Les durées de la page et de l'AJAX ne sont pas directement comparables : elles couvrent des traitements différents. Compléter avec 40 dossiers si nécessaire.
 - **Piste :** charger les données par lots. La requête initiale fournit déjà partiellement le libellé et les documents d'urbanisme : vérifier si leur réutilisation préserve l'affichage. Conserver les règles de résolution d'adresse des sites et cellules.
 
 ## 2. PV : prescriptions
