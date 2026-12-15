@@ -2,12 +2,9 @@
 
 namespace App\Controller\Commission;
 
-use App\Dto\Repository\DossierAffectationDto;
-use App\Entity\Commune;
-use App\Entity\EtablissementAdresse;
 use App\Repository\DateCommissionRepository;
 use App\Repository\DossierAffectationRepository;
-use App\Repository\EtablissementAdresseRepository;
+use App\Service\Commission\OdjDossierEnricher;
 use App\Utils\Date;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,7 +21,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 class CalendrierDesCommissionsOdjController extends AbstractController
 {
-    public function __construct(private readonly DateCommissionRepository $dateCommissionRepository, private readonly DossierAffectationRepository $dossierAffectationRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly EntityManagerInterface $entityManager)
+    public function __construct(private readonly DateCommissionRepository $dateCommissionRepository, private readonly DossierAffectationRepository $dossierAffectationRepository, private readonly OdjDossierEnricher $odjDossierEnricher, private readonly EntityManagerInterface $entityManager)
     {
     }
 
@@ -71,7 +68,7 @@ class CalendrierDesCommissionsOdjController extends AbstractController
         $nbDossiers = count($listeDossiersAffect) + count($listeDossiersNonAffect);
 
         // Enrichissement des dossiers non affectés avec infosEtab, listeDocUrba, preventionnistes
-        $listeDossiersNonAffect = $this->enrichDossiers($listeDossiersNonAffect);
+        $listeDossiersNonAffect = $this->odjDossierEnricher->enrich($listeDossiersNonAffect);
 
         // Formatage de la date principale en français
         $date = $dateCommission->getDate();
@@ -106,40 +103,20 @@ class CalendrierDesCommissionsOdjController extends AbstractController
         $dateDebut = date('Y-m-d', (int) substr($start, 0, -3));
         $dateFin = date('Y-m-d', (int) substr($end, 0, -3));
 
-        $listeDossiersAffect = $this->dateCommissionRepository->findDossierAffectForCommission($dateCommId);
+        $listeDossiersAffect = $this->odjDossierEnricher->enrich(
+            $this->dateCommissionRepository->findDossierAffectForCommission($dateCommId)
+        );
 
-        $conn = $this->entityManager->getConnection();
-
-        // 1er passage : enrichissement établissement + doc urba ; unset si aucun établissement (port direct)
-        foreach ($listeDossiersAffect as $val => $ue) {
-            $idDossier = (int) $ue->ID_DOSSIER;
-
-            /** @var array<int, array<string, mixed>> $listeEtab */
-            $listeEtab = $conn->fetchAllAssociative(
-                'SELECT ed.ID_ETABLISSEMENT FROM etablissementdossier ed
-                 JOIN etablissement e ON ed.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
-                 WHERE ed.ID_DOSSIER = :id AND e.DATESUPPRESSION_ETABLISSEMENT IS NULL LIMIT 1',
-                ['id' => $idDossier]
-            );
-
-            if ([] !== $listeEtab) {
-                $idEtab = is_numeric($listeEtab[0]['ID_ETABLISSEMENT']) ? (int) $listeEtab[0]['ID_ETABLISSEMENT'] : 0;
-                $listeDossiersAffect[$val]->infosEtab = $this->loadEtablissementInfos($idEtab);
-                $listeDossiersAffect[$val]->listeDocUrba = $conn->fetchAllAssociative(
-                    'SELECT NUM_DOCURBA FROM dossierdocurba WHERE ID_DOSSIER = :id',
-                    ['id' => $idDossier]
-                );
-            } else {
-                unset($listeDossiersAffect[$val]);
-            }
-        }
-
-        // 2e passage : construction des événements FullCalendar
+        // Construction des événements FullCalendar
         $color = null;
         $items = [];
         foreach ($listeDossiersAffect as $dossierAffect) {
+            if (null === $dossierAffect->infosEtab) {
+                continue;
+            }
+
             /** @var array<string, mixed> $infosEtab */
-            $infosEtab = null !== $dossierAffect->infosEtab ? (array) $dossierAffect->infosEtab : [];
+            $infosEtab = (array) $dossierAffect->infosEtab;
             /** @var array<string, mixed> $informations */
             $informations = isset($infosEtab['informations']) ? (array) $infosEtab['informations'] : [];
             /** @var array<int, array<string, mixed>> $adresses */
@@ -194,14 +171,7 @@ class CalendrierDesCommissionsOdjController extends AbstractController
             }
 
             /** @var array<int, array<string, mixed>> $preventionnistes */
-            $preventionnistes = $conn->fetchAllAssociative(
-                'SELECT ui.NOM_UTILISATEURINFORMATIONS, ui.PRENOM_UTILISATEURINFORMATIONS
-                 FROM dossierpreventionniste dp
-                 JOIN utilisateur u ON dp.ID_PREVENTIONNISTE = u.ID_UTILISATEUR
-                 JOIN utilisateurinformations ui ON u.ID_UTILISATEURINFORMATIONS = ui.ID_UTILISATEURINFORMATIONS
-                 WHERE dp.ID_DOSSIER = :id',
-                ['id' => $idDossier]
-            );
+            $preventionnistes = $dossierAffect->preventionnistes ?? [];
 
             if ([] !== $preventionnistes) {
                 $nom0 = is_string($preventionnistes[0]['NOM_UTILISATEURINFORMATIONS']) ? $preventionnistes[0]['NOM_UTILISATEURINFORMATIONS'] : '';
@@ -491,100 +461,5 @@ class CalendrierDesCommissionsOdjController extends AbstractController
         } catch (\Exception $exception) {
             return new JsonResponse(['success' => false, 'message' => 'Erreur inattendue : '.$exception->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
-    }
-
-    /**
-     * Enrichit un tableau de dossiers bruts avec infosEtab, listeDocUrba et preventionnistes.
-     * Port du bloc d'enrichissement inline de gestionodjAction().
-     *
-     * @param DossierAffectationDto[] $dossiers
-     *
-     * @return DossierAffectationDto[]
-     */
-    private function enrichDossiers(array $dossiers): array
-    {
-        $conn = $this->entityManager->getConnection();
-
-        foreach ($dossiers as $val => $ue) {
-            $idDossier = (int) $ue->ID_DOSSIER;
-
-            /** @var array<int, array<string, mixed>> $listeEtab */
-            $listeEtab = $conn->fetchAllAssociative(
-                'SELECT ed.ID_ETABLISSEMENT FROM etablissementdossier ed
-                 JOIN etablissement e ON ed.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
-                 WHERE ed.ID_DOSSIER = :id AND e.DATESUPPRESSION_ETABLISSEMENT IS NULL LIMIT 1',
-                ['id' => $idDossier]
-            );
-
-            if ([] !== $listeEtab) {
-                $idEtab = is_numeric($listeEtab[0]['ID_ETABLISSEMENT']) ? (int) $listeEtab[0]['ID_ETABLISSEMENT'] : 0;
-                $dossiers[$val]->infosEtab = $this->loadEtablissementInfos($idEtab);
-                $dossiers[$val]->listeDocUrba = $conn->fetchAllAssociative(
-                    'SELECT NUM_DOCURBA FROM dossierdocurba WHERE ID_DOSSIER = :id',
-                    ['id' => $idDossier]
-                );
-                $dossiers[$val]->preventionnistes = $conn->fetchAllAssociative(
-                    'SELECT ui.NOM_UTILISATEURINFORMATIONS, ui.PRENOM_UTILISATEURINFORMATIONS
-                     FROM dossierpreventionniste dp
-                     JOIN utilisateur u ON dp.ID_PREVENTIONNISTE = u.ID_UTILISATEUR
-                     JOIN utilisateurinformations ui ON u.ID_UTILISATEURINFORMATIONS = ui.ID_UTILISATEURINFORMATIONS
-                     WHERE dp.ID_DOSSIER = :id',
-                    ['id' => $idDossier]
-                );
-            }
-        }
-
-        return $dossiers;
-    }
-
-    /**
-     * Charge les informations d'affichage d'un établissement (informations, adresses, parents).
-     * Équivalent partiel de Service_Etablissement::get() pour les besoins ODJ.
-     *
-     * @return array<string, mixed>
-     */
-    private function loadEtablissementInfos(int $idEtab): array
-    {
-        $conn = $this->entityManager->getConnection();
-
-        // Libellé principal (dernière fiche d'informations)
-        $informations = $conn->fetchAssociative(
-            'SELECT ei.LIBELLE_ETABLISSEMENTINFORMATIONS
-             FROM etablissementinformations ei
-             WHERE ei.ID_ETABLISSEMENT = :id
-             ORDER BY ei.DATE_ETABLISSEMENTINFORMATIONS DESC
-             LIMIT 1',
-            ['id' => $idEtab]
-        );
-
-        // Adresses (communes) : résolution en fonction du genre de l'établissement
-        // (site => enfant à l'effectif max, cellule => établissement parent direct, cf. EtablissementAdresseRepository::get()).
-        /** @var array<int, EtablissementAdresse> $etablissementAdresses */
-        $etablissementAdresses = $this->etablissementAdresseRepository->get($idEtab);
-        $adresses = array_map(
-            static fn (EtablissementAdresse $adresse): array => ['LIBELLE_COMMUNE' => $adresse->getCommune() instanceof Commune ? $adresse->getCommune()->getLibelle() : null],
-            $etablissementAdresses
-        );
-
-        // Parents directs (table etablissementlie : ID_FILS_ETABLISSEMENT = enfant, ID_ETABLISSEMENT = parent)
-        /** @var array<int, array<string, mixed>> $parents */
-        $parents = $conn->fetchAllAssociative(
-            'SELECT ei.LIBELLE_ETABLISSEMENTINFORMATIONS
-             FROM etablissementlie el
-             JOIN etablissementinformations ei ON el.ID_ETABLISSEMENT = ei.ID_ETABLISSEMENT
-                 AND ei.DATE_ETABLISSEMENTINFORMATIONS = (
-                     SELECT MAX(ei2.DATE_ETABLISSEMENTINFORMATIONS)
-                     FROM etablissementinformations ei2
-                     WHERE ei2.ID_ETABLISSEMENT = el.ID_ETABLISSEMENT
-                 )
-             WHERE el.ID_FILS_ETABLISSEMENT = :id',
-            ['id' => $idEtab]
-        );
-
-        return [
-            'informations' => false !== $informations ? $informations : ['LIBELLE_ETABLISSEMENTINFORMATIONS' => ''],
-            'adresses' => $adresses,
-            'parents' => $parents,
-        ];
     }
 }

@@ -8,7 +8,7 @@ Privilégier les requêtes ciblées, jointures et chargements par lots aux solut
 
 | Point | Priorité indicative | Statut | Mesures et traitement |
 | --- | --- | --- | --- |
-| Gestion de l'ordre du jour | Haute | Mesure initiale | 1 et 10 dossiers ; résultats au §1 |
+| Gestion de l'ordre du jour | Haute | Corrigé, affichage à vérifier | Profils avant/après : 1 et 10 dossiers ; résultats au §1 |
 | PV : prescriptions | Haute | À mesurer | — |
 | Documents de commission : enrichissement | À confirmer par mesure | À mesurer | — |
 | Accueil : prochaines commissions | À confirmer par mesure | À mesurer | — |
@@ -33,6 +33,16 @@ Sur la page de gestion, les dossiers sans horaire sont enrichis individuellement
 
 ¹ Nombre de requêtes répétées indiqué par le profiler. Avec 10 dossiers et des établissements distincts, plusieurs requêtes d'enrichissement sont exécutées 10 fois. Les durées de la page et de l'AJAX ne sont pas directement comparables : elles couvrent des traitements différents. Compléter avec 40 dossiers si nécessaire.
 - **Piste :** charger les données par lots. La requête initiale fournit déjà partiellement le libellé et les documents d'urbanisme : vérifier si leur réutilisation préserve l'affichage. Conserver les règles de résolution d'adresse des sites et cellules.
+- **Correction :** l'enrichissement est chargé par lots pour les deux routes ; les adresses restent résolues par établissement distinct. Si plusieurs établissements non supprimés sont liés à un dossier, celui dont l'identifiant est le plus petit est retenu.
+
+| Cas après correction (profil) | Requêtes SQL | Doublons SQL¹ | Temps SQL | Durée requête |
+| --- | ---: | ---: | ---: | ---: |
+| 1 dossier sans horaire (`f8aa56`) | 24 | 1 | 45,58 ms | 246,76 ms |
+| 10 dossiers sans horaire (`810810`) | 51 | 4 | 74,01 ms | 331,96 ms |
+| 1 dossier avec horaire (`85013b`) | 17 | 1 | 35,73 ms | 270,42 ms |
+| 10 dossiers avec horaire (`b8a3f4`) | 44 | 4 | 60,63 ms | 326,25 ms |
+
+Pour 10 dossiers, le nombre de requêtes diminue de 45 dans chaque route. Les temps proviennent d'une seule exécution par cas, avec le profiler activé : ils ne permettent pas de conclure à un gain de temps reproductible. Les réponses sont HTTP 200 ; la comparaison du HTML et du JSON avant/après n'a pas été réalisée.
 
 ## 2. PV : prescriptions
 
