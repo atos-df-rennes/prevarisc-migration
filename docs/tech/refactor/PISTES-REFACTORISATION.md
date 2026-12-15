@@ -51,3 +51,15 @@ Ces pistes visent une meilleure séparation des responsabilités et des tests pl
 - Confirmer le périmètre d'une piste à la fois, puis caractériser le comportement actuel avant de déplacer le code. Les spécifications concernées sont à consulter avant tout changement fonctionnel ; une extraction purement technique ne doit pas changer les règles.
 - Utiliser les suites et tâches Castor adaptées au changement. Les tests unitaires doivent rester indépendants d'une base de développement ; les tests avec persistance nécessitent un environnement de test isolé adapté, à cadrer séparément s'il manque.
 - Aucune migration, nouvelle dépendance, refonte globale ni modification UX n'est comprise dans ces propositions. Une décision structurante prise lors d'une réalisation devra être documentée dans un ADR.
+
+## Analyses ciblées complémentaires
+
+Une seconde analyse, distincte des cinq propositions ci-dessus, examine les frontières de responsabilité et les accès directs aux données :
+
+1. [Hydratation des informations d'établissement](01-hydratation-etablissement.md)
+2. [Composition du titre d'un dossier](02-libelle-dossier.md)
+3. [Calcul de prochaine visite du rapport ODT](03-prochaine-visite-rapport.md)
+4. [Recherche de commissions dans son repository](04-recherche-commissions-repository.md)
+5. [Recherche des communes par code postal](05-recherche-communes-repository.md)
+
+La recherche de méthodes privées dupliquées a aussi relevé `createValeur()` dans [`DescriptifCopier`](../../../src/Service/DescriptifCopier.php#L288) et [`DescriptifFormPersister`](../../../src/Service/Descriptif/DescriptifFormPersister.php#L490). Leurs signatures et corps sont identiques, mais se limitent à construire une entité et affecter deux champs. Sans helper existant ni règle commune plus substantielle, ajouter une fabrique et une dépendance n'apporte pas de bénéfice suffisant : cette duplication n'est pas retenue comme chantier.
