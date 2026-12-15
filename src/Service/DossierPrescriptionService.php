@@ -38,6 +38,21 @@ class DossierPrescriptionService
     }
 
     /**
+     * Retourne les prescriptions d'un dossier regroupées par type.
+     *
+     * @return array<int, PrescriptionDossier[]>
+     */
+    public function getPrescriptionsParTypes(Dossier $dossier): array
+    {
+        $dossierId = $dossier->getId();
+        if (null === $dossierId) {
+            return [];
+        }
+
+        return $this->getPrescriptionsParDossiersEtTypes([$dossier])[$dossierId] ?? [];
+    }
+
+    /**
      * @param Dossier[] $dossiers
      * @param int[]     $types
      *

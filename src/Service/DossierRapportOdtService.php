@@ -1028,10 +1028,7 @@ class DossierRapportOdtService
             TypePrescription::EXPLOITATION => ['listeExploitation', 'listeExploitationReprises', 'listeExploitationActuelles'],
             TypePrescription::AMELIORATION => ['listeAmelioration', 'listeAmeliorationReprises', 'listeAmeliorationActuelles'],
         ];
-        $dossierId = $dossier->getId();
-        $prescriptionsByType = null === $dossierId
-            ? []
-            : ($this->prescriptionService->getPrescriptionsParDossiersEtTypes([$dossier])[$dossierId] ?? []);
+        $prescriptionsByType = $this->prescriptionService->getPrescriptionsParTypes($dossier);
 
         foreach (array_keys($prescTypesMap) as $typeId) {
             $prescriptions = $prescriptionsByType[$typeId] ?? [];

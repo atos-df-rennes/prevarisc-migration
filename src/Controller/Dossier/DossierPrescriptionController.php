@@ -26,10 +26,7 @@ class DossierPrescriptionController extends AbstractController implements Dossie
     #[IsGranted('view_doss', subject: 'dossier')]
     public function index(Dossier $dossier): Response
     {
-        $dossierId = $dossier->getId();
-        $prescriptions = null === $dossierId
-            ? []
-            : ($this->service->getPrescriptionsParDossiersEtTypes([$dossier])[$dossierId] ?? []);
+        $prescriptions = $this->service->getPrescriptionsParTypes($dossier);
 
         return $this->render('dossier/prescriptions/index.html.twig', [
             'dossier' => $dossier,
