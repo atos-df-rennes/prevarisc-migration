@@ -53,6 +53,22 @@ class CommuneRepository extends ServiceEntityRepository implements HasContacts
         ;
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function findByCodePostal(string $codePostal, int $limit): array
+    {
+        return $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from('adressecommune')
+            ->where('CODEPOSTAL_COMMUNE = :codePostal')
+            ->setParameter('codePostal', $codePostal)
+            ->setMaxResults($limit)
+            ->executeQuery()
+            ->fetchAllAssociative()
+        ;
+    }
+
     public function findFirstByLibelle(string $libelle): ?Commune
     {
         return $this->createQueryBuilder('c')

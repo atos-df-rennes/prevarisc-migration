@@ -36,6 +36,7 @@ Les versions déclarées par l'application sont **PHP 8.5** et **Symfony 7.4**.
 
 ### Améliorations futures
 
+- [Cinq pistes de refactorisation incrémentale](refactor/PISTES-REFACTORISATION.md) — propositions ciblées pour la maintenabilité et les tests
 - [Plan de montée de version Doctrine](suggestions/PLAN-MONTEE-VERSION-DOCTRINE.md) — chantier différé, cible 3.2
 - [Suggestions pour l'affichage des dossiers](suggestions/SUGGESTIONS_AMELIORATION_AFFICHAGE_DOSSIER.md)
 - [Suggestions pour l'édition des dossiers](suggestions/SUGGESTIONS_AMELIORATION_EDITION_DOSSIER.md)
@@ -46,6 +47,6 @@ Les versions déclarées par l'application sont **PHP 8.5** et **Symfony 7.4**.
 
 ---
 
-**Dernière mise à jour :** 11 décembre 2026
+**Dernière mise à jour :** 15 décembre 2026
 **PHP :** 8.5
 **Symfony :** 7.4
