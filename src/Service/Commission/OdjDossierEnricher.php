@@ -9,16 +9,16 @@ use App\Dto\Repository\SqlTypeHelper;
 use App\Entity\Commune;
 use App\Entity\EtablissementAdresse;
 use App\Repository\EtablissementAdresseRepository;
+use App\Repository\EtablissementRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
-use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class OdjDossierEnricher
 {
     public function __construct(
         private Connection $connection,
         private EtablissementAdresseRepository $adresseRepository,
-        private EntityManagerInterface $entityManager,
+        private EtablissementRepository $etablissementRepository,
     ) {
     }
 
@@ -110,12 +110,7 @@ final readonly class OdjDossierEnricher
         }
 
         $infosEtablissements = [];
-        $this->entityManager->createQuery(
-            'SELECT e, ei FROM App\Entity\Etablissement e
-             LEFT JOIN e.informations ei
-             WHERE e.id IN (:ids)
-             ORDER BY ei.id ASC'
-        )->setParameter('ids', $etablissementIds)->getResult();
+        $this->etablissementRepository->prechargerAvecInformations($etablissementIds);
 
         foreach ($etablissementIds as $id) {
             /** @var EtablissementAdresse[] $etablissementAdresses */
