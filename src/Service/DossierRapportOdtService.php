@@ -1389,8 +1389,7 @@ class DossierRapportOdtService
 
                             $dossierCellule = $dossiersCellules[$index] ?? null;
                             if (null !== $dossierCellule) {
-                                $dossierCelluleId = $dossierCellule->getId();
-                                $prescriptionsByType = null === $dossierCelluleId ? [] : ($prescriptionsByDossier[$dossierCelluleId] ?? []);
+                                $prescriptionsByType = $prescriptionsByDossier[(int) $dossierCellule->getId()] ?? [];
                                 foreach ([TypePrescription::REGLEMENTAIRE, TypePrescription::EXPLOITATION, TypePrescription::AMELIORATION] as $typeId) {
                                     $prescArray = $this->buildPrescriptionNestedArray($prescriptionsByType[$typeId] ?? []);
                                     $prescArray = PrescriptionArrayHelper::withoutLevees($prescArray);
@@ -1434,14 +1433,16 @@ class DossierRapportOdtService
         try {
             $segCellules = $odf->setSegment('cellulesPresc');
 
+            $enfantsActifs = [];
             $dossiersCellules = [];
-            $dossierCelluleIds = [];
             foreach ($enfants as $index => $enfant) {
                 $idEnfant = (int) ($enfant['ID_ETABLISSEMENT'] ?? '0');
                 $statutEnfant = (int) ($enfant['ID_STATUT'] ?? '0');
                 if (in_array($statutEnfant, [StatutEtablissement::FERME, 99], true)) {
                     continue;
                 }
+
+                $enfantsActifs[$index] = $enfant;
 
                 /** @var array<int, array<string, string|null>> $dossiersEnfant */
                 $dossiersEnfant = $this->conn->fetchAllAssociative(
@@ -1477,7 +1478,6 @@ class DossierRapportOdtService
                 }
 
                 if (null !== $dossierCelluleId && $dossierCelluleId > 0) {
-                    $dossierCelluleIds[$index] = $dossierCelluleId;
                     /** @var Dossier|null $dossierCellule */
                     $dossierCellule = $this->em->find(Dossier::class, $dossierCelluleId);
                     if (null !== $dossierCellule) {
@@ -1488,19 +1488,13 @@ class DossierRapportOdtService
 
             $prescriptionsByDossier = $this->prescriptionService->getPrescriptionsParDossiersEtTypes(array_values($dossiersCellules));
 
-            foreach ($enfants as $index => $enfant) {
-                $statutEnfant = (int) ($enfant['ID_STATUT'] ?? '0');
-                if (in_array($statutEnfant, [StatutEtablissement::FERME, 99], true)) {
-                    continue;
-                }
-
+            foreach ($enfantsActifs as $index => $enfant) {
                 $libelleCellule = $enfant['LIBELLE_ETABLISSEMENTINFORMATIONS'] ?? '';
                 $this->addChamp($segCellules, 'libelleCellule', $libelleCellule);
 
                 $dossierCellule = $dossiersCellules[$index] ?? null;
-                if (isset($dossierCelluleIds[$index]) && null !== $dossierCellule) {
-                    $dossierCelluleId = $dossierCellule->getId();
-                    $prescriptionsByType = null === $dossierCelluleId ? [] : ($prescriptionsByDossier[$dossierCelluleId] ?? []);
+                if (null !== $dossierCellule) {
+                    $prescriptionsByType = $prescriptionsByDossier[(int) $dossierCellule->getId()] ?? [];
                     foreach ([TypePrescription::REGLEMENTAIRE, TypePrescription::EXPLOITATION, TypePrescription::AMELIORATION] as $typeId) {
                         $prescArray = $this->buildPrescriptionNestedArray($prescriptionsByType[$typeId] ?? []);
                         $prescArray = PrescriptionArrayHelper::withoutLevees($prescArray);
@@ -1510,7 +1504,7 @@ class DossierRapportOdtService
                         $this->addPrescriptionCC($segCellules, $reprises, $typeId, 'reprises');
                         $this->addPrescriptionCC($segCellules, $actuelles, $typeId, 'actuelles');
                     }
-                } elseif (!isset($dossierCelluleIds[$index])) {
+                } else {
                     foreach ([TypePrescription::REGLEMENTAIRE, TypePrescription::EXPLOITATION, TypePrescription::AMELIORATION] as $typeId) {
                         $this->addPrescriptionCC($segCellules, [], $typeId, 'all');
                         $this->addPrescriptionCC($segCellules, [], $typeId, 'reprises');
