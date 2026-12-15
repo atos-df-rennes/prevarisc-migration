@@ -90,7 +90,6 @@ final class DossierDateCommissionEchuDto extends DossierDashboardDto
     #[\Override]
     public static function fromArray(array $row): static
     {
-        /** @var self $dto */
         $dto = parent::fromArray($row);
         // Champs spécifiques commission/affectation
         $dto->HEURE_DEB_AFFECT = SqlTypeHelper::toStr($row['HEURE_DEB_AFFECT'] ?? null);
