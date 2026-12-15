@@ -32,26 +32,25 @@ final readonly class OdjDossierEnricher
         }
 
         $dossierIds = array_map(static fn (DossierAffectationDto $dossier): int => (int) $dossier->ID_DOSSIER, $dossiers);
-        $etablissements = [];
-        foreach ($this->connection->fetchAllAssociative(
-            'SELECT ed.ID_DOSSIER, MIN(ed.ID_ETABLISSEMENT) AS ID_ETABLISSEMENT
-             FROM etablissementdossier ed
-             JOIN etablissement e ON ed.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
-             WHERE ed.ID_DOSSIER IN (:ids) AND e.DATESUPPRESSION_ETABLISSEMENT IS NULL
-             GROUP BY ed.ID_DOSSIER',
-            ['ids' => $dossierIds],
-            ['ids' => ArrayParameterType::INTEGER]
-        ) as $row) {
-            $etablissements[SqlTypeHelper::toInt($row['ID_DOSSIER']) ?? 0] = SqlTypeHelper::toInt($row['ID_ETABLISSEMENT']) ?? 0;
-        }
+        $etablissements = array_map(
+            static fn (mixed $id): int => SqlTypeHelper::toInt($id) ?? 0,
+            $this->connection->fetchAllKeyValue(
+                'SELECT ed.ID_DOSSIER, MIN(ed.ID_ETABLISSEMENT) AS ID_ETABLISSEMENT
+                 FROM etablissementdossier ed
+                 JOIN etablissement e ON ed.ID_ETABLISSEMENT = e.ID_ETABLISSEMENT
+                 WHERE ed.ID_DOSSIER IN (:ids) AND e.DATESUPPRESSION_ETABLISSEMENT IS NULL
+                 GROUP BY ed.ID_DOSSIER',
+                ['ids' => $dossierIds],
+                ['ids' => ArrayParameterType::INTEGER]
+            )
+        );
 
         if ([] === $etablissements) {
             return $dossiers;
         }
 
         $etablissementIds = array_values(array_unique($etablissements));
-        $libelles = [];
-        foreach ($this->connection->fetchAllAssociative(
+        $libelles = $this->connection->fetchAllAssociativeIndexed(
             'SELECT ei.ID_ETABLISSEMENT, ei.LIBELLE_ETABLISSEMENTINFORMATIONS
              FROM etablissementinformations ei
              WHERE ei.ID_ETABLISSEMENT IN (:ids)
@@ -64,9 +63,7 @@ final readonly class OdjDossierEnricher
              )',
             ['ids' => $etablissementIds],
             ['ids' => ArrayParameterType::INTEGER]
-        ) as $row) {
-            $libelles[SqlTypeHelper::toInt($row['ID_ETABLISSEMENT']) ?? 0] = ['LIBELLE_ETABLISSEMENTINFORMATIONS' => $row['LIBELLE_ETABLISSEMENTINFORMATIONS']];
-        }
+        );
 
         $parents = [];
         foreach ($this->connection->fetchAllAssociative(

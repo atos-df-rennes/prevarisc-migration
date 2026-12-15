@@ -17,6 +17,8 @@ final class OdjDossierEnricherTest extends TestCase
     public function testListeVideSansRequete(): void
     {
         $connection = $this->createMock(Connection::class);
+        $connection->expects($this->never())->method('fetchAllKeyValue');
+        $connection->expects($this->never())->method('fetchAllAssociativeIndexed');
         $connection->expects($this->never())->method('fetchAllAssociative');
         $adresses = $this->createMock(EtablissementAdresseRepository::class);
         $adresses->expects($this->never())->method('get');
@@ -27,13 +29,11 @@ final class OdjDossierEnricherTest extends TestCase
     public function testEnrichitLesDossiersSansPartagerLeursDocuments(): void
     {
         $connection = $this->createMock(Connection::class);
-        $connection->expects($this->exactly(5))->method('fetchAllAssociative')->willReturnOnConsecutiveCalls(
-            [
-                ['ID_DOSSIER' => 1, 'ID_ETABLISSEMENT' => 10],
-                ['ID_DOSSIER' => 2, 'ID_ETABLISSEMENT' => 10],
-                ['ID_DOSSIER' => 3, 'ID_ETABLISSEMENT' => 20],
-            ],
-            [['ID_ETABLISSEMENT' => 10, 'LIBELLE_ETABLISSEMENTINFORMATIONS' => 'Établissement']],
+        $connection->expects($this->once())->method('fetchAllKeyValue')->willReturn([1 => '10', 2 => '10', 3 => '20']);
+        $connection->expects($this->once())->method('fetchAllAssociativeIndexed')->willReturn([
+            10 => ['LIBELLE_ETABLISSEMENTINFORMATIONS' => 'Établissement'],
+        ]);
+        $connection->expects($this->exactly(3))->method('fetchAllAssociative')->willReturnOnConsecutiveCalls(
             [['ID_FILS_ETABLISSEMENT' => 10, 'LIBELLE_ETABLISSEMENTINFORMATIONS' => 'Parent']],
             [
                 ['ID_DOSSIER' => 1, 'NUM_DOCURBA' => 'A'],
@@ -74,7 +74,9 @@ final class OdjDossierEnricherTest extends TestCase
     public function testAucunEtablissementNeDeclenchePasLesAutresChargements(): void
     {
         $connection = $this->createMock(Connection::class);
-        $connection->expects($this->once())->method('fetchAllAssociative')->willReturn([]);
+        $connection->expects($this->once())->method('fetchAllKeyValue')->willReturn([]);
+        $connection->expects($this->never())->method('fetchAllAssociativeIndexed');
+        $connection->expects($this->never())->method('fetchAllAssociative');
         $adresses = $this->createMock(EtablissementAdresseRepository::class);
         $adresses->expects($this->never())->method('get');
         $dossier = DossierAffectationDto::fromArray(['ID_DOSSIER' => 1]);
