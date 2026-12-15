@@ -87,7 +87,7 @@ import { initTodayButtonsModule } from './modules/today-buttons.js';
                     maxItems: 1,
                     valueField: 'value',
                     labelField: 'libelle',
-                    searchField: 'libelle',
+                    searchField: ['libelle', 'codePostal'],
                     options: libelleField.value ? [initialOption] : [],
                     items: libelleField.value ? [initialOption.value] : [],
                     placeholder: 'Sélectionnez ou saisissez un service instructeur',
@@ -114,6 +114,7 @@ import { initTodayButtonsModule } from './modules/today-buttons.js';
                             .then(json => (json.response || []).map(row => ({
                                 value: 'servInstCommune:' + row.LIBELLE_COMMUNE,
                                 libelle: row.LIBELLE_COMMUNE,
+                                codePostal: row.CODEPOSTAL_COMMUNE,
                                 type: 'Commune',
                                 typeServiceInstructeur: 'servInstCommune',
                             })))
