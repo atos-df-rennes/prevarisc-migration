@@ -2,6 +2,7 @@
 
 namespace App\Controller\Api;
 
+use App\Repository\CommuneRepository;
 use App\Repository\EtablissementAdresseRepository;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,6 +22,7 @@ class AdresseController extends AbstractController
     public function __construct(
         private readonly Connection $connection,
         private readonly EtablissementAdresseRepository $etablissementAdresseRepository,
+        private readonly CommuneRepository $communeRepository,
     ) {
     }
 
@@ -40,11 +42,7 @@ class AdresseController extends AbstractController
         $limit = max(1, min(50, $limit));
 
         if (self::LONGUEUR_CODE_POSTAL === strlen($q) && is_numeric($q)) {
-            /** @var array<int, array<string, mixed>> $rows */
-            $rows = $this->connection->executeQuery(
-                'SELECT * FROM adressecommune WHERE CODEPOSTAL_COMMUNE = ? LIMIT '.$limit,
-                [$q]
-            )->fetchAllAssociative();
+            $rows = $this->communeRepository->findByCodePostal($q, $limit);
         } else {
             /** @var array<int, array<string, mixed>> $rows */
             $rows = $this->connection->executeQuery(

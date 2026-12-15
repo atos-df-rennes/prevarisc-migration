@@ -1,6 +1,6 @@
 # Déplacer la recherche des communes par code postal
 
-- **Statut :** proposition non implémentée
+- **Statut :** premier incrément implémenté
 - **Base :** `release/3.0`, code au commit `19ddc561`
 
 ## Constat
@@ -17,8 +17,8 @@ Conserver initialement le `SELECT *`, l'absence de tri et la structure associati
 
 ## Tests et risques
 
-- Caractériser le résultat de la branche code postal, les bornes de limite et le cas de recherche vide, puis vérifier la délégation et le format de la réponse.
-- Tester la requête avec une base isolée adaptée ; à défaut, signaler que les tests unitaires de délégation ne prouvent pas l'équivalence SQL réelle.
+- Vérifier la délégation, les bornes de limite, le cas de recherche vide et le format de la réponse.
+- Les tests unitaires couvrent la délégation, les bornes de limite et la réponse vide ; l'équivalence SQL réelle reste à vérifier avec une base isolée adaptée.
 - Préserver la sélection de branche et ne pas modifier la recherche par libellé, les voies ou les recherches par identifiant.
 
 **Taille indicative :** petite. **Risque principal :** modifier les colonnes exposées ou la limite effective.
