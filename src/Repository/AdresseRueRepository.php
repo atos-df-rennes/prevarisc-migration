@@ -67,15 +67,19 @@ class AdresseRueRepository extends ServiceEntityRepository
      */
     public function findForAutocomplete(string $codeInsee, string $query): array
     {
-        $sql = 'SELECT * FROM adresserue WHERE NUMINSEE_COMMUNE = ?';
-        $parameters = [$codeInsee];
+        $queryBuilder = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from('adresserue')
+            ->where('NUMINSEE_COMMUNE = :codeInsee')
+            ->setParameter('codeInsee', $codeInsee);
 
         if ('' !== $query) {
-            $sql .= ' AND LIBELLE_RUE LIKE ?';
-            $parameters[] = '%'.$query.'%';
+            $queryBuilder
+                ->andWhere('LIBELLE_RUE LIKE :libelle')
+                ->setParameter('libelle', '%'.$query.'%');
         }
 
-        return $this->getEntityManager()->getConnection()->executeQuery($sql, $parameters)->fetchAllAssociative();
+        return $queryBuilder->executeQuery()->fetchAllAssociative();
     }
 
     /**
