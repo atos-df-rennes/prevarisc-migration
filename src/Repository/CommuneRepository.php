@@ -86,6 +86,19 @@ class CommuneRepository extends ServiceEntityRepository implements HasContacts
         ;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findRowByCodeInsee(string $codeInsee): ?array
+    {
+        $row = $this->getEntityManager()->getConnection()->executeQuery(
+            'SELECT * FROM adressecommune WHERE NUMINSEE_COMMUNE = ?',
+            [$codeInsee],
+        )->fetchAssociative();
+
+        return false === $row ? null : $row;
+    }
+
     public function findFirstByLibelle(string $libelle): ?Commune
     {
         return $this->createQueryBuilder('c')

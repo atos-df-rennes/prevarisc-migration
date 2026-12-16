@@ -47,35 +47,6 @@ class AdresseRueRepository extends ServiceEntityRepository
         }
     }
 
-    // /**
-    //  * @return AdresseRue[] Returns an array of AdresseRue objects
-    //  */
-    /*
-    public function findByExampleField($value)
-    {
-        return $this->createQueryBuilder('a')
-            ->andWhere('a.exampleField = :val')
-            ->setParameter('val', $value)
-            ->orderBy('a.id', 'ASC')
-            ->setMaxResults(10)
-            ->getQuery()
-            ->getResult()
-        ;
-    }
-    */
-
-    /*
-    public function findOneBySomeField($value): ?AdresseRue
-    {
-        return $this->createQueryBuilder('a')
-            ->andWhere('a.exampleField = :val')
-            ->setParameter('val', $value)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
-    }
-    */
-
     /**
      * @return array<int, array{ID_RUE: string, LIBELLE_RUE: string}>
      */
@@ -89,5 +60,38 @@ class AdresseRueRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult()
         ;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function findForAutocomplete(string $codeInsee, string $query): array
+    {
+        $queryBuilder = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from('adresserue')
+            ->where('NUMINSEE_COMMUNE = :codeInsee')
+            ->setParameter('codeInsee', $codeInsee);
+
+        if ('' !== $query) {
+            $queryBuilder
+                ->andWhere('LIBELLE_RUE LIKE :libelle')
+                ->setParameter('libelle', '%'.$query.'%');
+        }
+
+        return $queryBuilder->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findRowById(int $idRue): ?array
+    {
+        $row = $this->getEntityManager()->getConnection()->executeQuery(
+            'SELECT * FROM adresserue WHERE ID_RUE = ?',
+            [$idRue],
+        )->fetchAssociative();
+
+        return false === $row ? null : $row;
     }
 }

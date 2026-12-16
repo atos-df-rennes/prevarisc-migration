@@ -2,9 +2,7 @@
 
 namespace App\Controller\Api;
 
-use App\Repository\EtablissementAdresseRepository;
-use App\Service\CommuneAutocompleteService;
-use Doctrine\DBAL\Connection;
+use App\Service\AdresseAutocompleteService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,9 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class AdresseController extends AbstractController
 {
     public function __construct(
-        private readonly Connection $connection,
-        private readonly EtablissementAdresseRepository $etablissementAdresseRepository,
-        private readonly CommuneAutocompleteService $communeAutocompleteService,
+        private readonly AdresseAutocompleteService $adresseAutocompleteService,
     ) {
     }
 
@@ -32,7 +28,7 @@ class AdresseController extends AbstractController
         #[MapQueryParameter] string $q = '',
         #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $limit = null,
     ): JsonResponse {
-        return new JsonResponse(['response' => $this->communeAutocompleteService->search($q, $limit)]);
+        return new JsonResponse(['response' => $this->adresseAutocompleteService->searchCommunes($q, $limit)]);
     }
 
     /**
@@ -49,25 +45,7 @@ class AdresseController extends AbstractController
             ? $request->query->getString('q')
             : $request->request->getString('q');
 
-        if ('' === $codeInsee) {
-            return new JsonResponse(['response' => []]);
-        }
-
-        if ('' !== $q) {
-            /** @var array<int, array<string, mixed>> $rows */
-            $rows = $this->connection->executeQuery(
-                'SELECT * FROM adresserue WHERE NUMINSEE_COMMUNE = ? AND LIBELLE_RUE LIKE ?',
-                [$codeInsee, '%'.$q.'%']
-            )->fetchAllAssociative();
-        } else {
-            /** @var array<int, array<string, mixed>> $rows */
-            $rows = $this->connection->executeQuery(
-                'SELECT * FROM adresserue WHERE NUMINSEE_COMMUNE = ?',
-                [$codeInsee]
-            )->fetchAllAssociative();
-        }
-
-        return new JsonResponse(['response' => $rows]);
+        return new JsonResponse(['response' => $this->adresseAutocompleteService->searchVoies($codeInsee, $q)]);
     }
 
     /**
@@ -81,13 +59,7 @@ class AdresseController extends AbstractController
             ? $request->query->getString('id_rue')
             : $request->request->getString('id_rue');
 
-        if ('' === $idRue) {
-            return new JsonResponse(['response' => []]);
-        }
-
-        $rows = $this->etablissementAdresseRepository->findDistinctNumerosByRue((int) $idRue);
-
-        return new JsonResponse(['response' => $rows]);
+        return new JsonResponse(['response' => $this->adresseAutocompleteService->searchNumeros($idRue)]);
     }
 
     /**
@@ -97,21 +69,7 @@ class AdresseController extends AbstractController
     #[Route(path: '/api/2.0/adresse/get_libelle_commune', name: 'api_adresse_get_libelle_commune', methods: ['GET'])]
     public function getLibelleCommune(#[MapQueryParameter(name: 'code_insee')] string $codeInsee = ''): JsonResponse
     {
-        if ('' === $codeInsee) {
-            return new JsonResponse(['response' => null]);
-        }
-
-        /** @var array<string, mixed>|false $row */
-        $row = $this->connection->executeQuery(
-            'SELECT * FROM adressecommune WHERE NUMINSEE_COMMUNE = ?',
-            [$codeInsee]
-        )->fetchAssociative();
-
-        if (false === $row) {
-            return new JsonResponse(['response' => null]);
-        }
-
-        return new JsonResponse(['response' => $row]);
+        return new JsonResponse(['response' => $this->adresseAutocompleteService->getLibelleCommune($codeInsee)]);
     }
 
     /**
@@ -121,20 +79,6 @@ class AdresseController extends AbstractController
     #[Route(path: '/api/2.0/adresse/get_libelle_rue', name: 'api_adresse_get_libelle_rue', methods: ['GET'])]
     public function getLibelleRue(#[MapQueryParameter] string $idRue = ''): JsonResponse
     {
-        if ('' === $idRue) {
-            return new JsonResponse(['response' => null]);
-        }
-
-        /** @var array<string, mixed>|false $row */
-        $row = $this->connection->executeQuery(
-            'SELECT * FROM adresserue WHERE ID_RUE = ?',
-            [(int) $idRue]
-        )->fetchAssociative();
-
-        if (false === $row) {
-            return new JsonResponse(['response' => null]);
-        }
-
-        return new JsonResponse(['response' => $row]);
+        return new JsonResponse(['response' => $this->adresseAutocompleteService->getLibelleRue($idRue)]);
     }
 }
