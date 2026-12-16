@@ -27,7 +27,7 @@ class DossierPrescriptionController extends AbstractController implements Dossie
     #[IsGranted('view_doss', subject: 'dossier')]
     public function index(
         Dossier $dossier,
-        #[Autowire('%app.libelle_dossier_prescriptions_custom_enabled%')] bool $libellesPersonnalises,
+        #[Autowire(param: 'app.libelle_dossier_prescriptions_custom_enabled')] bool $libellesPersonnalises,
     ): Response {
         $prescriptions = $this->service->getPrescriptionsParTypes($dossier);
 

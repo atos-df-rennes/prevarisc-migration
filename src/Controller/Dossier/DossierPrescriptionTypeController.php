@@ -33,7 +33,7 @@ class DossierPrescriptionTypeController extends AbstractController implements Do
     #[IsGranted('edit_doss', subject: 'dossier')]
     public function ajouterTypeModal(
         Dossier $dossier,
-        #[Autowire('%app.libelle_dossier_prescriptions_custom_enabled%')] bool $libellesPersonnalises,
+        #[Autowire(param: 'app.libelle_dossier_prescriptions_custom_enabled')] bool $libellesPersonnalises,
     ): Response {
         return $this->render('dossier/prescriptions/_modal_ajout_type.html.twig', [
             'dossier' => $dossier,
