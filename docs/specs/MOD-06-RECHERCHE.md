@@ -237,7 +237,7 @@ Les résultats sont affichés sous forme de tableau à 5 colonnes :
 
 | Colonne | Contenu |
 |---------|---------|
-| **Établissement** | Libellé de l'établissement lié (lien vers sa fiche), puis le type, la catégorie et le genre selon la présentation décrite pour les résultats d'établissements (section 3.2.1). |
+| **Établissement** | Libellé de l'établissement lié (lien vers sa fiche), suivi du nom de son parent direct entre crochets s'il existe. Sur la ligne suivante : type, catégorie et genre selon la présentation décrite pour les résultats d'établissements (section 3.2.1), puis commune de l'adresse de rattachement si elle est renseignée. |
 | **Objet** | Type + nature + objet du dossier + numéro d'urbanisme. Comprend également : date significative (commission, visite ou création), avis (favorable / défavorable / différé / incomplet / répondu / réponse à faire), alertes (réception de travaux, échéancier de travaux), badges Plat'AU, temps restant avant échéance de réponse |
 | **Date** | Trois dates empilées : date de création, date de réception, date de réponse |
 | **Préventionnistes** | Noms des préventionnistes affectés au dossier |
@@ -410,6 +410,7 @@ Le chargement des **dossiers liés** à un dossier parent n'est pas implémenté
 | **RG-RCH-040** | L'objet du dossier affiché dans la liste est **tronqué à 70 caractères** suivi de « (...) » s'il dépasse cette longueur. |
 | **RG-RCH-041** | Les filtres par date de passage en commission et par date de visite s'appliquent comme des plages inclusives aux dates correspondantes du dossier. Lorsqu'une borne est renseignée, les dossiers sans date correspondante sont exclus. Les mêmes critères s'appliquent à la liste et à l'export. |
 | **RG-RCH-042** | Les filtres commune, voie, numéro et groupement territorial portent sur l'adresse de rattachement de l'établissement lié au dossier, dans la liste comme dans l'export. Pour une cellule, il s'agit de l'adresse de son parent direct ; une éventuelle adresse propre de la cellule est ignorée. Pour un site, il s'agit de l'adresse de l'enfant ayant le plus grand effectif total (public et personnel) ; à égalité, l'enfant ayant le plus petit identifiant est retenu. Pour les autres genres, il s'agit de l'adresse propre. Si le parent d'une cellule ou l'adresse retenue n'existe pas, le dossier ne correspond pas à ces filtres et les colonnes géographiques de l'export restent vides. Le legacy ne recherchait que sur l'adresse propre. |
+| **RG-RCH-043** | Dans le tableau de recherche des dossiers, le nom courant du parent direct de l'établissement lié est affiché en texte simple entre crochets après le lien vers l'établissement. Aucun parent n'est affiché s'il est absent ou sans nom. La commune de l'adresse de rattachement (RG-RCH-042) est affichée à la suite du classement, sur la même ligne ; si elle est absente, aucun séparateur supplémentaire n'apparaît. Ces informations sont visibles pour tous les types de dossiers. Il s'agit d'une adaptation de la présentation du client par rapport au legacy standard. |
 
 ---
 

@@ -22,7 +22,8 @@
             <a href='{{ path('etablissement_informations', {id: item.ID_ETABLISSEMENT}) }}' title='{{ item.LIBELLE_ETABLISSEMENTINFORMATIONS|e('html_attr') }}'>
                 {{ item.LIBELLE_ETABLISSEMENTINFORMATIONS }}
             </a>
-            {{ include('search/results/_type_genre_categorie.html.twig', {item: item}) }}
+            {% if item.LIBELLE_ETABLISSEMENT_PERE is not empty %} [ {{ item.LIBELLE_ETABLISSEMENT_PERE }} ]{% endif %}
+            {{ include('search/results/_type_genre_categorie.html.twig', {item: item, commune: item.LIBELLE_COMMUNE}) }}
         {% endif %}
     </td>
 

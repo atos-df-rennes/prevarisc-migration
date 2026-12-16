@@ -36,6 +36,11 @@ final class DossierSearchResultDto extends AbstractDossierResultDto
     public $ID_ETABLISSEMENT;
 
     /**
+     * @var string|null
+     */
+    public $LIBELLE_ETABLISSEMENT_PERE;
+
+    /**
      * @var int|null
      */
     public $ID_TYPE;
@@ -99,6 +104,7 @@ final class DossierSearchResultDto extends AbstractDossierResultDto
         $dto->ALERTE_RECEPTION_TRAVAUX = SqlTypeHelper::toInt($row['ALERTE_RECEPTION_TRAVAUX'] ?? null);
         $dto->ECHEANCIER_TRAVAUX = SqlTypeHelper::toInt($row['ECHEANCIER_TRAVAUX'] ?? null);
         $dto->ID_ETABLISSEMENT = SqlTypeHelper::toInt($row['ID_ETABLISSEMENT'] ?? null);
+        $dto->LIBELLE_ETABLISSEMENT_PERE = SqlTypeHelper::toStr($row['LIBELLE_ETABLISSEMENT_PERE'] ?? null);
         $dto->ID_TYPE = SqlTypeHelper::toInt($row['ID_TYPE'] ?? null);
         $dto->ID_CATEGORIE = SqlTypeHelper::toInt($row['ID_CATEGORIE'] ?? null);
         $dto->LIBELLE_TYPE = SqlTypeHelper::toStr($row['LIBELLE_TYPE'] ?? null);

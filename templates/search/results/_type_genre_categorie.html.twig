@@ -1,4 +1,4 @@
-{% if item.ID_TYPE or item.LIBELLE_TYPE is not empty or item.ID_CATEGORIE is not empty or item.LIBELLE_GENRE is not empty %}
+{% if item.ID_TYPE or item.LIBELLE_TYPE is not empty or item.ID_CATEGORIE is not empty or item.LIBELLE_GENRE is not empty or commune|default('') is not empty %}
     <br/>
     <small style='display: inline-block'>
         <strong>
@@ -15,6 +15,10 @@
             {% if item.LIBELLE_GENRE is not empty %}
                 {% if item.ID_TYPE or item.LIBELLE_TYPE is not empty or item.ID_CATEGORIE is not empty %} - {% endif %}
                 <span class="genre-etablissement">{{ item.LIBELLE_GENRE|upper|slice(0, 4) }}</span>
+            {% endif %}
+            {% if commune|default('') is not empty %}
+                {% if item.ID_TYPE or item.LIBELLE_TYPE is not empty or item.ID_CATEGORIE is not empty or item.LIBELLE_GENRE is not empty %} - {% endif %}
+                <span class="commune-etablissement">{{ commune }}</span>
             {% endif %}
         </strong>
     </small>
