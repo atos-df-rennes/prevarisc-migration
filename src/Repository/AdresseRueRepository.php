@@ -90,4 +90,33 @@ class AdresseRueRepository extends ServiceEntityRepository
             ->getArrayResult()
         ;
     }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function findForAutocomplete(string $codeInsee, string $query): array
+    {
+        $sql = 'SELECT * FROM adresserue WHERE NUMINSEE_COMMUNE = ?';
+        $parameters = [$codeInsee];
+
+        if ('' !== $query) {
+            $sql .= ' AND LIBELLE_RUE LIKE ?';
+            $parameters[] = '%'.$query.'%';
+        }
+
+        return $this->getEntityManager()->getConnection()->executeQuery($sql, $parameters)->fetchAllAssociative();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findRowById(int $idRue): ?array
+    {
+        $row = $this->getEntityManager()->getConnection()->executeQuery(
+            'SELECT * FROM adresserue WHERE ID_RUE = ?',
+            [$idRue],
+        )->fetchAssociative();
+
+        return false === $row ? null : $row;
+    }
 }
