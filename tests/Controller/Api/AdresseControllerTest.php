@@ -33,5 +33,4 @@ final class AdresseControllerTest extends TestCase
         $this->assertIsString($content);
         $this->assertSame(['response' => $rows], json_decode($content, true, flags: JSON_THROW_ON_ERROR));
     }
-
 }
