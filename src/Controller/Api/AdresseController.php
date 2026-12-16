@@ -42,8 +42,12 @@ class AdresseController extends AbstractController
     #[Route(path: '/api/2.0/adresse/get_voies', name: 'api_adresse_get_voies', methods: ['GET', 'POST'])]
     public function getVoies(Request $request): JsonResponse
     {
-        $codeInsee = $this->extractString($request->query->get('code_insee') ?? $request->request->get('code_insee', ''));
-        $q = $this->extractString($request->query->get('q') ?? $request->request->get('q', ''));
+        $codeInsee = null !== $request->query->get('code_insee')
+            ? $request->query->getString('code_insee')
+            : $request->request->getString('code_insee');
+        $q = null !== $request->query->get('q')
+            ? $request->query->getString('q')
+            : $request->request->getString('q');
 
         if ('' === $codeInsee) {
             return new JsonResponse(['response' => []]);
@@ -73,7 +77,9 @@ class AdresseController extends AbstractController
     #[Route(path: '/api/2.0/adresse/get_numeros', name: 'api_adresse_get_numeros', methods: ['GET', 'POST'])]
     public function getNumeros(Request $request): JsonResponse
     {
-        $idRue = $this->extractString($request->query->get('id_rue') ?? $request->request->get('id_rue', ''));
+        $idRue = null !== $request->query->get('id_rue')
+            ? $request->query->getString('id_rue')
+            : $request->request->getString('id_rue');
 
         if ('' === $idRue) {
             return new JsonResponse(['response' => []]);
@@ -130,21 +136,5 @@ class AdresseController extends AbstractController
         }
 
         return new JsonResponse(['response' => $row]);
-    }
-
-    /**
-     * Extrait une valeur string depuis une valeur mixed de ParameterBag.
-     */
-    private function extractString(string|int|float|bool|null $value): string
-    {
-        if (is_string($value)) {
-            return $value;
-        }
-
-        if (is_int($value) || is_float($value)) {
-            return (string) $value;
-        }
-
-        return '';
     }
 }
