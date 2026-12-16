@@ -52,6 +52,25 @@ final class RechercheTypeGenreCategorieTest extends TestCase
         yield 'commune seule' => [array_replace($item, ['ID_TYPE' => null, 'LIBELLE_TYPE' => null, 'LIBELLE_GENRE' => null, 'ID_CATEGORIE' => null]), 'Bordeaux', 'Bordeaux'];
     }
 
+    public function testEchappementDesLibellesDuClassement(): void
+    {
+        $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 2).'/templates'), ['autoescape' => 'html']);
+        $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => $path));
+
+        $html = $twig->render('search/results/_type_genre_categorie.html.twig', [
+            'item' => [
+                'ID_TYPE' => null,
+                'LIBELLE_TYPE' => 'M & <N>',
+                'ID_CATEGORIE' => null,
+                'LIBELLE_GENRE' => null,
+            ],
+            'commune' => 'A & <B>',
+        ]);
+
+        $this->assertStringContainsString('<span class="lettre-type">M &amp; &lt;N&gt;</span>', $html);
+        $this->assertStringContainsString('<span class="commune-etablissement">A &amp; &lt;B&gt;</span>', $html);
+    }
+
     #[DataProvider('parentDossierProvider')]
     public function testAffichageParentDansRechercheDossiers(?string $parent, bool $parentAffiche): void
     {
