@@ -30,7 +30,7 @@ class AdresseController extends AbstractController
     #[Route(path: '/api/2.0/adresse/get_communes', name: 'api_adresse_get_communes', options: ['expose' => true], methods: ['GET'])]
     public function getCommunes(
         #[MapQueryParameter] string $q = '',
-        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $limit = 50,
+        #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $limit = null,
     ): JsonResponse {
         return new JsonResponse(['response' => $this->communeAutocompleteService->search($q, $limit)]);
     }

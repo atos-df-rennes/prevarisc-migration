@@ -18,7 +18,7 @@ class CommuneAutocompleteService
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function search(string $query, ?int $limit = self::LIMIT_PAR_DEFAUT): array
+    public function search(string $query, ?int $limit = null): array
     {
         if ('' === $query) {
             return [];
