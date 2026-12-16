@@ -2,8 +2,8 @@
 
 namespace App\Controller\Api;
 
-use App\Repository\CommuneRepository;
 use App\Repository\EtablissementAdresseRepository;
+use App\Service\CommuneAutocompleteService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -17,41 +17,22 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class AdresseController extends AbstractController
 {
-    private const int LONGUEUR_CODE_POSTAL = 5;
-
     public function __construct(
         private readonly Connection $connection,
         private readonly EtablissementAdresseRepository $etablissementAdresseRepository,
-        private readonly CommuneRepository $communeRepository,
+        private readonly CommuneAutocompleteService $communeAutocompleteService,
     ) {
     }
 
     /**
      * Autocomplete des communes par nom ou code postal.
      */
-    #[Route(path: '/api/2.0/adresse/get_communes', name: 'api_adresse_get_communes', methods: ['GET'], options: ['expose' => true])]
+    #[Route(path: '/api/2.0/adresse/get_communes', name: 'api_adresse_get_communes', options: ['expose' => true], methods: ['GET'])]
     public function getCommunes(
         #[MapQueryParameter] string $q = '',
         #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $limit = 50,
     ): JsonResponse {
-        if ('' === $q) {
-            return new JsonResponse(['response' => []]);
-        }
-
-        $limit ??= 50;
-        $limit = max(1, min(50, $limit));
-
-        if (self::LONGUEUR_CODE_POSTAL === strlen($q) && is_numeric($q)) {
-            $rows = $this->communeRepository->findByCodePostal($q, $limit);
-        } else {
-            /** @var array<int, array<string, mixed>> $rows */
-            $rows = $this->connection->executeQuery(
-                'SELECT * FROM adressecommune WHERE LIBELLE_COMMUNE LIKE ? ORDER BY LENGTH(LIBELLE_COMMUNE) LIMIT '.$limit,
-                ['%'.$q.'%']
-            )->fetchAllAssociative();
-        }
-
-        return new JsonResponse(['response' => $rows]);
+        return new JsonResponse(['response' => $this->communeAutocompleteService->search($q, $limit)]);
     }
 
     /**
