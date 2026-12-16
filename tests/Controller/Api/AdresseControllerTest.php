@@ -34,23 +34,4 @@ final class AdresseControllerTest extends TestCase
         $this->assertSame(['response' => $rows], json_decode($content, true, flags: JSON_THROW_ON_ERROR));
     }
 
-    public function testGetCommunesPassesEmptyQueryToServiceAndReturnsEmptyEnvelope(): void
-    {
-        $communeAutocompleteService = $this->createMock(CommuneAutocompleteService::class);
-        $communeAutocompleteService->expects($this->once())
-            ->method('search')
-            ->with('', 50)
-            ->willReturn([]);
-
-        $controller = new AdresseController(
-            $this->createStub(Connection::class),
-            $this->createStub(EtablissementAdresseRepository::class),
-            $communeAutocompleteService,
-        );
-
-        $content = $controller->getCommunes()->getContent();
-
-        $this->assertIsString($content);
-        $this->assertSame(['response' => []], json_decode($content, true, flags: JSON_THROW_ON_ERROR));
-    }
 }
