@@ -96,6 +96,7 @@ class DossierSearchService
             dossiernatureliste.LIBELLE_DOSSIERNATURE, dossiernatureliste.ID_DOSSIERNATURE,
             dossiertype.LIBELLE_DOSSIERTYPE,
             eia.LIBELLE_ETABLISSEMENTINFORMATIONS, eia.ID_ETABLISSEMENT, categorie.ID_CATEGORIE,
+            eia_pere.LIBELLE_ETABLISSEMENTINFORMATIONS AS LIBELLE_ETABLISSEMENT_PERE,
             type.ID_TYPE, type.LIBELLE_TYPE,
             categorie.LIBELLE_CATEGORIE,
             genre.LIBELLE_GENRE,
@@ -110,6 +111,8 @@ class DossierSearchService
             INNER JOIN dossiertype ON dossiertype.ID_DOSSIERTYPE = dossiernatureliste.ID_DOSSIERTYPE
             LEFT JOIN etablissementdossier e ON d.ID_DOSSIER = e.ID_DOSSIER
             LEFT JOIN etablissementinformationsactuel eia ON e.ID_ETABLISSEMENT = eia.ID_ETABLISSEMENT
+            LEFT JOIN etablissementlie el_pere ON el_pere.ID_FILS_ETABLISSEMENT = e.ID_ETABLISSEMENT
+            LEFT JOIN etablissementinformationsactuel eia_pere ON eia_pere.ID_ETABLISSEMENT = el_pere.ID_ETABLISSEMENT
             LEFT JOIN type ON type.ID_TYPE = eia.ID_TYPE
             LEFT JOIN categorie ON categorie.ID_CATEGORIE = '.CategorieEffectiveSql::expression('eia').'
             LEFT JOIN genre ON genre.ID_GENRE = eia.ID_GENRE

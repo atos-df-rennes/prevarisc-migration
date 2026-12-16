@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace App\Tests\Twig;
 
+use App\Dto\Repository\DossierSearchResultDto;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 final class RechercheTypeGenreCategorieTest extends TestCase
 {
     #[DataProvider('affichageProvider')]
-    public function testAffichageDesElementsEtSeparateurs(array $item, string $expected): void
+    public function testAffichageDesElementsEtSeparateurs(array $item, string $expected, ?string $commune = null): void
     {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 2).'/templates'));
         $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => $path));
 
-        $html = $twig->render('search/results/_type_genre_categorie.html.twig', ['item' => $item]);
+        $html = $twig->render('search/results/_type_genre_categorie.html.twig', ['item' => $item, 'commune' => $commune]);
         $this->assertSame('' !== $expected, str_contains($html, '<br/>'));
         $html = preg_replace('/\s+/', ' ', $html);
         $html = preg_replace('/<img[^>]*>/', '[icône]', $html);
@@ -46,6 +48,62 @@ final class RechercheTypeGenreCategorieTest extends TestCase
         yield 'type et catégorie uniquement' => [array_replace($item, ['ID_TYPE' => null, 'LIBELLE_GENRE' => null]), 'M - Cat. 1'];
         yield 'catégorie uniquement' => [array_replace($item, ['ID_TYPE' => null, 'LIBELLE_TYPE' => null, 'LIBELLE_GENRE' => null]), 'Cat. 1'];
         yield 'aucun élément' => [array_replace($item, ['ID_TYPE' => null, 'LIBELLE_TYPE' => null, 'LIBELLE_GENRE' => null, 'ID_CATEGORIE' => null]), ''];
+        yield 'avec commune' => [$item, '[icône] M - Cat. 1 - ETAB - Bordeaux', 'Bordeaux'];
+        yield 'commune seule' => [array_replace($item, ['ID_TYPE' => null, 'LIBELLE_TYPE' => null, 'LIBELLE_GENRE' => null, 'ID_CATEGORIE' => null]), 'Bordeaux', 'Bordeaux'];
+    }
+
+    public function testEchappementDesLibellesDuClassement(): void
+    {
+        $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 2).'/templates'), ['autoescape' => 'html']);
+        $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => $path));
+
+        $html = $twig->render('search/results/_type_genre_categorie.html.twig', [
+            'item' => [
+                'ID_TYPE' => null,
+                'LIBELLE_TYPE' => 'M & <N>',
+                'ID_CATEGORIE' => null,
+                'LIBELLE_GENRE' => null,
+            ],
+            'commune' => 'A & <B>',
+        ]);
+
+        $this->assertStringContainsString('<span class="lettre-type">M &amp; &lt;N&gt;</span>', $html);
+        $this->assertStringContainsString('<span class="commune-etablissement">A &amp; &lt;B&gt;</span>', $html);
+    }
+
+    #[DataProvider('parentDossierProvider')]
+    public function testAffichageParentDansRechercheDossiers(?string $parent, bool $parentAffiche): void
+    {
+        $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 2).'/templates'), ['autoescape' => 'html']);
+        $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => $path));
+        $twig->addFunction(new TwigFunction('path', static fn (string $route, array $parameters): string => '/'.$route.'/'.$parameters['id']));
+        $twig->addFunction(new TwigFunction('platau_temps_restant', static fn (): string => ''));
+        $twig->addFunction(new TwigFunction('platau_couleur_temps_restant', static fn (): string => ''));
+        $twig->addFilter(new TwigFilter('dossier_avis_badge', static fn (): string => ''));
+
+        $item = DossierSearchResultDto::fromArray([
+            'ID_ETABLISSEMENT' => 42,
+            'LIBELLE_ETABLISSEMENTINFORMATIONS' => 'Cellule',
+            'LIBELLE_ETABLISSEMENT_PERE' => $parent,
+            'LIBELLE_COMMUNE' => 'Bordeaux',
+            'ID_DOSSIER' => 12,
+            'LIBELLE_DOSSIERTYPE' => 'Visite',
+            'LIBELLE_DOSSIERNATURE' => 'Périodique',
+        ]);
+        $html = $twig->render('search/results/_dossier_tab.html.twig', ['item' => $item]);
+
+        $this->assertSame($parentAffiche, str_contains($html, '[ Parent &amp; associé ]'));
+        if ($parentAffiche) {
+            $this->assertMatchesRegularExpression('~</a>\\s*\\[ Parent &amp; associé \\]~', $html);
+        }
+        $this->assertStringContainsString('<span class="commune-etablissement">Bordeaux</span>', $html);
+    }
+
+    public static function parentDossierProvider(): iterable
+    {
+        yield 'parent direct' => ['Parent & associé', true];
+        yield 'sans parent' => [null, false];
+        yield 'nom du parent vide' => ['', false];
     }
 
     #[DataProvider('pictogrammeProvider')]
