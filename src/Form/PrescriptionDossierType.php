@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Constant\TypePrescription;
 use App\Entity\PrescriptionDossier;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -16,16 +17,18 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class PrescriptionDossierType extends AbstractType
 {
+    public function __construct(
+        #[Autowire(param: 'app.libelle_dossier_prescriptions_custom_enabled')]
+        private readonly bool $libellesPersonnalises = false,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('type', ChoiceType::class, [
                 'label' => 'Catégorie',
-                'choices' => [
-                    'Rappels réglementaires' => TypePrescription::REGLEMENTAIRE,
-                    "Prescriptions liées à l'exploitation" => TypePrescription::EXPLOITATION,
-                    "Recommandations liées à l'amélioration" => TypePrescription::AMELIORATION,
-                ],
+                'choices' => array_flip(TypePrescription::libelles($this->libellesPersonnalises)),
             ])
             ->add('libelle', TextareaType::class, [
                 'label' => 'Contenu',

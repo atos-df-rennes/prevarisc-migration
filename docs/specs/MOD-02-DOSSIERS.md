@@ -339,7 +339,7 @@ Les prescriptions sont organisées en **trois catégories** :
 
 1. **Rappels réglementaires** : rappels des textes réglementaires applicables.
 2. **Prescriptions liées à l'exploitation** : prescriptions opérationnelles pour l'exploitation de l'établissement.
-3. **Recommandations d'amélioration** : suggestions pour améliorer le niveau de sécurité.
+3. **Recommandations liées à l'amélioration du niveau de sécurité** : suggestions pour améliorer le niveau de sécurité.
 
 **Actions possibles (si le dossier n'est pas verrouillé) :**
 

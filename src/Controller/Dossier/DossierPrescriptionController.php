@@ -11,6 +11,7 @@ use App\Form\PrescriptionDossierType;
 use App\Service\DossierPrescriptionService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -24,12 +25,15 @@ class DossierPrescriptionController extends AbstractController implements Dossie
 
     #[Route(path: '/dossier/{id}/prescriptions', name: 'dossier_prescriptions', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[IsGranted('view_doss', subject: 'dossier')]
-    public function index(Dossier $dossier): Response
-    {
+    public function index(
+        Dossier $dossier,
+        #[Autowire(param: 'app.libelle_dossier_prescriptions_custom_enabled')] bool $libellesPersonnalises,
+    ): Response {
         $prescriptions = $this->service->getPrescriptionsParTypes($dossier);
 
         return $this->render('dossier/prescriptions/index.html.twig', [
             'dossier' => $dossier,
+            'libellesCategories' => TypePrescription::libelles($libellesPersonnalises),
             'prescriptionsRegl' => $prescriptions[TypePrescription::REGLEMENTAIRE] ?? [],
             'prescriptionsExploitation' => $prescriptions[TypePrescription::EXPLOITATION] ?? [],
             'prescriptionsAmelioration' => $prescriptions[TypePrescription::AMELIORATION] ?? [],

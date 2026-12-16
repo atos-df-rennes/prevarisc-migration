@@ -17,6 +17,26 @@ final class TypePrescription
     ];
 
     /**
+     * Libellés des catégories, renommées par le plugin Plugin_LibelleDossierPrescriptions.
+     *
+     * @return array<int, string>
+     */
+    public static function libelles(bool $personnalises): array
+    {
+        return $personnalises
+            ? [
+                self::REGLEMENTAIRE => 'Essais réalisés',
+                self::EXPLOITATION => 'Prescriptions',
+                self::AMELIORATION => 'Conclusions types',
+            ]
+            : [
+                self::REGLEMENTAIRE => 'Rappels réglementaires',
+                self::EXPLOITATION => "Prescriptions liées à l'exploitation",
+                self::AMELIORATION => "Recommandations liées à l'amélioration du niveau de sécurité",
+            ];
+    }
+
+    /**
      * Empêche l'instanciation de la classe.
      */
     private function __construct()

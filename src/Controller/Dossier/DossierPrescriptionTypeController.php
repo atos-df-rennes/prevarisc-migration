@@ -14,6 +14,7 @@ use App\Service\DossierPrescriptionService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -30,10 +31,13 @@ class DossierPrescriptionTypeController extends AbstractController implements Do
      */
     #[Route(path: '/dossier/{id}/prescriptions/modal-type', name: 'dossier_prescriptions_modal_type', requirements: ['id' => '\d+'], methods: ['GET'], options: ['expose' => true])]
     #[IsGranted('edit_doss', subject: 'dossier')]
-    public function ajouterTypeModal(Dossier $dossier): Response
-    {
+    public function ajouterTypeModal(
+        Dossier $dossier,
+        #[Autowire(param: 'app.libelle_dossier_prescriptions_custom_enabled')] bool $libellesPersonnalises,
+    ): Response {
         return $this->render('dossier/prescriptions/_modal_ajout_type.html.twig', [
             'dossier' => $dossier,
+            'libellesCategories' => TypePrescription::libelles($libellesPersonnalises),
             'categories' => $this->categorieRepo->findBy([], ['numero' => 'ASC']),
             'prescriptionsTypesInitiales' => $this->prescriptionTypeRepo->findByClassement(0, 0, 0),
         ]);
