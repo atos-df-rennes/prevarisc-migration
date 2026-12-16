@@ -19,7 +19,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
             // Portages Symfony des plugins legacy de personnalisation de libellés (cf. PREVARISC_THIRDPARTY_PLUGINS)
             'facteur_criticite_custom_enabled' => '%app.facteur_criticite_custom_enabled%',
             'libelle_dossier_observations_custom_enabled' => '%app.libelle_dossier_observations_custom_enabled%',
-            'libelle_dossier_prescriptions_custom_enabled' => '%app.libelle_dossier_prescriptions_custom_enabled%',
         ],
     ]);
 };

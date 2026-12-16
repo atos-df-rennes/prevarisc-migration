@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Form;
 
 use App\Form\PrescriptionDossierType;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\FormBuilderInterface;
 
+#[AllowMockObjectsWithoutExpectations]
 final class PrescriptionDossierTypeTest extends TestCase
 {
     /**
@@ -17,7 +19,7 @@ final class PrescriptionDossierTypeTest extends TestCase
     public static function provideLibelles(): iterable
     {
         yield 'plugin actif' => [true, ['Essais réalisés', 'Prescriptions', 'Conclusions types']];
-        yield 'plugin inactif' => [false, ['Rappels réglementaires', "Prescriptions liées à l'exploitation", "Recommandations liées à l'amélioration"]];
+        yield 'plugin inactif' => [false, ['Rappels réglementaires', "Prescriptions liées à l'exploitation", "Recommandations liées à l'amélioration du niveau de sécurité"]];
     }
 
     /**
@@ -40,6 +42,6 @@ final class PrescriptionDossierTypeTest extends TestCase
 
         (new PrescriptionDossierType($pluginActif))->buildForm($builder, []);
 
-        self::assertSame($attendus, array_keys($options['choices']));
+        $this->assertSame($attendus, array_keys($options['choices']));
     }
 }

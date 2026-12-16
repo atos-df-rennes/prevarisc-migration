@@ -206,7 +206,7 @@ Le nouvel ordre est sauvegardé automatiquement après chaque glisser-déposer.
 2. **Prescriptions liées à l'exploitation** : prescriptions numérotées portant sur l'exploitation de l'ERP.
 3. **Recommandations liées à l'amélioration du niveau de sécurité** : prescriptions numérotées portant sur des améliorations recommandées.
 
-> **Note** : Un mécanisme de plugin permet de renommer ces trois catégories (ex. : « Essais réalisés », « Prescriptions », « Conclusions types »).
+> **Note** : Un mécanisme de plugin permet de renommer ces trois catégories en « Essais réalisés », « Prescriptions » et « Conclusions types » (cf. RG-PRE-012).
 
 Pour chaque prescription, sont affichés :
 - Le ou les textes réglementaires associés.
@@ -230,7 +230,7 @@ Le préventionniste dispose de **trois modes d'ajout** :
 2. Une fenêtre modale s'ouvre avec deux modes de recherche :
    - **Par classement** : navigation dans la hiérarchie catégorie → texte → article. Les prescriptions types rattachées à l'emplacement courant sont affichées.
    - **Par mots-clés** : saisie d'un ou plusieurs mots-clés séparés par des espaces. La recherche porte sur le libellé de la prescription, le libellé du texte et le libellé de l'article. Les résultats sont affichés avec les mots-clés surlignés.
-3. Le préventionniste sélectionne la catégorie de classement dans le dossier : « Rappels réglementaires », « Liée à l'exploitation » ou « Liée à l'amélioration ».
+3. Le préventionniste sélectionne la catégorie de classement dans le dossier : « Rappels réglementaires », « Prescriptions liées à l'exploitation » ou « Recommandations liées à l'amélioration du niveau de sécurité » (libellés de RG-PRE-012).
 4. Il clique sur « Ajouter » en regard de la prescription souhaitée.
 5. La prescription est ajoutée au dossier avec un numéro d'ordre calculé automatiquement.
 6. Le bouton « Ajouter » est désactivé après l'ajout pour éviter les doublons accidentels.
@@ -239,7 +239,7 @@ Le préventionniste dispose de **trois modes d'ajout** :
 
 1. Le préventionniste clique sur « Ajouter une prescription ».
 2. Un formulaire dédié s'ouvre avec :
-   - La sélection de la catégorie de classement (rappel réglementaire / exploitation / amélioration).
+   - La sélection de la catégorie de classement, avec les libellés de RG-PRE-012.
    - Un sélecteur de texte et d'article (issus des listes prédéfinies visibles).
    - Un bouton « Ajouter l'association » pour constituer la liste des fondements réglementaires.
    - Un tableau des associations avec possibilité de retrait.
@@ -304,7 +304,7 @@ Le réordonnancement met à jour les numéros d'ordre :
 6. Pour chaque dossier sélectionné, les trois catégories de prescriptions sont reprises :
    - Rappels réglementaires
    - Prescriptions liées à l'exploitation
-   - Recommandations liées à l'amélioration
+   - Recommandations liées à l'amélioration du niveau de sécurité
 7. Chaque prescription reprise reçoit un nouveau numéro d'ordre calculé dans le dossier cible. Une renumérotation globale est effectuée après chaque reprise afin d'assurer une séquence continue sans doublons.
 8. La prescription reprise est marquée avec la **référence du dossier d'origine** (lien vers le dossier source et date de création), visible dans l'affichage sous forme d'un badge « Reprise du dossier [Nom ou Type - Nature] créé le [date] ».
 9. Les prescriptions types reprises conservent leur lien avec le type de prescription du référentiel.
@@ -329,7 +329,7 @@ Le réordonnancement met à jour les numéros d'ordre :
 | **RG-PRE-009** | Les textes et articles de la liste prédéfinie possèdent un indicateur de visibilité. Seuls les éléments visibles sont proposés lors de la saisie d'une prescription. |
 | **RG-PRE-010** | La suppression d'un texte ou d'un article de la liste prédéfinie nécessite de choisir un élément de remplacement. L'ancien élément est remplacé dans toutes les prescriptions existantes (dossier, type, rappel réglementaire) avant d'être supprimé. Cette opération est irréversible. |
 | **RG-PRE-011** | Il existe un texte par défaut et un article par défaut qui servent de valeur de substitution lorsque l'utilisateur ne sélectionne pas de texte ou d'article. Ces éléments sont masqués dans les écrans de gestion des listes. |
-| **RG-PRE-012** | Les prescriptions d'un dossier sont classées en trois catégories : rappels réglementaires (type 0), prescriptions liées à l'exploitation (type 1) et recommandations liées à l'amélioration (type 2). |
+| **RG-PRE-012** | Les prescriptions d'un dossier sont classées en trois catégories : rappels réglementaires (type 0), prescriptions liées à l'exploitation (type 1) et recommandations liées à l'amélioration (type 2). Leurs libellés sont identiques sur la page des prescriptions du dossier, dans le formulaire d'ajout ou de modification et dans la modale d'ajout d'une prescription type : « Rappels réglementaires », « Prescriptions liées à l'exploitation » et « Recommandations liées à l'amélioration du niveau de sécurité ». Lorsque le plugin `Plugin_LibelleDossierPrescriptions` est actif, ces libellés deviennent respectivement « Essais réalisés », « Prescriptions » et « Conclusions types ». |
 | **RG-PRE-013** | Les prescriptions liées à l'exploitation et à l'amélioration portent un numéro d'ordre. Les rappels réglementaires n'en portent pas dans l'affichage. |
 | **RG-PRE-014** | La numérotation des prescriptions d'exploitation commence à 1. Celle des recommandations d'amélioration continue la séquence (premier numéro = dernier numéro d'exploitation + 1). |
 | **RG-PRE-015** | Lors de l'ajout, de la modification (avec changement de catégorie), de la suppression ou du réordonnancement d'une prescription, la numérotation de toutes les prescriptions du dossier est recalculée. |

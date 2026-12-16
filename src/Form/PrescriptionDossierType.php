@@ -18,29 +18,17 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 class PrescriptionDossierType extends AbstractType
 {
     public function __construct(
-        #[Autowire('%app.libelle_dossier_prescriptions_custom_enabled%')]
+        #[Autowire(param: 'app.libelle_dossier_prescriptions_custom_enabled')]
         private readonly bool $libellesPersonnalises = false,
     ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $choices = $this->libellesPersonnalises
-            ? [
-                'Essais réalisés' => TypePrescription::REGLEMENTAIRE,
-                'Prescriptions' => TypePrescription::EXPLOITATION,
-                'Conclusions types' => TypePrescription::AMELIORATION,
-            ]
-            : [
-                'Rappels réglementaires' => TypePrescription::REGLEMENTAIRE,
-                "Prescriptions liées à l'exploitation" => TypePrescription::EXPLOITATION,
-                "Recommandations liées à l'amélioration" => TypePrescription::AMELIORATION,
-            ];
-
         $builder
             ->add('type', ChoiceType::class, [
                 'label' => 'Catégorie',
-                'choices' => $choices,
+                'choices' => array_flip(TypePrescription::libelles($this->libellesPersonnalises)),
             ])
             ->add('libelle', TextareaType::class, [
                 'label' => 'Contenu',
