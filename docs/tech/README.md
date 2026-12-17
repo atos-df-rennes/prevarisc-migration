@@ -28,6 +28,7 @@ Les versions déclarées par l'application sont **PHP 8.5** et **Symfony 7.4**.
 
 - [Génération des documents de commission](migration/ecarts/generation-documents-commission.md) — rapport des écarts entre Legacy et Symfony
 - [Ajout d'un établissement](migration/ecarts/ajout-etablissement.md) — rapport des écarts entre Legacy et Symfony
+- [Suppression d'une date de commission](migration/ecarts/suppression-date-commission.md) — conservation historique du dossier et de sa date de visite
 
 ### Guides et configuration
 
@@ -47,6 +48,6 @@ Les versions déclarées par l'application sont **PHP 8.5** et **Symfony 7.4**.
 
 ---
 
-**Dernière mise à jour :** 15 décembre 2026
+**Dernière mise à jour :** 17 décembre 2026
 **PHP :** 8.5
 **Symfony :** 7.4
