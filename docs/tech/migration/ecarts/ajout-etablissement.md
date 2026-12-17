@@ -1,132 +1,112 @@
 # Rapport d'écarts — Ajout d'un établissement
 
-**Feature :** Ajout d'un établissement  
-**Tâche de référence :** T0–T14  
-**Date :** 2026-05-13  
-**Legacy :** `EtablissementController::indexAction()` + `Service_Etablissement::save()` + `Api_Service_Etablissement::getDefaultValues()`  
-**Symfony :** `EtablissementController::add()` + `EtablissementService::save()` + `Api/EtablissementController::defaultsValues()`
+**Périmètre :** formulaire de création, valeurs conseillées et sauvegarde d'un établissement
 
----
+**Rapport initial :** 13 mai 2026 — tâches T0–T14
 
-## 1. Calcul de la commission suggérée
+**Dernière vérification des sources :** 17 décembre 2026
 
-| | Legacy | Symfony |
+**Statut :** comparaison documentaire ; aucune modification du comportement décidée par ce rapport
+
+## Portée et références
+
+La référence historique est le dépôt Zend figé `atos-df-rennes/prevarisc`, consulté dans `../prevarisc`. Les chemins legacy ci-dessous sont relatifs à ce dépôt.
+
+La vérification porte sur les sources, sans parcours navigateur ni comparaison sur les données d'un client. Elle ne certifie pas une équivalence exhaustive de tous les cas limites. Les anciennes mentions « écart accepté » ne constituent pas une décision encore applicable : plusieurs fonctionnalités décrites comme absentes sont désormais implémentées.
+
+Références fonctionnelles : [MOD-01 — Établissements](../../../specs/MOD-01-ETABLISSEMENTS.md), notamment RG-ETB-047 à RG-ETB-049 pour les valeurs conseillées et RG-ETB-062 pour la catégorie effective des cellules.
+
+| Responsabilité | Legacy | Symfony |
 |---|---|---|
-| **Mécanisme** | `Model_DbTable_Commission::getCommission($numinsee, $categorie, $type, $localSommeil)` — requête SQL complexe avec jointures sur commune, type, catégorie et local à sommeil | Lookup de la commission de l'établissement père via `EtablissementRepository::find()` |
-| **Résultat** | Commission précisément déterminée selon la configuration territoriale et le type ERP | Commission héritée du père (approximation) ; `null` si pas de père |
-| **Impact** | Moyen — la commission suggérée peut différer en mode ajout sans père | L'utilisateur peut corriger manuellement dans le formulaire |
-| **Décision** | Écart accepté : `Model_DbTable_Commission` n'a pas d'équivalent Symfony. Un refactoring ultérieur pourra implémenter la règle métier complète via un `CommissionResolverService`. |
+| Formulaire et création | `application/controllers/EtablissementController.php`, `indexAction()` | [`EtablissementController::add()`](../../../../src/Controller/Etablissement/EtablissementController.php) |
+| Valeurs conseillées | `application/services/Etablissement.php`, `getDefaultValues()`, exposé par le service API | [`Controller/Api/EtablissementController`](../../../../src/Controller/Api/EtablissementController.php), `defaultsValues()` et `computeDefaultValues()` |
+| Sauvegarde | `application/services/Etablissement.php`, `save()` | [`Service/Etablissement::save()`](../../../../src/Service/Etablissement.php) et [`EtablissementPersistenceService`](../../../../src/Service/EtablissementPersistenceService.php) |
 
----
+## 1. Commission suggérée : calcul métier présent
 
-## 2. Calcul des préventionnistes suggérés
+Le rapport initial décrivait un simple héritage de la commission du père et un calcul réglementaire restant à développer. Ce constat est obsolète.
 
-| | Legacy | Symfony |
+Comme dans `Service_Etablissement::getDefaultValues()` du legacy :
+
+- Pour un **ERP**, la commission du père est proposée si disponible ; sinon, le calcul utilise la commune, la catégorie, le type et la présence de locaux à sommeil.
+- Pour un **IGH**, la commission du père est proposée si disponible ; sinon, le calcul utilise la commune et la classe.
+
+Les méthodes Symfony `getCommission()` et `getCommissionIGH()` interrogent les règles de compétence et prennent en compte les communes et groupements. Le mécanisme de suggestion n'est donc plus limité au père. La parité de chaque combinaison de règles n'a pas été vérifiée sur des données réelles.
+
+## 2. Préventionnistes suggérés : fonctionnalité présente
+
+Le rapport initial indiquait un tableau vide systématique. Ce constat est obsolète.
+
+`getPrev()` utilise les méthodes de [`UtilisateurRepository`](../../../../src/Repository/UtilisateurRepository.php) :
+
+- **Site** : préventionnistes des groupements couvrant la commune.
+- **Cellule** : préventionnistes du père.
+- **Autres genres** : préventionnistes du père en priorité, puis ceux des groupements de la commune si aucune suggestion n'est trouvée auprès du père.
+
+Pour le père, les suggestions concernent les utilisateurs actifs de la dernière fiche, sans doublon et triés par nom puis prénom. Pour la commune, elles couvrent tous les groupements concernés, sans doublon, triées par type de groupement, libellé du groupement puis nom, sans filtre sur les comptes actifs.
+
+Le formulaire [`form.html.twig`](../../../../templates/etablissement/form.html.twig) exploite ces suggestions dans la confirmation des valeurs conseillées. Leur absence ne doit plus être présentée comme une limitation acceptée de la migration.
+
+## 3. Types de local à sommeil : configuration conservée
+
+Le legacy lit la variable d'environnement `PREVARISC_LOCAL_SOMMEIL_TYPES` avec `getenv()`, puis utilise `[7, 11]` par défaut. Il ne s'agit pas d'une constante PHP.
+
+Symfony expose cette variable via le paramètre `app.local_sommeil_types`, avec la valeur par défaut `7;11`, dans [`config/prevarisc.php`](../../../../config/prevarisc.php). Les identifiants restent séparés par `;`. Le mécanisme de configuration change, mais les types proposés par défaut sont conservés.
+
+## 4. Numéro d'établissement : repli sur l'identifiant conservé
+
+Le numéro fourni par l'utilisateur est conservé. S'il est absent, l'identifiant généré de l'établissement sert de numéro.
+
+Dans Symfony, un premier `flush()` obtient l'identifiant ; `setNumero()` est ensuite appelé avant le `flush()` final de la création. Il s'agit d'un mécanisme de valeur par défaut, pas d'une validation supplémentaire du numéro.
+
+## 5. Catégorie des cellules : distinguer stockage et lecture
+
+L'ancienne affirmation « propagation identique vers les cellules enfants » ne décrit pas le code Symfony actuel.
+
+Le service legacy contient des tentatives de copie de catégorie lors du rattachement d'enfants et du choix d'un père (`Service_Etablissement::save()`, autour des lignes 1165–1205). Elles ne permettent pas de conclure à un héritage stocké systématique : les spécifications signalent notamment les limites de ces anciens traitements (RG-ETB-028 et RG-ETB-029).
+
+Dans Symfony, `persistEtablissementsLies()` et `persistPere()` enregistrent les relations et contrôlent la compatibilité des genres, sans recopier la catégorie dans les fiches des cellules.
+
+La règle actuelle est la **catégorie effective à la lecture** (RG-ETB-062) : une cellule avec un parent direct non supprimé utilise la catégorie de la dernière fiche de ce parent, même si cette catégorie est vide. Sans parent non supprimé, elle conserve sa catégorie propre. Il ne faut donc pas utiliser une propagation en base comme résultat attendu.
+
+## 6. Bootstrap 2 vers Bootstrap 3 : adaptation de présentation
+
+Les templates utilisent la grille et les composants Bootstrap 3 (`row`, `col-md-*`, modales et contrôles de formulaire adaptés), au lieu des conventions Bootstrap 2 du legacy (`row-fluid`, `span*`, notamment).
+
+C'est une adaptation technique de l'interface, pas une règle métier. L'équivalence visuelle et responsive complète n'a pas été vérifiée dans cette revue.
+
+## 7. Sections du formulaire selon le genre : JavaScript toujours inline
+
+Le masquage et l'affichage des sections restent pilotés par jQuery et un `switch` sur le genre.
+
+Le code Symfony se trouve dans [`templates/etablissement/form.html.twig`](../../../../templates/etablissement/form.html.twig), et non dans `_form.html.twig` comme indiqué initialement. Ce dernier porte le balisage du formulaire. Aucune externalisation du JavaScript n'est décidée par ce rapport.
+
+## 8. Géolocalisation : Nominatim existait déjà
+
+| Fournisseur | Legacy | Symfony |
 |---|---|---|
-| **Mécanisme** | `Model_DbTable_Preventionniste::getPrev($numinsee, $idPere)` — recherche les préventionnistes par commune INSEE et établissement père | Retourne `[]` (tableau vide) |
-| **Résultat** | Liste des préventionnistes suggérés | Aucune suggestion |
-| **Impact** | Faible — l'utilisateur doit saisir manuellement les préventionnistes lors de la création |
-| **Décision** | Écart accepté : `Model_DbTable_Preventionniste::getPrev()` n'a pas d'équivalent Symfony. La fonctionnalité de suggestion pourra être implémentée via `UtilisateurRepository` lorsque la règle métier sera spécifiée. |
+| IGN | SDK Géoportail 2D | SDK chargé par `form.html.twig` lorsque configuré |
+| Geoconcept | Intégration configurable | Intégration configurable via les paramètres `app.geoconcept_*` |
+| Nominatim | Déjà présent : `application/views/scripts/etablissement/edit.phtml`, bouton et appel `/search` | Bouton de géolocalisation et appel à Nominatim conservés |
 
----
+Nominatim n'est pas un enrichissement introduit par Symfony. La disponibilité des services externes et leur configuration déployée n'ont pas été vérifiées.
 
-## 3. Types de local à sommeil (configuration)
+## 9. Transactions : annulation explicite conservée
 
-| | Legacy | Symfony |
-|---|---|---|
-| **Mécanisme** | Constante `PREVARISC_LOCAL_SOMMEIL_TYPES` ou valeur par défaut codée en dur | Paramètre `app.local_sommeil_types` (env : `PREVARISC_LOCAL_SOMMEIL_TYPES`) |
-| **Format** | Identifiants de types séparés par `;` | Même format (chaîne `;`-délimitée) |
-| **Résultat** | Identique si la variable d'environnement est configurée | Identique |
-| **Impact** | Aucun si `PREVARISC_LOCAL_SOMMEIL_TYPES` est défini en production |
-| **Décision** | Non-breaking. La valeur par défaut (`7;11`) correspond aux types legacy habituels. |
+Le legacy utilise `beginTransaction()`, `commit()` et `rollBack()` de l'adaptateur Zend.
 
----
+Symfony utilise les mêmes opérations au niveau de la connexion DBAL dans `Service/Etablissement::save()`, autour des persistances et des `flush()` ORM. Le bloc `catch` annule la transaction et relance l'exception. Ce constat décrit le traitement explicite ; aucun scénario d'échec transactionnel n'a été exécuté.
 
-## 4. Validation NUMEROID
+## 10. Autorisation de création : privilège requis
 
-| | Legacy | Symfony |
-|---|---|---|
-| **Comportement** | `NUMEROID` = valeur fournie par l'utilisateur, ou `ID` auto-increment si absent | Idem — double flush : persist→flush pour obtenir l'ID, puis setNumero(ID) si absent |
-| **Différence** | Aucune différence fonctionnelle | Identique |
-| **Impact** | Aucun |
+Le contrôle actuel n'est pas un `EtablissementCreationVoter` avec l'attribut `create_ets`.
 
----
+`EtablissementController::add()` exige [`EtablissementVoter::CREATE`](../../../../src/Security/Voter/Etablissement/EtablissementVoter.php), dont la valeur est **`add_etablissement`**. Le contrôle est effectué par [`PrivilegeVoter`](../../../../src/Security/Voter/PrivilegeVoter.php), qui vérifie que le groupe de l'utilisateur possède ce privilège.
 
-## 5. Propagation catégorie aux cellules (fils)
+Être authentifié et appartenir à un groupe ne suffit donc pas. Le mécanisme ACL legacy est remplacé par les voters Symfony ; une équivalence de toutes les configurations de droits n'est pas certifiée ici.
 
-| | Legacy | Symfony |
-|---|---|---|
-| **Comportement** | Propagation de la catégorie ERP/IGH vers les cellules enfants lors de la création | Identique (voir `EtablissementService::save()` lignes ~895–915) |
-| **Impact** | Aucun |
+## Conclusion
 
----
+Les deux limitations principales du rapport initial — calcul de commission simplifié et préventionnistes absents — ne sont plus d'actualité. Les descriptions de la catégorie des cellules, de Nominatim et de l'autorisation de création devaient également être corrigées.
 
-## 6. Bootstrap 2 → Bootstrap 3 (templates)
-
-| | Legacy | Symfony |
-|---|---|---|
-| **Grid** | `row-fluid` / `span6` / `span4` | `row` / `col-md-6` / `col-md-4` |
-| **Modales** | `modal hide fade` | `modal fade` |
-| **Boutons** | `btn btn-success`, `btn btn-primary` (identiques) | Identiques |
-| **Tables** | `table-bordered table-condensed` | Identiques |
-| **Formulaires** | `help-block` | Identique |
-| **Impact** | Cosmétique uniquement — rendu Bootstrap 3 légèrement différent (gutter, mobile-first) |
-
----
-
-## 7. JavaScript — show/hide des sections par genre
-
-| | Legacy | Symfony |
-|---|---|---|
-| **Mécanisme** | jQuery `.show()`/`.hide()` sur les sections selon `$('#ID_GENRE').val()` via `etablissement/edit/js.phtml` | JS inline dans `_form.html.twig` — même logique switch sur `ID_GENRE` |
-| **Différence** | Le JS legacy est un fichier `.phtml` injecté avec variables Zend_View. En Symfony, le JS est inline dans le template. | Comportement fonctionnel identique. |
-| **Impact** | Aucun fonctionnel. Le JS inline devrait être externalisé lors d'une refactorisation front. |
-
----
-
-## 8. Géolocalisation — fournisseurs
-
-| | Legacy | Symfony |
-|---|---|---|
-| **IGN** | SDK Géoportail 2D via `GpSDK2D.js` | Idem — fichier déjà présent dans `public/js/geoportail/sdk-ol/` |
-| **Geoconcept** | URL configurable via `app.geoconcept_url` | Idem |
-| **Nominatim** | Absent en legacy | Ajouté comme fournisseur de repli OSM |
-| **Impact** | Enrichissement (Nominatim en plus) — comportement identique pour IGN/Geoconcept. |
-
----
-
-## 9. Gestion des erreurs de transaction
-
-| | Legacy | Symfony |
-|---|---|---|
-| **Transaction** | `Zend_Db_Adapter::beginTransaction()` / `commit()` / `rollBack()` | `Connection::beginTransaction()` (DBAL niveau connexion, pas ORM) |
-| **Niveau** | Application Zend | DBAL (évite les soucis de nested transactions Doctrine ORM) |
-| **Rollback** | Oui | Oui — dans le bloc `catch` de `save()` |
-| **Impact** | Aucun fonctionnel. Le comportement de rollback est équivalent. |
-
----
-
-## 10. Voter CREATE — héritage
-
-| | Legacy | Symfony |
-|---|---|---|
-| **ACL** | `Zend_Acl` avec ressource `ETABLISSEMENT` et privilège `ADD` | Voter Symfony `EtablissementCreationVoter` avec attribut `create_ets` |
-| **Condition** | Rôle utilisateur vérifié via `Zend_Acl` | Utilisateur authentifié avec un groupe non-null |
-| **Impact** | Logique équivalente. La vérification de groupe garantit que seuls les utilisateurs actifs peuvent créer. |
-
----
-
-## Résumé
-
-| # | Écart | Criticité | Décision |
-|---|---|---|---|
-| 1 | Commission suggérée simplifiée | Moyen | Accepté — refactoring futur `CommissionResolverService` |
-| 2 | Préventionnistes suggérés absents | Faible | Accepté — saisie manuelle possible |
-| 3 | Types local à sommeil via env var | Aucun | Non-breaking |
-| 4 | NUMEROID double-flush | Aucun | Comportement identique |
-| 5 | Propagation catégorie cellules | Aucun | Comportement identique |
-| 6 | BS2 → BS3 | Cosmétique | Accepté |
-| 7 | JS inline vs fichier | Technique | Accepté |
-| 8 | Nominatim ajouté | Enrichissement | Accepté |
-| 9 | DBAL vs ORM transaction | Aucun | Comportement identique |
-| 10 | Voter CREATE | Aucun | Logique équivalente |
+Ce rapport décrit l'état des sources au 17 décembre 2026. Il ne constitue ni une liste de régressions ouvertes ni une validation exhaustive de parité avec le legacy.
