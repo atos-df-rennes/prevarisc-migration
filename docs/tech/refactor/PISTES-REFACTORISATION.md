@@ -54,11 +54,12 @@ Ces pistes visent une meilleure séparation des responsabilités et des tests pl
 
 ## Analyses ciblées complémentaires
 
-Une seconde analyse, distincte des cinq propositions ci-dessus, examine les frontières de responsabilité et les accès directs aux données. Quatre analyses restent documentées :
+Une seconde analyse, distincte des cinq propositions ci-dessus, examine les frontières de responsabilité et les accès directs aux données. Cinq analyses restent documentées :
 
 1. [Hydratation des informations d'établissement](01-hydratation-etablissement.md)
 2. [Composition du titre d'un dossier](02-libelle-dossier.md)
 3. [Calcul de prochaine visite du rapport ODT](03-prochaine-visite-rapport.md) — implémenté
 4. [Recherche de commissions dans son repository](04-recherche-commissions-repository.md)
+5. [Couverture de tests de la logique métier pure](05-couverture-tests-logique-metier.md) — candidat 1 implémenté
 
 La recherche de méthodes privées dupliquées a aussi relevé `createValeur()` dans [`DescriptifCopier`](../../../src/Service/DescriptifCopier.php#L288) et [`DescriptifFormPersister`](../../../src/Service/Descriptif/DescriptifFormPersister.php#L490). Leurs signatures et corps sont identiques, mais se limitent à construire une entité et affecter deux champs. Sans helper existant ni règle commune plus substantielle, ajouter une fabrique et une dépendance n'apporte pas de bénéfice suffisant : cette duplication n'est pas retenue comme chantier.
