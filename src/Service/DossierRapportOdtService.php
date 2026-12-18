@@ -25,6 +25,7 @@ use App\Service\DataStore\DataStore;
 use App\Service\Dossier\DossierVisiteConvocationService;
 use App\Service\Odt\LocalSommeilBalise;
 use App\Service\Odt\OdtWriter;
+use App\Service\Odt\ProchaineVisiteBalise;
 use App\Service\Rapport\PrescriptionArrayHelper;
 use App\Utils\DateFormatterFr;
 use App\Utils\PathNormalizer;
@@ -65,7 +66,8 @@ class DossierRapportOdtService
         private readonly GroupementRepository $groupementRepository,
         #[Autowire(param: 'app.relance_periodicite_commission')]
         private readonly bool $relancePeriodiciteCommission,
-        private readonly LocalSommeilBalise $localSommeilBalise
+        private readonly LocalSommeilBalise $localSommeilBalise,
+        private readonly ProchaineVisiteBalise $prochaineVisiteBalise
     ) {
     }
 
@@ -734,18 +736,7 @@ class DossierRapportOdtService
                     : null;
             }
 
-            if (null !== $dateRef) {
-                $dateBase = \DateTime::createFromFormat('Y-m-d', substr($dateRef, 0, 10));
-                if ($dateBase instanceof \DateTime) {
-                    $dateBase->modify('+'.$periodicite.' months');
-                    $moisFr = [
-                        1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
-                        5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
-                        9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre',
-                    ];
-                    $prochaineVisite = $moisFr[(int) $dateBase->format('n')].' '.$dateBase->format('Y');
-                }
-            }
+            $prochaineVisite = $this->prochaineVisiteBalise->resoudre($dateRef, $periodicite);
         }
 
         $this->addChamp($odf, 'prochaineVisite', $prochaineVisite);
