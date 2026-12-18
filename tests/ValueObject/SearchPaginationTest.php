@@ -44,7 +44,7 @@ final class SearchPaginationTest extends TestCase
         yield 'aucun résultat' => [0, 10, 0];
         yield 'division exacte' => [100, 10, 10];
         yield 'arrondi au supérieur' => [101, 10, 11];
-        yield 'moins d\'une page' => [3, 10, 1];
+        yield "moins d'une page" => [3, 10, 1];
         yield 'éléments par page à zéro' => [50, 0, 0];
     }
 
