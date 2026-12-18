@@ -8,7 +8,6 @@ use App\Entity\Commune;
 use App\Entity\Etablissement;
 use App\Entity\EtablissementAdresse;
 use App\Entity\Utilisateur;
-use App\Form\TextesApplicablesEtablissementType;
 use App\Repository\CoucheCartoRepository;
 use App\Repository\DossierRepository;
 use App\Repository\EtablissementAdresseRepository;
@@ -25,7 +24,6 @@ use App\Service\EtablissementFormDataLoader;
 use App\Service\EtablissementHistoriqueService;
 use App\Service\IgnAutoconfiguration;
 use App\Service\Mail\MailerConfiguration;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,7 +35,7 @@ use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 class EtablissementController extends AbstractController implements EtablissementLateralNavigationInterface
 {
-    public function __construct(private readonly EtablissementPieceJointeRepository $etablissementPieceJointeRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DossierRepository $dossierRepository, private readonly EtablissementService $etablissementService, private readonly EtablissementRepository $etablissementRepository, private readonly EntityManagerInterface $entityManager, private readonly Dossier $dossierService, private readonly CoucheCartoRepository $coucheCartoRepository, private readonly PeriodiciteRepository $periodiciteRepository, private readonly GroupementRepository $groupementRepository, private readonly DataStore $dataStore, private readonly SerializerInterface $serializer, private readonly MailerConfiguration $mailerConfig, private readonly AlerteService $alerteService, private readonly LoggerInterface $logger, private readonly EtablissementHistoriqueService $etablissementHistoriqueService, private readonly EtablissementFormDataLoader $formDataLoader, private readonly TagAwareCacheInterface $searchCache, private readonly IgnAutoconfiguration $ignAutoconfiguration)
+    public function __construct(private readonly EtablissementPieceJointeRepository $etablissementPieceJointeRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DossierRepository $dossierRepository, private readonly EtablissementService $etablissementService, private readonly EtablissementRepository $etablissementRepository, private readonly Dossier $dossierService, private readonly CoucheCartoRepository $coucheCartoRepository, private readonly PeriodiciteRepository $periodiciteRepository, private readonly GroupementRepository $groupementRepository, private readonly DataStore $dataStore, private readonly SerializerInterface $serializer, private readonly MailerConfiguration $mailerConfig, private readonly AlerteService $alerteService, private readonly LoggerInterface $logger, private readonly EtablissementHistoriqueService $etablissementHistoriqueService, private readonly EtablissementFormDataLoader $formDataLoader, private readonly TagAwareCacheInterface $searchCache, private readonly IgnAutoconfiguration $ignAutoconfiguration)
     {
     }
 
@@ -268,40 +266,6 @@ class EtablissementController extends AbstractController implements Etablissemen
         return $this->render('etablissement/historique.html.twig', [
             'etablissement' => $etablissement,
             'historique' => $historique,
-        ]);
-    }
-
-    #[Route(path: '/etablissement/{id}/textes-applicables', name: 'etablissement_textes_applicables')]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function textesApplicables(Etablissement $etablissement): Response
-    {
-        $etablissementData = $this->etablissementService->getTextesApplicables($etablissement->getId());
-
-        return $this->render('etablissement/textes_applicables.html.twig', [
-            'etablissement' => $etablissement,
-            'textes_applicables' => $etablissementData,
-        ]);
-    }
-
-    #[Route(path: '/etablissement/{id}/textes-applicables/modifier', name: 'etablissement_textes_applicables_edit')]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function editTextesApplicables(Request $request, Etablissement $etablissement): Response
-    {
-        $this->etablissementRepository->getTextesApplicablesByType($etablissement->getId());
-        $form = $this->createForm(TextesApplicablesEtablissementType::class, $etablissement);
-
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $this->entityManager->flush();
-
-            $this->addFlash('success', 'Les textes applicables ont bien été mis à jour.');
-
-            return $this->redirectToRoute('etablissement_textes_applicables', ['id' => $etablissement->getId()]);
-        }
-
-        return $this->render('etablissement/edit_textes_applicables.html.twig', [
-            'form' => $form,
-            'etablissement' => $etablissement,
         ]);
     }
 
