@@ -22,6 +22,19 @@ final class DateFormatterFrTest extends TestCase
         yield 'jour sur deux chiffres' => [new \DateTime('2024-06-15'), '15 juin 2024'];
     }
 
+    #[DataProvider('provideFormatMoisAnnee')]
+    public function testFormatMoisAnnee(\DateTimeInterface $date, string $attendu): void
+    {
+        $this->assertSame($attendu, DateFormatterFr::formatMoisAnnee($date));
+    }
+
+    public static function provideFormatMoisAnnee(): iterable
+    {
+        yield 'début année' => [new \DateTime('2024-01-05'), 'janvier 2024'];
+        yield 'mois accentué' => [new \DateTimeImmutable('2025-08-15'), 'août 2025'];
+        yield 'fin année' => [new \DateTime('2024-12-31'), 'décembre 2024'];
+    }
+
     #[DataProvider('provideFormatShort')]
     public function testFormatShort(?string $dateStr, string $attendu): void
     {

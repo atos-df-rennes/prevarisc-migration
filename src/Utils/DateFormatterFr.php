@@ -14,12 +14,20 @@ final class DateFormatterFr
      */
     public static function formatLong(\DateTimeInterface $dt): string
     {
+        return $dt->format('d').' '.self::formatMoisAnnee($dt);
+    }
+
+    /**
+     * Formate un mois et une année en français : "janvier 2024".
+     */
+    public static function formatMoisAnnee(\DateTimeInterface $dt): string
+    {
         $moisLongs = [
             'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
             'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
         ];
 
-        return $dt->format('d').' '.$moisLongs[(int) $dt->format('n') - 1].' '.$dt->format('Y');
+        return $moisLongs[(int) $dt->format('n') - 1].' '.$dt->format('Y');
     }
 
     /**

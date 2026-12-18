@@ -2,6 +2,8 @@
 
 namespace App\Service\Odt;
 
+use App\Utils\DateFormatterFr;
+
 final readonly class ProchaineVisiteBalise
 {
     public function resoudre(?string $dateReference, int $periodicite): string
@@ -16,12 +18,7 @@ final readonly class ProchaineVisiteBalise
         }
 
         $dateBase->modify('+'.$periodicite.' months');
-        $moisFr = [
-            1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
-            5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
-            9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre',
-        ];
 
-        return $moisFr[(int) $dateBase->format('n')].' '.$dateBase->format('Y');
+        return DateFormatterFr::formatMoisAnnee($dateBase);
     }
 }
