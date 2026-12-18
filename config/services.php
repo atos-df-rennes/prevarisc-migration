@@ -3,9 +3,6 @@
 declare(strict_types=1);
 
 use App\Controller\Admin\AdminController;
-use App\Controller\Dossier\DossierController;
-use App\Controller\IndexController;
-use App\Controller\SearchController;
 use App\DependencyInjection\PrevariscMailerDsnProcessor;
 use App\DependencyInjection\ThirdpartyPluginEnvVarProcessor;
 use App\Form\CommissionRegleType;
@@ -18,13 +15,11 @@ use App\Security\LogoutHandler;
 use App\Security\Md5SaltedEncoder;
 use App\Service\Authentification;
 use App\Service\CouchesCarto;
-use App\Service\Dashboard\DashboardBlocConfig;
 use App\Service\DataStore\DataStoreFactory;
 use App\Service\DossierRapportOdtService;
 use App\Service\EtablissementPieceJointeService;
 use App\Service\IgnAutoconfiguration;
 use App\Service\Mail\MailerConfiguration;
-use App\Service\PlatauHealthcheckService;
 use App\Service\ProxyConfigurationService;
 use App\Validator\PasswordValidator;
 use Psr\Log\NullLogger;
@@ -179,27 +174,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->arg('$proxyHost', '%app.proxy_host%')
         ->arg('$proxyUsername', '%app.proxy_username%')
         ->arg('$proxyPassword', '%app.proxy_password%');
-
-    $services->set(SearchController::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%');
-
-    $services->set(IndexController::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%')
-        ->arg('$platauNoHealthcheck', '%app.platau_no_healthcheck%');
-
-    $services->set(DossierController::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%');
-
-    $services->set(DashboardBlocConfig::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%')
-        ->arg('$nextCommissionsDays', '%app.dashboard.next_commissions_days%')
-        ->arg('$dossiersSansAvisDays', '%app.dashboard.dossiers_sans_avis_days%')
-        ->arg('$courrierSansReponseDays', '%app.dashboard.courrier_sans_reponse_days%');
-
-    $services->set(PlatauHealthcheckService::class)
-        ->arg('$platauConfigFile', '%app.platau_config_file%')
-        ->arg('$projectDir', '%kernel.project_dir%')
-        ->arg('$appEnv', '%kernel.environment%');
 
     $services->set(MailerConfiguration::class)
         ->arg('$transport', '%app.mail_transport%')
