@@ -2,7 +2,6 @@
 
 namespace App\Controller\Etablissement;
 
-use App\Constant\DossierType;
 use App\Constant\GenreEtablissement;
 use App\Controller\Contract\EtablissementLateralNavigationInterface;
 use App\Entity\Commune;
@@ -38,7 +37,7 @@ use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 class EtablissementController extends AbstractController implements EtablissementLateralNavigationInterface
 {
-    public function __construct(private readonly EtablissementPieceJointeRepository $etablissementPieceJointeRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DossierRepository $dossierRepository, private readonly EtablissementService $etablissementService, private readonly EtablissementRepository $etablissementRepository, private readonly EntityManagerInterface $entityManager, private readonly Dossier $dossierService, private readonly CoucheCartoRepository $coucheCartoRepository, private readonly PeriodiciteRepository $periodiciteRepository, private readonly GroupementRepository $groupementRepository, private readonly DataStore $dataStore, private readonly SerializerInterface $serializer, private readonly MailerConfiguration $mailerConfig, private readonly AlerteService $alerteService, private readonly int $nbDossiersAAfficher, private readonly LoggerInterface $logger, private readonly EtablissementHistoriqueService $etablissementHistoriqueService, private readonly EtablissementFormDataLoader $formDataLoader, private readonly TagAwareCacheInterface $searchCache, private readonly IgnAutoconfiguration $ignAutoconfiguration)
+    public function __construct(private readonly EtablissementPieceJointeRepository $etablissementPieceJointeRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DossierRepository $dossierRepository, private readonly EtablissementService $etablissementService, private readonly EtablissementRepository $etablissementRepository, private readonly EntityManagerInterface $entityManager, private readonly Dossier $dossierService, private readonly CoucheCartoRepository $coucheCartoRepository, private readonly PeriodiciteRepository $periodiciteRepository, private readonly GroupementRepository $groupementRepository, private readonly DataStore $dataStore, private readonly SerializerInterface $serializer, private readonly MailerConfiguration $mailerConfig, private readonly AlerteService $alerteService, private readonly LoggerInterface $logger, private readonly EtablissementHistoriqueService $etablissementHistoriqueService, private readonly EtablissementFormDataLoader $formDataLoader, private readonly TagAwareCacheInterface $searchCache, private readonly IgnAutoconfiguration $ignAutoconfiguration)
     {
     }
 
@@ -331,74 +330,6 @@ class EtablissementController extends AbstractController implements Etablissemen
             'derogationsOriginales' => $derogationsOriginales,
             'can_edit_avis_derogations' => $canEditAvisDerogations,
         ]);
-    }
-
-    #[Route(path: '/etablissement/{id}/dossiers', name: 'etablissement_dossiers', methods: ['GET'])]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function getDossiers(
-        Etablissement $etablissement
-    ): Response {
-        $id = $etablissement->getId();
-
-        // Récupération des dossiers par type (limités à nbDossiersAAfficher en SQL)
-        $etudes = $this->dossierRepository->getDossiersEtablissement($id, [DossierType::ETUDE], false, $this->nbDossiersAAfficher);
-        $visites = $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_VISITE, false, $this->nbDossiersAAfficher);
-        $autres = $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_PRINCIPAUX, true, $this->nbDossiersAAfficher);
-
-        // Comptage total par type
-        $nbEtudes = $this->dossierRepository->countDossiersEtablissement($id, [DossierType::ETUDE]);
-        $nbVisites = $this->dossierRepository->countDossiersEtablissement($id, DossierType::TYPES_VISITE);
-        $nbAutres = $this->dossierRepository->countDossiersEtablissement($id, DossierType::TYPES_PRINCIPAUX, true);
-
-        return $this->render('etablissement/dossiers.html.twig', [
-            'etablissement' => $etablissement,
-            'etudes' => $this->dossierService->extraireDonneesUtiles($etudes),
-            'visites' => $this->dossierService->extraireDonneesUtiles($visites),
-            'autres' => $this->dossierService->extraireDonneesUtiles($autres),
-            'nbEtudes' => $nbEtudes,
-            'nbVisites' => $nbVisites,
-            'nbAutres' => $nbAutres,
-            'nbElemMax' => $this->nbDossiersAAfficher,
-        ]);
-    }
-
-    #[Route(path: '/etablissement/get-dossiers-after-n', name: 'etablissement_get_dossiers_after_n', methods: ['POST'], defaults: ['_etablissement_lateral_nav' => false])]
-    public function getDossiersAfterN(Request $request): Response
-    {
-        $id = $request->request->getInt('id');
-        if (0 === $id) {
-            return new Response('');
-        }
-
-        $typeDossier = $request->request->get('typeDossier');
-
-        // Récupération des dossiers selon le type, en démarrant après les N premiers (offset SQL)
-        $dossiers = match ($typeDossier) {
-            'etudes' => $this->dossierRepository->getDossiersEtablissement($id, [DossierType::ETUDE], false, null, $this->nbDossiersAAfficher),
-            'visites' => $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_VISITE, false, null, $this->nbDossiersAAfficher),
-            'autres' => $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_PRINCIPAUX, true, null, $this->nbDossiersAAfficher),
-            default => throw new \InvalidArgumentException('Type de dossier invalide.'),
-        };
-
-        if ([] === $dossiers) {
-            return new Response('');
-        }
-
-        $etablissement = $this->etablissementRepository->find($id);
-        $dossierDonnantAvisId = null !== $etablissement && null !== $etablissement->getDossierDonnantAvis()
-            ? $etablissement->getDossierDonnantAvis()->getId()
-            : null;
-
-        // Génération du HTML
-        $html = '';
-        foreach ($this->dossierService->extraireDonneesUtiles($dossiers) as $dossier) {
-            $html .= $this->renderView('etablissement/dossiers/_item.html.twig', [
-                'dossier' => $dossier,
-                'dossierDonnantAvisId' => $dossierDonnantAvisId,
-            ]);
-        }
-
-        return new Response($html);
     }
 
     /**
