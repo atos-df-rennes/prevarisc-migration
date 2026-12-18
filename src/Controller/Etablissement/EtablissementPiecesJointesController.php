@@ -15,7 +15,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class EtablissementPiecesJointesController extends AbstractController implements EtablissementLateralNavigationInterface
 {
-    public function __construct(private readonly LoggerInterface $pieceJointeLogger, private readonly EtablissementPieceJointeService $etablissementPieceJointeService)
+    public function __construct(private readonly LoggerInterface $logger, private readonly EtablissementPieceJointeService $etablissementPieceJointeService)
     {
     }
 
@@ -95,7 +95,7 @@ class EtablissementPiecesJointesController extends AbstractController implements
             $this->etablissementPieceJointeService->addPJ($etablissement, $file, $name, $description, $mise_en_avant);
             $this->addFlash('success', 'La pièce jointe a bien été ajoutée.');
         } catch (\Exception $exception) {
-            $this->pieceJointeLogger->error("Erreur lors de l'ajout d'une pièce jointe", [
+            $this->logger->error("Erreur lors de l'ajout d'une pièce jointe", [
                 'etablissement_id' => $etablissement->getId(),
                 'error' => $exception->getMessage(),
             ]);

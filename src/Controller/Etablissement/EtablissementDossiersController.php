@@ -9,6 +9,7 @@ use App\Repository\DossierRepository;
 use App\Repository\EtablissementRepository;
 use App\Service\Dossier;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class EtablissementDossiersController extends AbstractController implements EtablissementLateralNavigationInterface
 {
-    public function __construct(private readonly DossierRepository $dossierRepository, private readonly EtablissementRepository $etablissementRepository, private readonly Dossier $dossierService, private readonly int $nbDossiersAAfficher)
+    public function __construct(private readonly DossierRepository $dossierRepository, private readonly EtablissementRepository $etablissementRepository, private readonly Dossier $dossierService, #[Autowire(param: 'app.nb_dossiers_a_afficher')] private readonly int $nbDossiersAAfficher)
     {
     }
 
