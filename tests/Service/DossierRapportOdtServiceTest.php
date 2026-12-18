@@ -24,6 +24,7 @@ use App\Service\DossierPrescriptionService;
 use App\Service\DossierRapportOdtService;
 use App\Service\Odt\LocalSommeilBalise;
 use App\Service\Odt\OdtWriter;
+use App\Service\Odt\ProchaineVisiteBalise;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -88,7 +89,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             $this->createStub(CommuneRepository::class),
             $this->createStub(GroupementRepository::class),
             false,
-            new LocalSommeilBalise('7;11')
+            new LocalSommeilBalise('7;11'),
+            new ProchaineVisiteBalise()
         );
         $sauvegardes = 0;
         $odf = new class(function (string $fichier) use ($resultat, $chemin, &$transactionActive, &$sauvegardes): void {
@@ -205,7 +207,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             $this->createStub(CommuneRepository::class),
             $this->createStub(GroupementRepository::class),
             false,
-            new LocalSommeilBalise('7;11')
+            new LocalSommeilBalise('7;11'),
+            new ProchaineVisiteBalise()
         );
 
         new \ReflectionMethod($service, 'fillChampsEtablissement')->invoke(
@@ -241,6 +244,89 @@ final class DossierRapportOdtServiceTest extends TestCase
         yield 'aucun numero' => [[], ''];
         yield 'un numero' => [['PC 123'], 'PC 123'];
         yield 'plusieurs numeros' => [['PC 123', 'AT 456', 'DP 789'], 'PC 123, AT 456, DP 789'];
+    }
+
+    #[DataProvider('prochaineVisiteProvider')]
+    public function testProchaineVisiteDansLeRapport(bool $commission, int $periodicite, ?string $date, string $attendu): void
+    {
+        $connexion = $this->createMock(Connection::class);
+        if ($periodicite > 0) {
+            $colonne = $commission ? 'DATE_RELANCE_PERIODICITE' : 'DATEVISITE_DOSSIER';
+            $connexion->expects($this->once())
+                ->method('fetchAssociative')
+                ->with(
+                    $this->callback(static fn (string $sql): bool => str_contains($sql, $commission ? 'SELECT CASE' : 'SELECT d.DATEVISITE_DOSSIER')),
+                    ['idEtab' => 42]
+                )
+                ->willReturn(null === $date ? false : [$colonne => $date]);
+        } else {
+            $connexion->expects($this->never())->method('fetchAssociative');
+        }
+
+        $valeur = null;
+        $writer = $this->createStub(OdtWriter::class);
+        $writer->method('setVariable')->willReturnCallback(
+            static function (Odf $odf, string $nom, ?string $contenu) use (&$valeur): void {
+                if ('prochaineVisite' === $nom) {
+                    $valeur = $contenu;
+                }
+            }
+        );
+        $service = new DossierRapportOdtService(
+            $this->createStub(EntityManagerInterface::class),
+            $connexion,
+            $this->createStub(DataStore::class),
+            $this->createStub(DossierPrescriptionService::class),
+            $this->createStub(DossierAffectationRepository::class),
+            $this->createStub(EtablissementAdresseRepository::class),
+            $this->createStub(DateCommissionRepository::class),
+            $this->createStub(Descriptif::class),
+            $this->createStub(ListeDocumentConsulteRepository::class),
+            $this->createStub(UrlGeneratorInterface::class),
+            $writer,
+            $this->createStub(DossierVisiteConvocationService::class),
+            '',
+            $this->createStub(LoggerInterface::class),
+            $this->createStub(CommuneRepository::class),
+            $this->createStub(GroupementRepository::class),
+            $commission,
+            new LocalSommeilBalise('7;11'),
+            new ProchaineVisiteBalise()
+        );
+
+        new \ReflectionMethod($service, 'fillChampsEtablissement')->invoke(
+            $service,
+            new class extends Odf {
+                public function __construct()
+                {
+                }
+
+                public function __destruct()
+                {
+                }
+            },
+            new Dossier(),
+            [],
+            ['PERIODICITE_ETABLISSEMENTINFORMATIONS' => (string) $periodicite],
+            [],
+            ['INCOMPLET_DOSSIER' => '0'],
+            1,
+            42,
+            ''
+        );
+
+        $this->assertSame($attendu, $valeur);
+    }
+
+    /**
+     * @return iterable<string, array{bool, int, ?string, string}>
+     */
+    public static function prochaineVisiteProvider(): iterable
+    {
+        yield 'date de visite' => [false, 1, '2024-01-15', 'février 2024'];
+        yield 'date commission avec heure' => [true, 1, '2024-12-15 12:00:00', 'janvier 2025'];
+        yield 'aucune visite' => [false, 1, null, ''];
+        yield 'périodicité nulle' => [false, 0, '2024-01-15', ''];
     }
 
     #[DataProvider('serviceInstructeurProvider')]
@@ -301,7 +387,8 @@ final class DossierRapportOdtServiceTest extends TestCase
             $communeRepository,
             $groupementRepository,
             false,
-            new LocalSommeilBalise('7;11')
+            new LocalSommeilBalise('7;11'),
+            new ProchaineVisiteBalise()
         );
         $dossier = new Dossier()
             ->setServiceInstructeur($libelle)
