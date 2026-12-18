@@ -2,7 +2,6 @@
 
 namespace App\Controller\Dossier;
 
-use App\Controller\Contract\DossierLateralNavigationInterface;
 use App\Entity\Dossier;
 use App\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
@@ -12,13 +11,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-class DossierVerrouController extends AbstractController implements DossierLateralNavigationInterface
+class DossierVerrouController extends AbstractController
 {
     public function __construct(private readonly EntityManagerInterface $entityManager)
     {
     }
 
-    #[Route(path: '/dossier/{id}/verrouiller', name: 'dossier_verrouiller', defaults: ['_dossier_lateral_nav' => false])]
+    #[Route(path: '/dossier/{id}/verrouiller', name: 'dossier_verrouiller')]
     #[IsGranted('verrouillage_dossier', subject: 'dossier')]
     public function verrouiller(Request $request, Dossier $dossier): Response
     {
@@ -38,7 +37,7 @@ class DossierVerrouController extends AbstractController implements DossierLater
         return $this->redirect($referer);
     }
 
-    #[Route(path: '/dossier/{id}/deverrouiller', name: 'dossier_deverrouiller', defaults: ['_dossier_lateral_nav' => false])]
+    #[Route(path: '/dossier/{id}/deverrouiller', name: 'dossier_deverrouiller')]
     #[IsGranted('verrouillage_dossier', subject: 'dossier')]
     public function deverrouiller(Request $request, Dossier $dossier): Response
     {
