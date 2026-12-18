@@ -1,11 +1,11 @@
 # Couvrir par des tests unitaires la logique métier pure non testée
 
-- **Statut :** proposition non implémentée
+- **Statut :** partiellement implémentée (candidat 1)
 - **Base :** `release/3.0`, code au commit `a2358d1b`
 
 ## Constat
 
-Plusieurs classes à faible couplage (value objects, enums, helpers, extensions Twig) portent des règles de calcul ou de validation sans test dédié. Aucune n'est référencée dans `tests/` pour son comportement propre (vérification par recherche du nom de classe, le 15 décembre 2026 puis le 18 décembre 2026).
+Plusieurs classes à faible couplage (value objects, enums, helpers, extensions Twig) portent des règles de calcul ou de validation sans test dédié. Aucune n'était référencée dans `tests/` pour son comportement propre (vérification par recherche du nom de classe, le 18 décembre 2026). Le candidat 1 est depuis couvert par [`SearchPaginationTest`](../../../tests/ValueObject/SearchPaginationTest.php).
 
 Ces classes ont peu ou pas de dépendances et ne demandent pas de construire des hiérarchies d'entités : elles sont adaptées à des tests unitaires rapides, sans refactorisation du code applicatif.
 
