@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Security;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PasswordHasher\LegacyPasswordHasherInterface;
 
 /**
@@ -14,13 +15,15 @@ use Symfony\Component\PasswordHasher\LegacyPasswordHasherInterface;
  *
  * Utilisé via migrate_from dans security.php pour migrer automatiquement
  * les anciens hashs MD5 vers bcrypt lors de la prochaine connexion réussie.
+ *
+ * @todo À retirer une fois les mots de passe réhashés.
  */
 class Md5SaltedEncoder implements LegacyPasswordHasherInterface
 {
     /**
      * @param string $globalSalt La valeur de PREVARISC_SECURITY_SALT
      */
-    public function __construct(private readonly string $globalSalt)
+    public function __construct(#[Autowire(param: 'app.security_salt')] private readonly string $globalSalt)
     {
     }
 

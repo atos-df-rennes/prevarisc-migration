@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Security;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,8 +18,22 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  */
 class CasLogoutSuccessHandler
 {
-    public function __construct(private readonly bool $casEnabled, private readonly string $casHost, private readonly int $casPort, private readonly string $casPublicHost, private readonly int $casPublicPort, private readonly string $casContext, private readonly bool $casNoSsl)
-    {
+    public function __construct(
+        #[Autowire(param: 'app.cas_enabled')]
+        private readonly bool $casEnabled,
+        #[Autowire(param: 'app.cas_host')]
+        private readonly string $casHost,
+        #[Autowire(param: 'app.cas_port')]
+        private readonly int $casPort,
+        #[Autowire(param: 'app.cas_public_host')]
+        private readonly string $casPublicHost,
+        #[Autowire(param: 'app.cas_public_port')]
+        private readonly int $casPublicPort,
+        #[Autowire(param: 'app.cas_context')]
+        private readonly string $casContext,
+        #[Autowire(param: 'app.cas_no_ssl')]
+        private readonly bool $casNoSsl,
+    ) {
     }
 
     #[AsEventListener(event: LogoutEvent::class, priority: 64)]

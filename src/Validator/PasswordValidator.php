@@ -3,6 +3,7 @@
 namespace App\Validator;
 
 use App\Entity\Utilisateur;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
@@ -10,7 +11,7 @@ use Symfony\Component\Validator\Exception\UnexpectedValueException;
 
 final class PasswordValidator extends ConstraintValidator
 {
-    public function __construct(private readonly bool $enforceSecurity)
+    public function __construct(#[Autowire(param: 'app.enforce_security')] private readonly bool $enforceSecurity)
     {
     }
 
