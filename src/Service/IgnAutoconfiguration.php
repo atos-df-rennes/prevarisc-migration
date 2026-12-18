@@ -4,10 +4,11 @@ namespace App\Service;
 
 use App\Utils\PathNormalizer;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class IgnAutoconfiguration
 {
-    public function __construct(private string $autoconfPath, private string $srcDir, private LoggerInterface $logger)
+    public function __construct(#[Autowire(param: 'app.ign_autoconf_path')] private string $autoconfPath, private string $srcDir, private LoggerInterface $logger)
     {
     }
 

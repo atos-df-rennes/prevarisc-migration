@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * Configuration du proxy sortant cURL pour Prevarisc.
  * Centralise les paramètres PREVARISC_PROXY_* et leur application sur un handle cURL.
@@ -17,11 +19,17 @@ class ProxyConfigurationService
      * @param string $proxyProtocol Constante cURL : 0 = CURLPROXY_HTTP, 5 = CURLPROXY_SOCKS5 -> Legacy = "HTTP", à corriger
      */
     public function __construct(
+        #[Autowire(param: 'app.proxy_enabled')]
         private readonly bool $proxyEnabled,
+        #[Autowire(param: 'app.proxy_protocol')]
         string $proxyProtocol,
+        #[Autowire(param: 'app.proxy_port')]
         private readonly int $proxyPort,
+        #[Autowire(param: 'app.proxy_host')]
         private readonly string $proxyHost,
+        #[Autowire(param: 'app.proxy_username')]
         private readonly string $proxyUsername,
+        #[Autowire(param: 'app.proxy_password')]
         private readonly string $proxyPassword
     ) {
         $this->proxyProtocol = (int) $proxyProtocol;

@@ -9,6 +9,7 @@ use App\Enum\LdapEncryption;
 use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -72,26 +73,46 @@ class FormLoginAuthenticator extends AbstractAuthenticator implements Authentica
         private EntityManagerInterface $entityManager,
         private TokenStorageInterface $tokenStorage,
         private CsrfTokenManagerInterface $csrfTokenManager,
+        #[Autowire(param: 'app.cas_enabled')]
         private bool $casEnabled,
+        #[Autowire(param: 'app.cas_host')]
         private string $casHost,
+        #[Autowire(param: 'app.cas_port')]
         private int $casPort,
+        #[Autowire(param: 'app.cas_public_host')]
         private string $casPublicHost,
+        #[Autowire(param: 'app.cas_public_port')]
         private int $casPublicPort,
+        #[Autowire(param: 'app.cas_context')]
         private string $casContext,
+        #[Autowire(param: 'app.cas_no_server_validation')]
         private bool $casNoServerValidation,
+        #[Autowire(param: 'app.cas_no_ssl')]
         private bool $casNoSsl,
+        #[Autowire(param: 'app.cas_version')]
         private string $casVersion,
+        #[Autowire(param: 'app.ntlm_enabled')]
         private bool $ntlmEnabled,
+        #[Autowire(param: 'app.ldap_enabled')]
         private bool $ldapEnabled,
+        #[Autowire(param: 'app.ldap_host')]
         private string $ldapHost,
+        #[Autowire(param: 'app.ldap_port')]
         private int $ldapPort,
         private LdapEncryption $ldapEncryption,
+        #[Autowire(param: 'app.ldap_ca_cert_file')]
         private string $ldapCaCertFile,
+        #[Autowire(param: 'app.ldap_username')]
         private string $ldapUsername,
+        #[Autowire(param: 'app.ldap_password')]
         private string $ldapPassword,
+        #[Autowire(param: 'app.ldap_basedn')]
         private string $ldapBaseDn,
+        #[Autowire(param: 'app.ldap_filter')]
         private string $ldapFilter,
+        #[Autowire(param: 'app.ldap_account_form')]
         private string $ldapAccountForm,
+        #[Autowire(param: 'app.enforce_security')]
         private bool $enforceSecurity,
         private ?Ldap $ldap = null
     ) {

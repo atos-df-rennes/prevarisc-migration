@@ -2,6 +2,8 @@
 
 namespace App\Service\Mail;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * Configuration du Mailer Symfony basée sur les paramètres Prevarisc.
  *
@@ -20,8 +22,24 @@ class MailerConfiguration
      * @param string $senderName Nom expéditeur (optionnel)
      * @param bool   $enabled    Mail activé
      */
-    public function __construct(private readonly string $transport, private readonly string $host, private readonly string $port, private readonly string $username, private readonly string $password, private readonly string $sender, private readonly string $senderName, private readonly bool $enabled)
-    {
+    public function __construct(
+        #[Autowire(param: 'app.mail_transport')]
+        private readonly string $transport,
+        #[Autowire(param: 'app.mail_host')]
+        private readonly string $host,
+        #[Autowire(param: 'app.mail_port')]
+        private readonly string $port,
+        #[Autowire(param: 'app.mail_username')]
+        private readonly string $username,
+        #[Autowire(param: 'app.mail_password')]
+        private readonly string $password,
+        #[Autowire(param: 'app.mail_sender')]
+        private readonly string $sender,
+        #[Autowire(param: 'app.mail_sender_name')]
+        private readonly string $senderName,
+        #[Autowire(param: 'app.mail_enabled')]
+        private readonly bool $enabled,
+    ) {
     }
 
     /**

@@ -3,30 +3,13 @@
 declare(strict_types=1);
 
 use App\Controller\Admin\AdminController;
-use App\Controller\Dossier\DossierController;
-use App\Controller\IndexController;
-use App\Controller\SearchController;
 use App\DependencyInjection\PrevariscMailerDsnProcessor;
 use App\DependencyInjection\ThirdpartyPluginEnvVarProcessor;
-use App\Form\CommissionRegleType;
-use App\Form\DescriptifOriginalType;
-use App\Form\UtilisateurType;
-use App\Security\CasLogoutSuccessHandler;
 use App\Security\FormLoginAuthenticator;
 use App\Security\LdapClientFactory;
-use App\Security\LogoutHandler;
-use App\Security\Md5SaltedEncoder;
-use App\Service\Authentification;
 use App\Service\CouchesCarto;
-use App\Service\Dashboard\DashboardBlocConfig;
-use App\Service\DataStore\DataStoreFactory;
 use App\Service\DossierRapportOdtService;
 use App\Service\EtablissementPieceJointeService;
-use App\Service\IgnAutoconfiguration;
-use App\Service\Mail\MailerConfiguration;
-use App\Service\PlatauHealthcheckService;
-use App\Service\ProxyConfigurationService;
-use App\Validator\PasswordValidator;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
@@ -86,29 +69,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services->set(ThirdpartyPluginEnvVarProcessor::class)
         ->tag('container.env_var_processor');
 
-    $services->set(IgnAutoconfiguration::class)
-        ->arg('$autoconfPath', '%app.ign_autoconf_path%');
-
-    $services->set(UtilisateurType::class)
-        ->arg('$enforceSecurity', '%app.enforce_security%');
-    $services->set(CommissionRegleType::class)
-        ->arg('$commissionCommunaleType', '%app.commission_communale_type%');
-    $services->set(DescriptifOriginalType::class)
-        ->arg('$risquesNaturelsExemples', '%app.risques_naturels_exemples%')
-        ->arg('$risquesTechnologiquesExemples', '%app.risques_technologiques_exemples%');
-
-    $services->set(PasswordValidator::class)
-        ->arg('$enforceSecurity', '%app.enforce_security%');
-
-    $services->set(Authentification::class)
-        ->arg('$casEnabled', '%app.cas_enabled%')
-        ->arg('$ntlmEnabled', '%app.ntlm_enabled%')
-        ->arg('$ldapEnabled', '%app.ldap_enabled%');
-
-    // @todo: à retirer une fois les mots de passe réhashés
-    $services->set(Md5SaltedEncoder::class)
-        ->arg('$globalSalt', '%app.security_salt%');
-
     // Service LDAP partagé : connexion lazy, évite une nouvelle instance à chaque tentative d'auth.
     // Utilisé uniquement si PREVARISC_LDAP_ENABLED=1.
     $services->set('app.ldap', Ldap::class)
@@ -120,47 +80,12 @@ return static function (ContainerConfigurator $containerConfigurator): void {
             '%app.ldap_ca_cert_file%',
         ]);
 
-    $services->set(LogoutHandler::class)
-        ->arg('$casEnabled', '%app.cas_enabled%');
-
-    $services->set(CasLogoutSuccessHandler::class)
-        ->arg('$casEnabled', '%app.cas_enabled%')
-        ->arg('$casHost', '%app.cas_host%')
-        ->arg('$casPort', '%app.cas_port%')
-        ->arg('$casPublicHost', '%app.cas_public_host%')
-        ->arg('$casPublicPort', '%app.cas_public_port%')
-        ->arg('$casContext', '%app.cas_context%')
-        ->arg('$casNoSsl', '%app.cas_no_ssl%');
-
     $services->set(FormLoginAuthenticator::class)
         ->arg('$logger', service('monolog.logger.authentication'))
         ->arg('$tokenStorage', service('security.token_storage'))
         ->arg('$csrfTokenManager', service('security.csrf.token_manager'))
-        ->arg('$casEnabled', '%app.cas_enabled%')
-        ->arg('$casHost', '%app.cas_host%')
-        ->arg('$casPort', '%app.cas_port%')
-        ->arg('$casPublicHost', '%app.cas_public_host%')
-        ->arg('$casPublicPort', '%app.cas_public_port%')
-        ->arg('$casContext', '%app.cas_context%')
-        ->arg('$casNoServerValidation', '%app.cas_no_server_validation%')
-        ->arg('$casNoSsl', '%app.cas_no_ssl%')
-        ->arg('$casVersion', '%app.cas_version%')
-        ->arg('$ntlmEnabled', '%app.ntlm_enabled%')
-        ->arg('$ldapEnabled', '%app.ldap_enabled%')
-        ->arg('$ldapHost', '%app.ldap_host%')
-        ->arg('$ldapPort', '%app.ldap_port%')
         ->arg('$ldapEncryption', '%app.ldap_encryption%')
-        ->arg('$ldapCaCertFile', '%app.ldap_ca_cert_file%')
-        ->arg('$ldapUsername', '%app.ldap_username%')
-        ->arg('$ldapPassword', '%app.ldap_password%')
-        ->arg('$ldapBaseDn', '%app.ldap_basedn%')
-        ->arg('$ldapFilter', '%app.ldap_filter%')
-        ->arg('$ldapAccountForm', '%app.ldap_account_form%')
-        ->arg('$enforceSecurity', '%app.enforce_security%')
         ->arg('$ldap', service('app.ldap'));
-
-    $services->set(DataStoreFactory::class)
-        ->arg('$adapter', '%app.datastore_adapter%');
 
     $services->set(CouchesCarto::class)
         ->arg('$cache', service('cache.ign_capabilities'));
@@ -172,42 +97,4 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services->set(DossierRapportOdtService::class)
         ->arg('$rapportLogger', expr("parameter('app.debug') ? service('monolog.logger.rapport') : service('logger.null')"));
-    $services->set(ProxyConfigurationService::class)
-        ->arg('$proxyEnabled', '%app.proxy_enabled%')
-        ->arg('$proxyProtocol', '%app.proxy_protocol%')
-        ->arg('$proxyPort', '%app.proxy_port%')
-        ->arg('$proxyHost', '%app.proxy_host%')
-        ->arg('$proxyUsername', '%app.proxy_username%')
-        ->arg('$proxyPassword', '%app.proxy_password%');
-
-    $services->set(SearchController::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%');
-
-    $services->set(IndexController::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%')
-        ->arg('$platauNoHealthcheck', '%app.platau_no_healthcheck%');
-
-    $services->set(DossierController::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%');
-
-    $services->set(DashboardBlocConfig::class)
-        ->arg('$deactivatePlatau', '%app.deactivate_platau%')
-        ->arg('$nextCommissionsDays', '%app.dashboard.next_commissions_days%')
-        ->arg('$dossiersSansAvisDays', '%app.dashboard.dossiers_sans_avis_days%')
-        ->arg('$courrierSansReponseDays', '%app.dashboard.courrier_sans_reponse_days%');
-
-    $services->set(PlatauHealthcheckService::class)
-        ->arg('$platauConfigFile', '%app.platau_config_file%')
-        ->arg('$projectDir', '%kernel.project_dir%')
-        ->arg('$appEnv', '%kernel.environment%');
-
-    $services->set(MailerConfiguration::class)
-        ->arg('$transport', '%app.mail_transport%')
-        ->arg('$host', '%app.mail_host%')
-        ->arg('$port', '%app.mail_port%')
-        ->arg('$username', '%app.mail_username%')
-        ->arg('$password', '%app.mail_password%')
-        ->arg('$sender', '%app.mail_sender%')
-        ->arg('$senderName', '%app.mail_sender_name%')
-        ->arg('$enabled', '%app.mail_enabled%');
 };

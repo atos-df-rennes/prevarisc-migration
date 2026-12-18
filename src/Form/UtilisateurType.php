@@ -12,6 +12,7 @@ use App\Entity\Utilisateur;
 use App\Service\Authentification;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -23,7 +24,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class UtilisateurType extends AbstractType
 {
-    public function __construct(private readonly bool $enforceSecurity, private readonly Authentification $authentification)
+    public function __construct(#[Autowire(param: 'app.enforce_security')] private readonly bool $enforceSecurity, private readonly Authentification $authentification)
     {
     }
 

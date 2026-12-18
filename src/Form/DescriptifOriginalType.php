@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\Etablissement;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -13,7 +14,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class DescriptifOriginalType extends AbstractType
 {
-    public function __construct(private readonly string $risquesNaturelsExemples, private readonly string $risquesTechnologiquesExemples)
+    public function __construct(#[Autowire(param: 'app.risques_naturels_exemples')] private readonly string $risquesNaturelsExemples, #[Autowire(param: 'app.risques_technologiques_exemples')] private readonly string $risquesTechnologiquesExemples)
     {
     }
 

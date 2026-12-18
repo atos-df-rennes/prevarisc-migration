@@ -36,8 +36,11 @@ class PlatauHealthcheckService
     private $pisteClientSecret;
 
     public function __construct(
+        #[Autowire(param: 'app.platau_config_file')]
         string $platauConfigFile,
+        #[Autowire(param: 'kernel.project_dir')]
         string $projectDir,
+        #[Autowire(param: 'kernel.environment')]
         private readonly string $appEnv,
         private readonly LoggerInterface $logger,
         private readonly ProxyConfigurationService $proxyConfiguration,

@@ -6,6 +6,7 @@ namespace App\Security;
 
 use App\Entity\Utilisateur;
 use App\Service\LastActionUpdater;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
@@ -24,7 +25,7 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  */
 class LogoutHandler
 {
-    public function __construct(private readonly LastActionUpdater $lastActionUpdater, private readonly bool $casEnabled)
+    public function __construct(private readonly LastActionUpdater $lastActionUpdater, #[Autowire(param: 'app.cas_enabled')] private readonly bool $casEnabled)
     {
     }
 

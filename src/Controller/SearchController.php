@@ -22,6 +22,7 @@ use App\Service\Search\SearchQueryHelper;
 use App\Service\SearchExport;
 use App\ValueObject\SearchPagination;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,7 +35,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class SearchController extends AbstractController
 {
-    public function __construct(private readonly EtablissementSearchService $etablissementSearchService, private readonly DossierSearchService $dossierSearchService, private readonly GroupementRepository $groupementRepository, private readonly CommissionRepository $commissionRepository, private readonly DossierTypeRepository $dossierTypeRepository, private readonly GenreRepository $genreRepository, private readonly EtablissementStatutRepository $etablissementStatutRepository, private readonly EtablissementCategorieRepository $etablissementCategorieRepository, private readonly IghClasseRepository $ighClasseRepository, private readonly EtablissementActiviteRepository $etablissementActiviteRepository, private readonly FamilleRepository $familleRepository, private readonly CommuneRepository $communeRepository, private readonly AdresseRueRepository $adresseRueRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly bool $deactivatePlatau, private readonly SearchExport $searchExport, private readonly SearchQueryHelper $searchQueryHelper)
+    public function __construct(private readonly EtablissementSearchService $etablissementSearchService, private readonly DossierSearchService $dossierSearchService, private readonly GroupementRepository $groupementRepository, private readonly CommissionRepository $commissionRepository, private readonly DossierTypeRepository $dossierTypeRepository, private readonly GenreRepository $genreRepository, private readonly EtablissementStatutRepository $etablissementStatutRepository, private readonly EtablissementCategorieRepository $etablissementCategorieRepository, private readonly IghClasseRepository $ighClasseRepository, private readonly EtablissementActiviteRepository $etablissementActiviteRepository, private readonly FamilleRepository $familleRepository, private readonly CommuneRepository $communeRepository, private readonly AdresseRueRepository $adresseRueRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, #[Autowire(param: 'app.deactivate_platau')] private readonly bool $deactivatePlatau, private readonly SearchExport $searchExport, private readonly SearchQueryHelper $searchQueryHelper)
     {
     }
 

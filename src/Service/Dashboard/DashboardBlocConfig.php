@@ -2,6 +2,8 @@
 
 namespace App\Service\Dashboard;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * Configuration des blocs du tableau de bord.
  * Port direct de Service_Dashboard::$blocsConfig (legacy).
@@ -127,9 +129,13 @@ class DashboardBlocConfig
     ];
 
     public function __construct(
+        #[Autowire(param: 'app.deactivate_platau')]
         private readonly bool $deactivatePlatau,
+        #[Autowire(param: 'app.dashboard.next_commissions_days')]
         private readonly int $nextCommissionsDays,
+        #[Autowire(param: 'app.dashboard.dossiers_sans_avis_days')]
         private readonly int $dossiersSansAvisDays,
+        #[Autowire(param: 'app.dashboard.courrier_sans_reponse_days')]
         private readonly int $courrierSansReponseDays
     ) {
         if (!$this->deactivatePlatau) {
