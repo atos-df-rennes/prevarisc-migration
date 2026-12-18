@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Controller\Admin\AdminController;
 use App\Controller\Dossier\DossierController;
-use App\Controller\Etablissement\EtablissementController;
 use App\Controller\IndexController;
 use App\Controller\SearchController;
 use App\DependencyInjection\PrevariscMailerDsnProcessor;
@@ -86,10 +85,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     // Environment Variable Processor pour détecter si Plugin_SDIS29 est actif (PREVARISC_THIRDPARTY_PLUGINS)
     $services->set(ThirdpartyPluginEnvVarProcessor::class)
         ->tag('container.env_var_processor');
-
-    $services->set(EtablissementController::class)
-        ->arg('$nbDossiersAAfficher', '%app.nb_dossiers_a_afficher%')
-        ->arg('$descriptifPersonnalise', '%app.descriptif_personnalise%');
 
     $services->set(IgnAutoconfiguration::class)
         ->arg('$autoconfPath', '%app.ign_autoconf_path%');

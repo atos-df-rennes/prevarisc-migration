@@ -2,17 +2,12 @@
 
 namespace App\Controller\Etablissement;
 
-use App\Constant\DossierType;
 use App\Constant\GenreEtablissement;
-use App\Constant\NomInterneCapsule;
 use App\Controller\Contract\EtablissementLateralNavigationInterface;
-use App\Dto\Descriptif\DescriptifFormData;
 use App\Entity\Commune;
 use App\Entity\Etablissement;
 use App\Entity\EtablissementAdresse;
 use App\Entity\Utilisateur;
-use App\Form\DescriptifOriginalType;
-use App\Form\TextesApplicablesEtablissementType;
 use App\Repository\CoucheCartoRepository;
 use App\Repository\DossierRepository;
 use App\Repository\EtablissementAdresseRepository;
@@ -23,22 +18,14 @@ use App\Repository\PeriodiciteRepository;
 use App\Security\Voter\Etablissement\EtablissementVoter;
 use App\Service\Alerte\AlerteService;
 use App\Service\DataStore\DataStore;
-use App\Service\Descriptif as DescriptifService;
-use App\Service\Descriptif\DescriptifFormBuilder;
-use App\Service\Descriptif\DescriptifFormHydrator;
-use App\Service\Descriptif\DescriptifFormPersister;
 use App\Service\Dossier;
 use App\Service\Etablissement as EtablissementService;
 use App\Service\EtablissementFormDataLoader;
 use App\Service\EtablissementHistoriqueService;
-use App\Service\EtablissementPieceJointeService;
 use App\Service\IgnAutoconfiguration;
 use App\Service\Mail\MailerConfiguration;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Form\FormFactoryInterface;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -48,7 +35,7 @@ use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 class EtablissementController extends AbstractController implements EtablissementLateralNavigationInterface
 {
-    public function __construct(private readonly EtablissementPieceJointeRepository $etablissementPieceJointeRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DossierRepository $dossierRepository, private readonly EtablissementService $etablissementService, private readonly EtablissementRepository $etablissementRepository, private readonly EntityManagerInterface $entityManager, private readonly Dossier $dossierService, private readonly CoucheCartoRepository $coucheCartoRepository, private readonly PeriodiciteRepository $periodiciteRepository, private readonly GroupementRepository $groupementRepository, private readonly DataStore $dataStore, private readonly SerializerInterface $serializer, private readonly MailerConfiguration $mailerConfig, private readonly AlerteService $alerteService, private readonly int $nbDossiersAAfficher, private readonly DescriptifService $descriptifService, private readonly DescriptifFormHydrator $descriptifFormHydrator, private readonly DescriptifFormBuilder $descriptifFormBuilder, private readonly DescriptifFormPersister $descriptifFormPersister, private readonly bool $descriptifPersonnalise, private readonly LoggerInterface $logger, private readonly FormFactoryInterface $formFactory, private readonly LoggerInterface $pieceJointeLogger, private readonly EtablissementHistoriqueService $etablissementHistoriqueService, private readonly EtablissementPieceJointeService $etablissementPieceJointeService, private readonly EtablissementFormDataLoader $formDataLoader, private readonly TagAwareCacheInterface $searchCache, private readonly IgnAutoconfiguration $ignAutoconfiguration)
+    public function __construct(private readonly EtablissementPieceJointeRepository $etablissementPieceJointeRepository, private readonly EtablissementAdresseRepository $etablissementAdresseRepository, private readonly DossierRepository $dossierRepository, private readonly EtablissementService $etablissementService, private readonly EtablissementRepository $etablissementRepository, private readonly Dossier $dossierService, private readonly CoucheCartoRepository $coucheCartoRepository, private readonly PeriodiciteRepository $periodiciteRepository, private readonly GroupementRepository $groupementRepository, private readonly DataStore $dataStore, private readonly SerializerInterface $serializer, private readonly MailerConfiguration $mailerConfig, private readonly AlerteService $alerteService, private readonly LoggerInterface $logger, private readonly EtablissementHistoriqueService $etablissementHistoriqueService, private readonly EtablissementFormDataLoader $formDataLoader, private readonly TagAwareCacheInterface $searchCache, private readonly IgnAutoconfiguration $ignAutoconfiguration)
     {
     }
 
@@ -282,40 +269,6 @@ class EtablissementController extends AbstractController implements Etablissemen
         ]);
     }
 
-    #[Route(path: '/etablissement/{id}/textes-applicables', name: 'etablissement_textes_applicables')]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function textesApplicables(Etablissement $etablissement): Response
-    {
-        $etablissementData = $this->etablissementService->getTextesApplicables($etablissement->getId());
-
-        return $this->render('etablissement/textes_applicables.html.twig', [
-            'etablissement' => $etablissement,
-            'textes_applicables' => $etablissementData,
-        ]);
-    }
-
-    #[Route(path: '/etablissement/{id}/textes-applicables/modifier', name: 'etablissement_textes_applicables_edit')]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function editTextesApplicables(Request $request, Etablissement $etablissement): Response
-    {
-        $this->etablissementRepository->getTextesApplicablesByType($etablissement->getId());
-        $form = $this->createForm(TextesApplicablesEtablissementType::class, $etablissement);
-
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $this->entityManager->flush();
-
-            $this->addFlash('success', 'Les textes applicables ont bien été mis à jour.');
-
-            return $this->redirectToRoute('etablissement_textes_applicables', ['id' => $etablissement->getId()]);
-        }
-
-        return $this->render('etablissement/edit_textes_applicables.html.twig', [
-            'form' => $form,
-            'etablissement' => $etablissement,
-        ]);
-    }
-
     #[Route(path: '/etablissement/{id}/avis-derogations', name: 'etablissement_avis_derogations')]
     #[IsGranted('avis_derogations')]
     #[IsGranted('view_ets', subject: 'etablissement')]
@@ -340,371 +293,6 @@ class EtablissementController extends AbstractController implements Etablissemen
             'historiqueAvisDerogations' => $historiqueAvisDerogations,
             'derogationsOriginales' => $derogationsOriginales,
             'can_edit_avis_derogations' => $canEditAvisDerogations,
-        ]);
-    }
-
-    #[Route(path: '/etablissement/{id}/pieces-jointes', name: 'etablissement_pieces_jointes')]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function piecesJointes(Etablissement $etablissement): Response
-    {
-        $image_pjs = $this->etablissementPieceJointeService->getPJImages($etablissement->getId());
-        $doc_pjs = $this->etablissementPieceJointeService->getAutresPJs($etablissement->getId());
-
-        return $this->render('etablissement/pieces_jointes.html.twig', [
-            'image_pjs' => $image_pjs,
-            'doc_pjs' => $doc_pjs,
-            'etablissement' => $etablissement,
-        ]);
-    }
-
-    /**
-     * Affiche la liste de gestion des pièces jointes d'un établissement.
-     */
-    #[Route(path: '/etablissement/{id}/pieces-jointes/modifier', name: 'etablissement_pieces_jointes_modifier', methods: ['GET'])]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function editPiecesJointes(Etablissement $etablissement): Response
-    {
-        $image_pjs = $this->etablissementPieceJointeService->getPJImages($etablissement->getId());
-        $doc_pjs = $this->etablissementPieceJointeService->getAutresPJs($etablissement->getId());
-
-        return $this->render('etablissement/edit_pieces_jointes.html.twig', [
-            'image_pjs' => $image_pjs,
-            'doc_pjs' => $doc_pjs,
-            'etablissement' => $etablissement,
-        ]);
-    }
-
-    /**
-     * Affiche le formulaire modal d'ajout de pièce jointe (chargé via AJAX).
-     */
-    #[Route(path: '/etablissement/{id}/pieces-jointes/ajouter/formulaire', name: 'etablissement_pieces_jointes_ajouter_formulaire', methods: ['GET'], defaults: ['_etablissement_lateral_nav' => false])]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function addPieceJointeForm(Etablissement $etablissement): Response
-    {
-        return $this->render('etablissement/add_piece_jointe.html.twig', [
-            'etablissement' => $etablissement,
-        ]);
-    }
-
-    /**
-     * Traite l'ajout d'une pièce jointe à un établissement (formulaire modal ou Dropzone).
-     */
-    #[Route(path: '/etablissement/{id}/pieces-jointes/ajouter', name: 'etablissement_pieces_jointes_ajouter', methods: ['POST'], defaults: ['_etablissement_lateral_nav' => false])]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function addPieceJointe(Etablissement $etablissement, Request $request): Response
-    {
-        $rawToken = $request->request->get('_token');
-        if (!$this->isCsrfTokenValid('add_pj_etablissement', is_string($rawToken) ? $rawToken : null)) {
-            $this->addFlash('danger', 'Token de sécurité invalide. Veuillez réessayer.');
-
-            return $this->redirectToRoute('etablissement_pieces_jointes_modifier', ['id' => $etablissement->getId()]);
-        }
-
-        $file = $request->files->get('file');
-
-        if (!$file instanceof UploadedFile) {
-            $this->addFlash('danger', 'Aucun fichier reçu. Veuillez réessayer.');
-
-            return $this->redirectToRoute('etablissement_pieces_jointes_modifier', ['id' => $etablissement->getId()]);
-        }
-
-        $nameParam = $request->request->get('name', '');
-        $name = is_string($nameParam) ? $nameParam : '';
-        $descriptionParam = $request->request->get('description', '');
-        $description = is_string($descriptionParam) ? $descriptionParam : '';
-        $miseEnAvantParam = $request->request->get('mise_en_avant', 0);
-        $mise_en_avant = is_numeric($miseEnAvantParam) ? (int) $miseEnAvantParam : 0;
-
-        try {
-            $this->etablissementPieceJointeService->addPJ($etablissement, $file, $name, $description, $mise_en_avant);
-            $this->addFlash('success', 'La pièce jointe a bien été ajoutée.');
-        } catch (\Exception $exception) {
-            $this->pieceJointeLogger->error("Erreur lors de l'ajout d'une pièce jointe", [
-                'etablissement_id' => $etablissement->getId(),
-                'error' => $exception->getMessage(),
-            ]);
-            $this->addFlash('danger', "La pièce jointe n'a pas été ajoutée. Veuillez réessayer.");
-        }
-
-        if ($request->isXmlHttpRequest()) {
-            return new Response('', Response::HTTP_OK);
-        }
-
-        return $this->redirectToRoute('etablissement_pieces_jointes_modifier', ['id' => $etablissement->getId()]);
-    }
-
-    /**
-     * Supprime une pièce jointe d'un établissement.
-     */
-    #[Route(path: '/etablissement/{id}/pieces-jointes/supprimer', name: 'etablissement_pieces_jointes_supprimer', methods: ['POST'], defaults: ['_etablissement_lateral_nav' => false])]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function deletePieceJointe(Etablissement $etablissement, Request $request): Response
-    {
-        $idPj = $request->request->getInt('id_pj');
-
-        $rawToken = $request->request->get('_token');
-        if (!$this->isCsrfTokenValid('delete_pj_'.$idPj, is_string($rawToken) ? $rawToken : null)) {
-            $this->addFlash('danger', 'Token de sécurité invalide. Veuillez réessayer.');
-
-            return $this->redirectToRoute('etablissement_pieces_jointes_modifier', ['id' => $etablissement->getId()]);
-        }
-
-        try {
-            $this->etablissementPieceJointeService->deletePJ($etablissement, $idPj);
-            $this->addFlash('success', 'La pièce jointe a bien été supprimée.');
-        } catch (\Exception) {
-            $this->addFlash('danger', "La pièce jointe n'a pas été supprimée. Veuillez réessayer.");
-        }
-
-        return $this->redirectToRoute('etablissement_pieces_jointes_modifier', ['id' => $etablissement->getId()]);
-    }
-
-    #[Route(path: '/etablissement/{id}/dossiers', name: 'etablissement_dossiers', methods: ['GET'])]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function getDossiers(
-        Etablissement $etablissement
-    ): Response {
-        $id = $etablissement->getId();
-
-        // Récupération des dossiers par type (limités à nbDossiersAAfficher en SQL)
-        $etudes = $this->dossierRepository->getDossiersEtablissement($id, [DossierType::ETUDE], false, $this->nbDossiersAAfficher);
-        $visites = $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_VISITE, false, $this->nbDossiersAAfficher);
-        $autres = $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_PRINCIPAUX, true, $this->nbDossiersAAfficher);
-
-        // Comptage total par type
-        $nbEtudes = $this->dossierRepository->countDossiersEtablissement($id, [DossierType::ETUDE]);
-        $nbVisites = $this->dossierRepository->countDossiersEtablissement($id, DossierType::TYPES_VISITE);
-        $nbAutres = $this->dossierRepository->countDossiersEtablissement($id, DossierType::TYPES_PRINCIPAUX, true);
-
-        return $this->render('etablissement/dossiers.html.twig', [
-            'etablissement' => $etablissement,
-            'etudes' => $this->dossierService->extraireDonneesUtiles($etudes),
-            'visites' => $this->dossierService->extraireDonneesUtiles($visites),
-            'autres' => $this->dossierService->extraireDonneesUtiles($autres),
-            'nbEtudes' => $nbEtudes,
-            'nbVisites' => $nbVisites,
-            'nbAutres' => $nbAutres,
-            'nbElemMax' => $this->nbDossiersAAfficher,
-        ]);
-    }
-
-    #[Route(path: '/etablissement/get-dossiers-after-n', name: 'etablissement_get_dossiers_after_n', methods: ['POST'], defaults: ['_etablissement_lateral_nav' => false])]
-    public function getDossiersAfterN(Request $request): Response
-    {
-        $id = $request->request->getInt('id');
-        if (0 === $id) {
-            return new Response('');
-        }
-
-        $typeDossier = $request->request->get('typeDossier');
-
-        // Récupération des dossiers selon le type, en démarrant après les N premiers (offset SQL)
-        $dossiers = match ($typeDossier) {
-            'etudes' => $this->dossierRepository->getDossiersEtablissement($id, [DossierType::ETUDE], false, null, $this->nbDossiersAAfficher),
-            'visites' => $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_VISITE, false, null, $this->nbDossiersAAfficher),
-            'autres' => $this->dossierRepository->getDossiersEtablissement($id, DossierType::TYPES_PRINCIPAUX, true, null, $this->nbDossiersAAfficher),
-            default => throw new \InvalidArgumentException('Type de dossier invalide.'),
-        };
-
-        if ([] === $dossiers) {
-            return new Response('');
-        }
-
-        $etablissement = $this->etablissementRepository->find($id);
-        $dossierDonnantAvisId = null !== $etablissement && null !== $etablissement->getDossierDonnantAvis()
-            ? $etablissement->getDossierDonnantAvis()->getId()
-            : null;
-
-        // Génération du HTML
-        $html = '';
-        foreach ($this->dossierService->extraireDonneesUtiles($dossiers) as $dossier) {
-            $html .= $this->renderView('etablissement/dossiers/_item.html.twig', [
-                'dossier' => $dossier,
-                'dossierDonnantAvisId' => $dossierDonnantAvisId,
-            ]);
-        }
-
-        return new Response($html);
-    }
-
-    /**
-     * Affiche l'onglet Descriptif de l'établissement.
-     * Si PREVARISC_DESCRIPTIF_PERSONNALISE est activé, affiche les formulaires personnalisés.
-     * Sinon, affiche le descriptif original (champs fixes).
-     */
-    #[Route(path: '/etablissement/{id}/descriptif', name: 'etablissement_descriptif', methods: ['GET'])]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function descriptif(Etablissement $etablissement): Response
-    {
-        if (!$this->descriptifPersonnalise) {
-            $data = $this->etablissementService->getDescriptifOriginal($etablissement);
-
-            return $this->render('etablissement/descriptif_original.html.twig', [
-                'etablissement' => $etablissement,
-                'descriptif' => $data['descriptif'],
-                'historique' => $data['historique'],
-                'derogation' => $data['derogation'],
-                'techniquesGroupes' => $data['techniquesGroupes'],
-            ]);
-        }
-
-        $data = $this->descriptifService->getForEtablissement($etablissement, NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT);
-
-        return $this->render('etablissement/_informations/descriptif_personnalise.html.twig', [
-            'etablissement' => $etablissement,
-            'capsule' => $data['capsule'],
-            'rubriques' => $data['rubriques'],
-        ]);
-    }
-
-    /**
-     * Retourne le contenu du descriptif original pour la modale (sans layout).
-     */
-    #[Route(path: '/etablissement/{id}/descriptif-original', name: 'etablissement_descriptif_original', methods: ['GET'], defaults: ['_etablissement_lateral_nav' => false])]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function descriptifOriginal(Etablissement $etablissement, Request $request): Response
-    {
-        if (!$request->isXmlHttpRequest()) {
-            throw $this->createNotFoundException();
-        }
-
-        $data = $this->etablissementService->getDescriptifOriginal($etablissement);
-
-        return $this->render('etablissement/_descriptif_original_content.html.twig', [
-            'descriptif' => $data['descriptif'],
-            'historique' => $data['historique'],
-            'derogation' => $data['derogation'],
-            'techniquesGroupes' => $data['techniquesGroupes'],
-        ]);
-    }
-
-    /**
-     * Affiche et traite le formulaire d'édition du descriptif.
-     * Si PREVARISC_DESCRIPTIF_PERSONNALISE est activé, gère les formulaires personnalisés (POST).
-     * Sinon, gère le descriptif original (champs fixes).
-     */
-    #[Route(path: '/etablissement/{id}/descriptif/modifier', name: 'etablissement_descriptif_modifier', methods: ['GET', 'POST'])]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function editDescriptifOriginal(Etablissement $etablissement, Request $request): Response
-    {
-        if ($this->descriptifPersonnalise) {
-            return $this->editDescriptifPersonnalise($etablissement, $request, $this->formFactory);
-        }
-
-        $form = $this->createForm(DescriptifOriginalType::class, $etablissement);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                $this->etablissementService->saveDescriptifOriginal();
-                $this->addFlash('success', 'Les descriptifs ont bien été mis à jour.');
-            } catch (\Exception $e) {
-                $this->logger->error('Erreur lors de la sauvegarde du descriptif original', [
-                    'etablissement_id' => $etablissement->getId(),
-                    'exception' => $e->getMessage(),
-                ]);
-                $this->addFlash('danger', "Les descriptifs n'ont pas été mis à jour. Veuillez réessayer.");
-            }
-
-            return $this->redirectToRoute('etablissement_descriptif', ['id' => $etablissement->getId()]);
-        }
-
-        return $this->render('etablissement/edit_descriptif_original.html.twig', [
-            'etablissement' => $etablissement,
-            'form' => $form,
-        ]);
-    }
-
-    /**
-     * Gère l'édition du descriptif personnalisé (formulaire personnalisé).
-     * Appelée par editDescriptifOriginal lorsque PREVARISC_DESCRIPTIF_PERSONNALISE est activé.
-     */
-    private function editDescriptifPersonnalise(Etablissement $etablissement, Request $request, FormFactoryInterface $formFactory): Response
-    {
-        $data = $this->descriptifService->getForEtablissement($etablissement, NomInterneCapsule::DESCRIPTIF_ETABLISSEMENT);
-
-        $formData = $this->descriptifFormHydrator->hydrateFromEtablissement($etablissement, $data['rubriques']);
-        $form = $this->descriptifFormBuilder->buildForm($formFactory, $formData, $data['rubriques']);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                /** @var DescriptifFormData $submittedData */
-                $submittedData = $form->getData();
-                $this->descriptifFormPersister->persistForEtablissement($etablissement, $submittedData, $data['rubriques']);
-                $this->addFlash('success', 'Les descriptifs ont bien été mis à jour.');
-            } catch (\Exception $e) {
-                $this->logger->error('Erreur lors de la sauvegarde du descriptif personnalisé', [
-                    'etablissement_id' => $etablissement->getId(),
-                    'exception' => $e->getMessage(),
-                ]);
-                $this->addFlash('danger', "Les descriptifs n'ont pas été mis à jour. Veuillez réessayer.");
-            }
-
-            return $this->redirectToRoute('etablissement_descriptif', ['id' => $etablissement->getId()]);
-        }
-
-        return $this->render('etablissement/_informations/edit_descriptif_personnalise.html.twig', [
-            'etablissement' => $etablissement,
-            'capsule' => $data['capsule'],
-            'rubriques' => $data['rubriques'],
-            'form' => $form,
-        ]);
-    }
-
-    /**
-     * Affiche et traite le formulaire d'édition des effectifs et dégagements de l'établissement.
-     */
-    #[Route(path: '/etablissement/{id}/effectifs-degagements/modifier', name: 'etablissement_effectifs_degagements_edit', methods: ['GET', 'POST'])]
-    #[IsGranted('effectifs_degagements_ets')]
-    #[IsGranted('edit_ets', subject: 'etablissement')]
-    public function editEffectifsDegagements(Etablissement $etablissement, Request $request): Response
-    {
-        $data = $this->descriptifService->getForEtablissement($etablissement, NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT);
-
-        $formData = $this->descriptifFormHydrator->hydrateFromEtablissement($etablissement, $data['rubriques']);
-        $form = $this->descriptifFormBuilder->buildForm($this->formFactory, $formData, $data['rubriques']);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                /** @var DescriptifFormData $submittedData */
-                $submittedData = $form->getData();
-                $this->descriptifFormPersister->persistForEtablissement($etablissement, $submittedData, $data['rubriques']);
-                $this->addFlash('success', 'Les effectifs et dégagements ont bien été mis à jour.');
-            } catch (\Exception $e) {
-                $this->logger->error('Erreur lors de la sauvegarde des effectifs et dégagements', [
-                    'etablissement_id' => $etablissement->getId(),
-                    'exception' => $e->getMessage(),
-                ]);
-                $this->addFlash('danger', "Les effectifs et dégagements n'ont pas été mis à jour. Veuillez réessayer.");
-            }
-
-            return $this->redirectToRoute('etablissement_effectifs_degagements', ['id' => $etablissement->getId()]);
-        }
-
-        return $this->render('etablissement/_informations/edit_effectifs_degagements.html.twig', [
-            'etablissement' => $etablissement,
-            'capsule' => $data['capsule'],
-            'rubriques' => $data['rubriques'],
-            'form' => $form,
-        ]);
-    }
-
-    /**
-     * Affiche l'onglet Effectifs et Dégagements de l'établissement.
-     */
-    #[Route(path: '/etablissement/{id}/effectifs-degagements', name: 'etablissement_effectifs_degagements', methods: ['GET'])]
-    #[IsGranted('effectifs_degagements_ets')]
-    #[IsGranted('view_ets', subject: 'etablissement')]
-    public function effectifsDegagements(Etablissement $etablissement): Response
-    {
-        $data = $this->descriptifService->getForEtablissement($etablissement, NomInterneCapsule::EFFECTIFS_DEGAGEMENTS_ETABLISSEMENT);
-
-        return $this->render('etablissement/_informations/effectifs_degagements.html.twig', [
-            'etablissement' => $etablissement,
-            'capsule' => $data['capsule'],
-            'rubriques' => $data['rubriques'],
         ]);
     }
 
