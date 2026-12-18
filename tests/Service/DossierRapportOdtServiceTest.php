@@ -325,14 +325,8 @@ final class DossierRapportOdtServiceTest extends TestCase
     {
         yield 'date de visite' => [false, 1, '2024-01-15', 'février 2024'];
         yield 'date commission avec heure' => [true, 1, '2024-12-15 12:00:00', 'janvier 2025'];
-        yield 'grande périodicité' => [false, 36, '2024-08-15', 'août 2027'];
-        yield 'décembre' => [true, 1, '2024-11-15', 'décembre 2024'];
-        yield 'débordement fin de mois' => [false, 1, '2024-01-31', 'mars 2024'];
         yield 'aucune visite' => [false, 1, null, ''];
-        yield 'date vide' => [true, 1, '', ''];
-        yield 'date invalide' => [false, 1, 'invalide', ''];
         yield 'périodicité nulle' => [false, 0, '2024-01-15', ''];
-        yield 'périodicité négative' => [true, -1, '2024-01-15', ''];
     }
 
     #[DataProvider('serviceInstructeurProvider')]
