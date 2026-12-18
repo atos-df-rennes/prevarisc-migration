@@ -14,6 +14,7 @@ use App\Entity\GroupementType;
 use App\Entity\IghClasse;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -23,7 +24,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class CommissionRegleType extends AbstractType
 {
-    public function __construct(private readonly int $commissionCommunaleType)
+    public function __construct(#[Autowire(param: 'app.commission_communale_type')] private readonly int $commissionCommunaleType)
     {
     }
 

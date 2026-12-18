@@ -5,17 +5,11 @@ declare(strict_types=1);
 use App\Controller\Admin\AdminController;
 use App\DependencyInjection\PrevariscMailerDsnProcessor;
 use App\DependencyInjection\ThirdpartyPluginEnvVarProcessor;
-use App\Form\CommissionRegleType;
-use App\Form\DescriptifOriginalType;
 use App\Security\FormLoginAuthenticator;
 use App\Security\LdapClientFactory;
 use App\Service\CouchesCarto;
-use App\Service\DataStore\DataStoreFactory;
 use App\Service\DossierRapportOdtService;
 use App\Service\EtablissementPieceJointeService;
-use App\Service\IgnAutoconfiguration;
-use App\Service\Mail\MailerConfiguration;
-use App\Service\ProxyConfigurationService;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
@@ -75,15 +69,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services->set(ThirdpartyPluginEnvVarProcessor::class)
         ->tag('container.env_var_processor');
 
-    $services->set(IgnAutoconfiguration::class)
-        ->arg('$autoconfPath', '%app.ign_autoconf_path%');
-
-    $services->set(CommissionRegleType::class)
-        ->arg('$commissionCommunaleType', '%app.commission_communale_type%');
-    $services->set(DescriptifOriginalType::class)
-        ->arg('$risquesNaturelsExemples', '%app.risques_naturels_exemples%')
-        ->arg('$risquesTechnologiquesExemples', '%app.risques_technologiques_exemples%');
-
     // Service LDAP partagé : connexion lazy, évite une nouvelle instance à chaque tentative d'auth.
     // Utilisé uniquement si PREVARISC_LDAP_ENABLED=1.
     $services->set('app.ldap', Ldap::class)
@@ -102,9 +87,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->arg('$ldapEncryption', '%app.ldap_encryption%')
         ->arg('$ldap', service('app.ldap'));
 
-    $services->set(DataStoreFactory::class)
-        ->arg('$adapter', '%app.datastore_adapter%');
-
     $services->set(CouchesCarto::class)
         ->arg('$cache', service('cache.ign_capabilities'));
 
@@ -115,21 +97,4 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services->set(DossierRapportOdtService::class)
         ->arg('$rapportLogger', expr("parameter('app.debug') ? service('monolog.logger.rapport') : service('logger.null')"));
-    $services->set(ProxyConfigurationService::class)
-        ->arg('$proxyEnabled', '%app.proxy_enabled%')
-        ->arg('$proxyProtocol', '%app.proxy_protocol%')
-        ->arg('$proxyPort', '%app.proxy_port%')
-        ->arg('$proxyHost', '%app.proxy_host%')
-        ->arg('$proxyUsername', '%app.proxy_username%')
-        ->arg('$proxyPassword', '%app.proxy_password%');
-
-    $services->set(MailerConfiguration::class)
-        ->arg('$transport', '%app.mail_transport%')
-        ->arg('$host', '%app.mail_host%')
-        ->arg('$port', '%app.mail_port%')
-        ->arg('$username', '%app.mail_username%')
-        ->arg('$password', '%app.mail_password%')
-        ->arg('$sender', '%app.mail_sender%')
-        ->arg('$senderName', '%app.mail_sender_name%')
-        ->arg('$enabled', '%app.mail_enabled%');
 };
