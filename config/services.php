@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controller\Admin\AdminController;
 use App\Controller\Dossier\DossierController;
 use App\Controller\Etablissement\EtablissementController;
+use App\Controller\Etablissement\EtablissementDescriptifController;
 use App\Controller\IndexController;
 use App\Controller\SearchController;
 use App\DependencyInjection\PrevariscMailerDsnProcessor;
@@ -88,7 +89,9 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->tag('container.env_var_processor');
 
     $services->set(EtablissementController::class)
-        ->arg('$nbDossiersAAfficher', '%app.nb_dossiers_a_afficher%')
+        ->arg('$nbDossiersAAfficher', '%app.nb_dossiers_a_afficher%');
+
+    $services->set(EtablissementDescriptifController::class)
         ->arg('$descriptifPersonnalise', '%app.descriptif_personnalise%');
 
     $services->set(IgnAutoconfiguration::class)
