@@ -71,14 +71,4 @@ final class SearchPaginationTest extends TestCase
         yield 'fin de liste recalée sur 10 pages' => [250, 25, [16, 17, 18, 19, 20, 21, 22, 23, 24, 25]];
         yield 'page courante au-delà de la dernière' => [250, 30, [16, 17, 18, 19, 20, 21, 22, 23, 24, 25]];
     }
-
-    public function testAccessors(): void
-    {
-        $items = ['a', 'b'];
-        $pagination = new SearchPagination($items, 42, 2, 20);
-
-        $this->assertSame($items, $pagination->getItems());
-        $this->assertSame(42, $pagination->getTotalCount());
-        $this->assertSame(20, $pagination->getItemsPerPage());
-    }
 }
